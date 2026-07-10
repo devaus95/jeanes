@@ -1,28 +1,68 @@
 <button
   id="theme-toggle"
-  class="fixed top-3 right-4 z-50 p-2 rounded-lg border border-[rgb(var(--color-border))] bg-[rgb(var(--color-card))]/80 backdrop-blur hover:bg-[rgb(var(--color-accent-light))] transition-colors"
+  class="p-2 rounded-lg text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] hover:bg-[rgb(var(--color-accent-light))] transition-all duration-200"
   aria-label="切换主题"
+  title="亮色模式"
 >
-  <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+  <!-- 太阳 -->
+  <svg id="icon-sun" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
     <circle cx="12" cy="12" r="5" />
     <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
   </svg>
-  <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+  <!-- 月亮 -->
+  <svg id="icon-moon" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
     <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+  </svg>
+  <!-- 自动（显示器） -->
+  <svg id="icon-auto" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+    <rect x="2" y="3" width="20" height="14" rx="2" />
+    <path d="M8 21h8M12 17v4" />
   </svg>
 </button>
 
 <script>
-  const toggle = document.getElementById('theme-toggle');
+  const btn = document.getElementById('theme-toggle');
   const html = document.documentElement;
-  const stored = localStorage.getItem('theme');
-  if (stored === 'dark' || (!stored && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-    html.classList.add('dark');
-  } else {
-    html.classList.remove('dark');
+  const iconSun = document.getElementById('icon-sun');
+  const iconMoon = document.getElementById('icon-moon');
+  const iconAuto = document.getElementById('icon-auto');
+
+  // 0 = auto, 1 = light, 2 = dark
+  const themes = ['auto', 'light', 'dark'];
+  const titles = ['跟随系统', '亮色模式', '暗色模式'];
+  const showIcon = (mode) => {
+    iconSun.classList.toggle('hidden', mode !== 'light');
+    iconMoon.classList.toggle('hidden', mode !== 'dark');
+    iconAuto.classList.toggle('hidden', mode !== 'auto');
+  };
+
+  function getSystemDark() {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
   }
-  toggle?.addEventListener('click', () => {
-    html.classList.toggle('dark');
-    localStorage.setItem('theme', html.classList.contains('dark') ? 'dark' : 'light');
+
+  function applyTheme(mode) {
+    const isDark = mode === 'dark' || (mode === 'auto' && getSystemDark());
+    html.classList.toggle('dark', isDark);
+    showIcon(mode);
+    btn.setAttribute('title', titles[themes.indexOf(mode)]);
+    localStorage.setItem('theme', mode);
+  }
+
+  // 初始化
+  const stored = localStorage.getItem('theme') || 'auto';
+  applyTheme(stored);
+
+  // 监听系统主题变化
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    if (localStorage.getItem('theme') === 'auto') {
+      html.classList.toggle('dark', getSystemDark());
+    }
+  });
+
+  // 点击循环切换：auto → light → dark → auto
+  btn?.addEventListener('click', () => {
+    const current = localStorage.getItem('theme') || 'auto';
+    const nextIndex = (themes.indexOf(current) + 1) % themes.length;
+    applyTheme(themes[nextIndex]);
   });
 </script>

@@ -42,18 +42,18 @@ const currentPath = Astro.url.pathname;
       <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] rounded-full blur-[120px] opacity-[0.12] dark:opacity-[0.08]" style="background: radial-gradient(circle, rgb(var(--color-gradient-from)), rgb(var(--color-gradient-to)) 60%, transparent 70%);"></div>
     </div>
 
-    <ThemeToggle />
-
     <!-- 导航栏 -->
     <header class="sticky top-0 z-50 bg-[rgb(var(--color-surface))]/80 backdrop-blur-xl border-b border-transparent dark:border-[rgb(var(--color-border))]/50">
       <nav class="max-w-4xl mx-auto px-6 h-14 flex items-center justify-between">
         <a href="/" class="text-[15px] font-semibold tracking-tight text-[rgb(var(--color-fg))]">
           {SITE_TITLE}
         </a>
-        <div class="flex items-center gap-8">
+        <div class="flex items-center gap-5">
           <a href="/" class:list={["nav-link", { "active": currentPath === "/" }]}>首页</a>
           <a href="/blog" class:list={["nav-link", { "active": currentPath.startsWith("/blog") }]}>博客</a>
           <a href="/about" class:list={["nav-link", { "active": currentPath === "/about" }]}>关于</a>
+          <div class="w-px h-5 bg-[rgb(var(--color-border))] mx-1"></div>
+          <ThemeToggle />
         </div>
       </nav>
     </header>

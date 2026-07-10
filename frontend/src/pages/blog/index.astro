@@ -10,36 +10,39 @@ const posts = (await getCollection('blog')).sort(
 
 <BlogLayout title="博客" description="所有文章列表">
   <header class="mb-10">
-    <h1 class="text-3xl font-bold tracking-tight mb-2">博客</h1>
+    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[rgb(var(--color-accent-light))] text-[rgb(var(--color-accent))] mb-4">
+      文章
+    </span>
+    <h1 class="text-3xl font-bold tracking-tight mb-1">博客</h1>
     <p class="text-[rgb(var(--color-muted))]">记录技术探索与思考</p>
   </header>
 
-  <div class="grid gap-4">
+  <div class="grid gap-3">
     {posts.map((post) => (
-      <article class="card p-5 group">
-        <a href={`/blog/${post.id}/`} class="flex flex-col sm:flex-row sm:items-center gap-4">
+      <article class="card group">
+        <a href={`/blog/${post.id}/`} class="flex items-center gap-5 p-4">
           {post.data.heroImage && (
-            <div class="sm:w-40 shrink-0 overflow-hidden rounded-lg">
+            <div class="w-14 h-14 shrink-0 overflow-hidden rounded-lg">
               <Image
                 src={post.data.heroImage}
                 alt={post.data.title}
-                width={320}
-                height={160}
-                class="w-full h-24 object-cover group-hover:scale-105 transition-transform duration-500"
+                width={112}
+                height={112}
+                class="w-full h-full object-cover"
               />
             </div>
           )}
           <div class="flex-1 min-w-0">
-            <h3 class="text-base font-semibold text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-accent))] transition-colors mb-1 truncate">
+            <h3 class="text-[15px] font-semibold text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-accent))] transition-colors truncate">
               {post.data.title}
             </h3>
             {post.data.description && (
-              <p class="text-sm text-[rgb(var(--color-muted))] line-clamp-1 mb-1.5">{post.data.description}</p>
+              <p class="text-[13px] text-[rgb(var(--color-muted))] truncate mt-0.5">{post.data.description}</p>
             )}
-            <time datetime={post.data.pubDate.toISOString()} class="text-xs text-[rgb(var(--color-muted))]">
-              {post.data.pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })}
-            </time>
           </div>
+          <time datetime={post.data.pubDate.toISOString()} class="text-xs text-[rgb(var(--color-muted))] shrink-0 hidden sm:block">
+            {post.data.pubDate.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' })}
+          </time>
         </a>
       </article>
     ))}

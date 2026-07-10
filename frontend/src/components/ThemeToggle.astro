@@ -1,6 +1,6 @@
 <button
   id="theme-toggle"
-  class="fixed top-3 right-4 z-50 p-2 rounded-lg border border-[rgb(var(--color-border))] bg-[rgb(var(--color-bg))] hover:bg-[rgb(var(--color-accent-light))] transition-colors"
+  class="fixed top-3 right-4 z-50 p-2 rounded-lg border border-[rgb(var(--color-border))] bg-[rgb(var(--color-card))]/80 backdrop-blur hover:bg-[rgb(var(--color-accent-light))] transition-colors"
   aria-label="切换主题"
 >
   <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
@@ -15,14 +15,12 @@
 <script>
   const toggle = document.getElementById('theme-toggle');
   const html = document.documentElement;
-
   const stored = localStorage.getItem('theme');
   if (stored === 'dark' || (!stored && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
     html.classList.add('dark');
   } else {
     html.classList.remove('dark');
   }
-
   toggle?.addEventListener('click', () => {
     html.classList.toggle('dark');
     localStorage.setItem('theme', html.classList.contains('dark') ? 'dark' : 'light');

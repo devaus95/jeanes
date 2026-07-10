@@ -5,22 +5,21 @@ import BlogLayout from '../layouts/BlogLayout.astro';
 <BlogLayout title="关于" description="关于我和这个博客">
   <div class="max-w-3xl mx-auto">
     <header class="mb-10">
-      <h1 class="text-3xl font-bold tracking-tight mb-2">关于我</h1>
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[rgb(var(--color-accent-light))] text-[rgb(var(--color-accent))] mb-4">
+        关于
+      </span>
+      <h1 class="text-3xl font-bold tracking-tight mb-1">关于我</h1>
       <p class="text-[rgb(var(--color-muted))]">一个热爱技术与创作的人</p>
     </header>
 
-    <div class="card p-8 mb-8">
+    <div class="card p-8 mb-6">
       <div class="flex flex-col sm:flex-row gap-6 items-start">
-        <div class="w-20 h-20 rounded-full bg-[rgb(var(--color-fg))] flex items-center justify-center text-[rgb(var(--color-bg))] text-2xl font-bold shrink-0">
+        <div class="w-16 h-16 rounded-xl flex items-center justify-center text-white text-xl font-bold shrink-0" style="background: linear-gradient(135deg, rgb(var(--color-gradient-from)), rgb(var(--color-gradient-to)));">
           J
         </div>
         <div class="prose dark:prose-invert max-w-none">
-          <p>
-            我是一名开发者，专注于前端技术和用户体验设计。这个博客是我记录学习旅程、分享技术见解的地方。
-          </p>
-          <p>
-            我相信技术的力量在于连接与分享。每一篇文章都是我在探索过程中的一次思考沉淀。
-          </p>
+          <p>我是一名开发者，专注于前端技术和用户体验设计。这个博客是我记录学习旅程、分享技术见解的地方。</p>
+          <p>我相信技术的力量在于连接与分享。每一篇文章都是探索过程中的思考沉淀。</p>
         </div>
       </div>
     </div>
@@ -28,13 +27,13 @@ import BlogLayout from '../layouts/BlogLayout.astro';
     <div class="card p-8">
       <h2 class="text-lg font-semibold mb-4">技术栈</h2>
       <div class="flex flex-wrap gap-2">
-        <span class="px-3 py-1.5 rounded-md text-xs font-medium bg-[rgb(var(--color-accent-light))] text-[rgb(var(--color-accent))]">TypeScript</span>
-        <span class="px-3 py-1.5 rounded-md text-xs font-medium bg-[rgb(var(--color-accent-light))] text-[rgb(var(--color-accent))]">React</span>
-        <span class="px-3 py-1.5 rounded-md text-xs font-medium bg-[rgb(var(--color-accent-light))] text-[rgb(var(--color-accent))]">Next.js</span>
-        <span class="px-3 py-1.5 rounded-md text-xs font-medium bg-[rgb(var(--color-accent-light))] text-[rgb(var(--color-accent))]">Astro</span>
-        <span class="px-3 py-1.5 rounded-md text-xs font-medium bg-[rgb(var(--color-accent-light))] text-[rgb(var(--color-accent))]">Tailwind CSS</span>
-        <span class="px-3 py-1.5 rounded-md text-xs font-medium bg-[rgb(var(--color-accent-light))] text-[rgb(var(--color-accent))]">Node.js</span>
-        <span class="px-3 py-1.5 rounded-md text-xs font-medium bg-[rgb(var(--color-accent-light))] text-[rgb(var(--color-accent))]">PostgreSQL</span>
+        <span class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[rgb(var(--color-accent-light))] text-[rgb(var(--color-accent))]">TypeScript</span>
+        <span class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[rgb(var(--color-accent-light))] text-[rgb(var(--color-accent))]">React</span>
+        <span class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[rgb(var(--color-accent-light))] text-[rgb(var(--color-accent))]">Next.js</span>
+        <span class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[rgb(var(--color-accent-light))] text-[rgb(var(--color-accent))]">Astro</span>
+        <span class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[rgb(var(--color-accent-light))] text-[rgb(var(--color-accent))]">Tailwind CSS</span>
+        <span class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[rgb(var(--color-accent-light))] text-[rgb(var(--color-accent))]">Node.js</span>
+        <span class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[rgb(var(--color-accent-light))] text-[rgb(var(--color-accent))]">PostgreSQL</span>
       </div>
     </div>
   </div>

@@ -37,12 +37,17 @@ const currentPath = Astro.url.pathname;
     <Font cssVariable="--font-atkinson" preload />
   </head>
   <body class="min-h-screen flex flex-col">
+    <!-- 顶部渐变光晕 -->
+    <div class="fixed inset-0 -z-10 pointer-events-none">
+      <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] rounded-full blur-[120px] opacity-[0.12] dark:opacity-[0.08]" style="background: radial-gradient(circle, rgb(var(--color-gradient-from)), rgb(var(--color-gradient-to)) 60%, transparent 70%);"></div>
+    </div>
+
     <ThemeToggle />
 
     <!-- 导航栏 -->
-    <header class="sticky top-0 z-50 bg-[rgb(var(--color-bg))]/90 backdrop-blur-md border-b border-[rgb(var(--color-border))]">
+    <header class="sticky top-0 z-50 bg-[rgb(var(--color-surface))]/80 backdrop-blur-xl border-b border-transparent dark:border-[rgb(var(--color-border))]/50">
       <nav class="max-w-4xl mx-auto px-6 h-14 flex items-center justify-between">
-        <a href="/" class="text-base font-semibold tracking-tight text-[rgb(var(--color-fg))] hover:text-[rgb(var(--color-accent))] transition-colors">
+        <a href="/" class="text-[15px] font-semibold tracking-tight text-[rgb(var(--color-fg))]">
           {SITE_TITLE}
         </a>
         <div class="flex items-center gap-8">
@@ -57,7 +62,7 @@ const currentPath = Astro.url.pathname;
       <slot />
     </main>
 
-    <footer class="border-t border-[rgb(var(--color-border))]">
+    <footer class="border-t border-[rgb(var(--color-border))] bg-[rgb(var(--color-card))]/50">
       <div class="max-w-4xl mx-auto px-6 py-8">
         <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-[rgb(var(--color-muted))]">
           <p>&copy; {new Date().getFullYear()} {SITE_TITLE}</p>

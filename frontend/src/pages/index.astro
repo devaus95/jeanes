@@ -10,56 +10,58 @@ const posts = (await getCollection('blog')).sort(
 ---
 
 <BlogLayout title="首页" description="技术分享 · 前端开发 · 创意生活">
-  <!-- Hero -->
   <section class="py-10 md:py-16">
-    <h1 class="text-4xl md:text-5xl font-bold tracking-tight text-[rgb(var(--color-fg))] mb-4">
+    <!-- 标签 -->
+    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[rgb(var(--color-accent-light))] text-[rgb(var(--color-accent))] mb-6">
+      <span class="w-1.5 h-1.5 rounded-full bg-[rgb(var(--color-accent))]"></span>
+      博客
+    </span>
+
+    <h1 class="text-4xl md:text-5xl font-bold tracking-tight text-[rgb(var(--color-fg))] mb-4 leading-tight">
       {SITE_TITLE}
     </h1>
-    <p class="text-lg text-[rgb(var(--color-muted))] max-w-xl leading-relaxed">
-      分享技术思考、项目实践与创意灵感。
+    <p class="text-lg text-[rgb(var(--color-muted))] max-w-lg leading-relaxed">
+      分享技术思考、项目实践与创意灵感。用代码构建更好的世界。
     </p>
     <div class="flex items-center gap-3 mt-8">
-      <a href="/blog" class="inline-flex items-center px-5 py-2.5 rounded-lg bg-[rgb(var(--color-fg))] text-[rgb(var(--color-bg))] text-sm font-medium hover:opacity-90 transition-opacity">
-        浏览文章
-      </a>
-      <a href="/about" class="inline-flex items-center px-5 py-2.5 rounded-lg border border-[rgb(var(--color-border))] text-sm font-medium hover:bg-[rgb(var(--color-accent-light))] transition-colors">
-        关于我
-      </a>
+      <a href="/blog" class="btn-primary">浏览文章</a>
+      <a href="/about" class="btn-ghost">关于我</a>
     </div>
   </section>
 
   <!-- 分割线 -->
-  <div class="border-t border-[rgb(var(--color-border))] pt-10 mb-8">
-    <h2 class="text-sm font-semibold text-[rgb(var(--color-muted))] uppercase tracking-wider mb-6">最新文章</h2>
+  <div class="mb-8">
+    <h2 class="text-xs font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.15em] mb-5">最新文章</h2>
+    <div class="h-px bg-gradient-to-r from-[rgb(var(--color-border))] to-transparent"></div>
   </div>
 
   <!-- 文章列表 -->
-  <div class="grid gap-4">
+  <div class="grid gap-3">
     {posts.map((post) => (
-      <article class="card p-5 group">
-        <a href={`/blog/${post.id}/`} class="flex flex-col sm:flex-row sm:items-center gap-4">
+      <article class="card group">
+        <a href={`/blog/${post.id}/`} class="flex items-center gap-5 p-4">
           {post.data.heroImage && (
-            <div class="sm:w-40 shrink-0 overflow-hidden rounded-lg">
+            <div class="w-14 h-14 shrink-0 overflow-hidden rounded-lg">
               <Image
                 src={post.data.heroImage}
                 alt={post.data.title}
-                width={320}
-                height={160}
-                class="w-full h-24 object-cover group-hover:scale-105 transition-transform duration-500"
+                width={112}
+                height={112}
+                class="w-full h-full object-cover"
               />
             </div>
           )}
           <div class="flex-1 min-w-0">
-            <h3 class="text-base font-semibold text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-accent))] transition-colors mb-1 truncate">
+            <h3 class="text-[15px] font-semibold text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-accent))] transition-colors truncate">
               {post.data.title}
             </h3>
             {post.data.description && (
-              <p class="text-sm text-[rgb(var(--color-muted))] line-clamp-1 mb-1.5">{post.data.description}</p>
+              <p class="text-[13px] text-[rgb(var(--color-muted))] truncate mt-0.5">{post.data.description}</p>
             )}
-            <time datetime={post.data.pubDate.toISOString()} class="text-xs text-[rgb(var(--color-muted))]">
-              {post.data.pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })}
-            </time>
           </div>
+          <time datetime={post.data.pubDate.toISOString()} class="text-xs text-[rgb(var(--color-muted))] shrink-0 hidden sm:block">
+            {post.data.pubDate.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' })}
+          </time>
         </a>
       </article>
     ))}

@@ -5,28 +5,33 @@
 @layer base {
   :root {
     --color-bg: 255 255 255;
-    --color-fg: 17 17 17;
-    --color-muted: 107 114 128;
-    --color-border: 229 231 235;
+    --color-fg: 15 15 15;
+    --color-muted: 140 140 140;
+    --color-border: 235 235 235;
     --color-card: 255 255 255;
-    --color-card-hover: 249 250 251;
-    --color-accent: 59 130 246;
-    --color-accent-hover: 37 99 235;
-    --color-accent-light: 239 246 255;
-    --color-accent-subtle: 219 234 254;
+    --color-card-hover: 250 250 250;
+    --color-accent: 99 102 241;
+    --color-accent-hover: 67 56 202;
+    --color-accent-light: 238 242 255;
+    --color-gradient-from: 99 102 241;
+    --color-gradient-to: 139 92 246;
+    --color-surface: 248 250 252;
+    --radius: 0.75rem;
   }
 
   .dark {
-    --color-bg: 10 10 10;
-    --color-fg: 250 250 250;
-    --color-muted: 161 161 170;
-    --color-border: 39 39 42;
-    --color-card: 24 24 27;
-    --color-card-hover: 30 30 35;
-    --color-accent: 96 165 250;
-    --color-accent-hover: 147 197 253;
-    --color-accent-light: 12 32 64;
-    --color-accent-subtle: 23 37 84;
+    --color-bg: 10 10 12;
+    --color-fg: 245 245 245;
+    --color-muted: 148 148 155;
+    --color-border: 42 42 45;
+    --color-card: 20 20 23;
+    --color-card-hover: 26 26 30;
+    --color-accent: 139 143 255;
+    --color-accent-hover: 168 171 255;
+    --color-accent-light: 20 18 50;
+    --color-gradient-from: 139 143 255;
+    --color-gradient-to: 172 148 255;
+    --color-surface: 14 14 17;
   }
 
   * {
@@ -34,32 +39,47 @@
   }
 
   body {
-    @apply bg-[rgb(var(--color-bg))] text-[rgb(var(--color-fg))] antialiased;
+    @apply bg-[rgb(var(--color-surface))] text-[rgb(var(--color-fg))] antialiased;
     font-family: var(--font-atkinson), system-ui, -apple-system, sans-serif;
     font-size: 16px;
     line-height: 1.7;
   }
 
   ::selection {
-    @apply bg-blue-100 text-blue-900 dark:bg-blue-900 dark:text-blue-100;
+    @apply bg-indigo-100 text-indigo-900 dark:bg-indigo-900/60 dark:text-indigo-100;
   }
 }
 
 @layer components {
   .card {
-    @apply rounded-xl border bg-[rgb(var(--color-card))] hover:bg-[rgb(var(--color-card-hover))] hover:border-[rgb(var(--color-accent))]/30 transition-all duration-300;
+    @apply rounded-xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-card))] hover:border-[rgb(var(--color-accent))]/20 hover:shadow-sm transition-all duration-300;
   }
 
   .nav-link {
-    @apply text-sm font-medium text-[rgb(var(--color-muted))] transition-colors hover:text-[rgb(var(--color-fg))];
+    @apply text-[13px] font-medium text-[rgb(var(--color-muted))] transition-colors hover:text-[rgb(var(--color-fg))] tracking-wide;
   }
 
   .nav-link.active {
     @apply text-[rgb(var(--color-fg))];
   }
+
+  .btn-primary {
+    @apply inline-flex items-center px-5 py-2.5 rounded-lg text-sm font-medium text-white;
+    background: linear-gradient(135deg, rgb(var(--color-gradient-from)), rgb(var(--color-gradient-to)));
+    box-shadow: 0 2px 8px rgba(var(--color-gradient-from), 0.25);
+    transition: all 0.2s ease;
+  }
+  .btn-primary:hover {
+    box-shadow: 0 4px 16px rgba(var(--color-gradient-from), 0.35);
+    transform: translateY(-1px);
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center px-5 py-2.5 rounded-lg border border-[rgb(var(--color-border))] text-sm font-medium bg-white dark:bg-transparent hover:bg-[rgb(var(--color-accent-light))] transition-colors;
+  }
 }
 
-/* Typography prose overrides */
+/* Typography */
 .prose {
   --tw-prose-body: rgb(var(--color-fg));
   --tw-prose-headings: rgb(var(--color-fg));
@@ -71,7 +91,7 @@
   --tw-prose-quotes: rgb(var(--color-fg));
   --tw-prose-quote-borders: rgb(var(--color-accent));
   --tw-prose-code: rgb(var(--color-fg));
-  --tw-prose-pre-code: rgb(228 228 231);
+  --tw-prose-pre-code: rgb(212 212 216);
   --tw-prose-pre-bg: rgb(24 24 27);
   --tw-prose-th-borders: rgb(var(--color-border));
   --tw-prose-td-borders: rgb(var(--color-border));
@@ -83,30 +103,20 @@
 }
 
 .prose :where(pre):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
-  @apply rounded-lg border;
+  @apply rounded-xl border-0;
 }
 
 .prose :where(blockquote):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
-  @apply border-l-2 border-[rgb(var(--color-accent))] bg-[rgb(var(--color-accent-light))]/30 rounded-r-lg py-1 px-4 not-italic;
+  @apply border-l-2 border-[rgb(var(--color-accent))] bg-[rgb(var(--color-accent-light))]/30 rounded-r-xl py-1 px-4 not-italic;
 }
 
 .prose :where(img):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
-  @apply rounded-lg;
+  @apply rounded-xl;
 }
 
-html {
-  scroll-behavior: smooth;
-}
+html { scroll-behavior: smooth; }
 
-::-webkit-scrollbar {
-  width: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  @apply bg-gray-300 dark:bg-gray-700 rounded-full;
-}
-::-webkit-scrollbar-thumb:hover {
-  @apply bg-gray-400 dark:bg-gray-600;
-}
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { @apply bg-gray-300 dark:bg-gray-700 rounded-full; }
+::-webkit-scrollbar-thumb:hover { @apply bg-gray-400 dark:bg-gray-600; }

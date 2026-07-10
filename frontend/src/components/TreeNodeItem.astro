@@ -1,0 +1,41 @@
+---
+// 专栏目录树节点（递归渲染，桌面端）
+interface TreeNode {
+  item: any;
+  slug: string;
+  children: TreeNode[];
+  depth: number;
+}
+
+interface Props {
+  node: TreeNode;
+  currentSlug: string;
+  column: string;
+}
+
+const { node, currentSlug, column } = Astro.props;
+const isActive = node.slug === currentSlug;
+const paddingLeft = 1.5 + node.depth * 1; // rem
+---
+
+<div>
+  <a
+    href={`/columns/${column}/${node.slug}/`}
+    class={`block text-[12px] py-1 leading-snug transition-colors border-l-2 -ml-px truncate
+      ${isActive
+        ? 'text-[rgb(var(--color-accent))] border-[rgb(var(--color-accent))] font-medium'
+        : 'text-[rgb(var(--color-muted))] border-transparent hover:text-[rgb(var(--color-fg))] hover:border-[rgb(var(--color-border))]'
+      }`}
+    style={`padding-left: ${paddingLeft}rem`}
+    title={node.item.data.title}
+  >
+    {node.item.data.title}
+  </a>
+  {node.children.length > 0 && (
+    <div>
+      {node.children.map((child) => (
+        <Astro.self node={child} currentSlug={currentSlug} column={column} />
+      ))}
+    </div>
+  )}
+</div>

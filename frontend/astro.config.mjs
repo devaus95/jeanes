@@ -15,6 +15,17 @@ export default defineConfig({
 		mdx(),
 		sitemap()
 	],
+	markdown: {
+		shikiConfig: {
+			// 跟随站点主题：自动 + 暗色双主题
+			themes: {
+				light: 'github-light',
+				dark: 'github-dark',
+			},
+			defaultColor: false, // 让我们用 CSS 控制 dark 主题切换
+			wrap: true,
+		},
+	},
 	fonts: [
 		{
 			provider: fontProviders.local(),

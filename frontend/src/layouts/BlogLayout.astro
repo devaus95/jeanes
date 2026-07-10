@@ -2,20 +2,23 @@
 import '../styles/global.css';
 import { SITE_TITLE } from '../consts';
 import ThemeToggle from '../components/ThemeToggle.astro';
+import SearchModal from '../components/SearchModal.astro';
 import { Font } from 'astro:assets';
 
 interface Props {
   title: string;
   description?: string;
+  wide?: boolean;
 }
 
-const { title, description = SITE_TITLE } = Astro.props;
+const { title, description = SITE_TITLE, wide = false } = Astro.props;
 const currentPath = Astro.url.pathname;
 ---
 
 <!doctype html>
 <html lang="zh-CN" class="scroll-smooth">
   <head>
+
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
@@ -34,39 +37,66 @@ const currentPath = Astro.url.pathname;
 
     <title>{title} — {SITE_TITLE}</title>
 
+    <!-- 防闪烁：页面渲染前立即应用暗色模式 -->
+    <script is:inline>
+      (function() {
+        const theme = localStorage.getItem('theme') || 'auto';
+        const isDark = theme === 'dark' || (theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (isDark) document.documentElement.classList.add('dark');
+      })();
+    </script>
+
     <Font cssVariable="--font-atkinson" preload />
   </head>
   <body class="min-h-screen flex flex-col">
-    <!-- 顶部渐变光晕 -->
-    <div class="fixed inset-0 -z-10 pointer-events-none">
-      <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] rounded-full blur-[120px] opacity-[0.12] dark:opacity-[0.08]" style="background: radial-gradient(circle, rgb(var(--color-gradient-from)), rgb(var(--color-gradient-to)) 60%, transparent 70%);"></div>
-    </div>
-
     <!-- 导航栏 -->
-    <header class="sticky top-0 z-50 bg-[rgb(var(--color-surface))]/80 backdrop-blur-xl border-b border-transparent dark:border-[rgb(var(--color-border))]/50">
-      <nav class="max-w-4xl mx-auto px-6 h-14 flex items-center justify-between">
-        <a href="/" class="text-[15px] font-semibold tracking-tight text-[rgb(var(--color-fg))]">
+    <header class="sticky top-0 z-50 bg-[rgb(var(--color-surface))]/90 backdrop-blur-sm border-b border-[rgb(var(--color-border))]">
+      <nav class:list={["mx-auto px-4 sm:px-6 h-12 flex items-center justify-between", wide ? "max-w-7xl" : "max-w-6xl"]}>
+        <a href="/" class="text-[14px] font-semibold tracking-tight text-[rgb(var(--color-fg))] shrink-0">
           {SITE_TITLE}
         </a>
-        <div class="flex items-center gap-5">
-          <a href="/" class:list={["nav-link", { "active": currentPath === "/" }]}>首页</a>
-          <a href="/blog" class:list={["nav-link", { "active": currentPath.startsWith("/blog") }]}>博客</a>
-          <a href="/about" class:list={["nav-link", { "active": currentPath === "/about" }]}>关于</a>
-          <div class="w-px h-5 bg-[rgb(var(--color-border))] mx-1"></div>
+        <div class="flex items-center gap-1.5 sm:gap-4">
+          <div class="hidden md:flex items-center gap-4">
+            <a href="/" class:list={["nav-link", { "active": currentPath === "/" }]}>首页</a>
+            <a href="/blog" class:list={["nav-link", { "active": currentPath.startsWith("/blog") }]}>博客</a>
+            <a href="/columns" class:list={["nav-link", { "active": currentPath.startsWith("/columns") }]}>专栏</a>
+            <a href="/about" class:list={["nav-link", { "active": currentPath === "/about" }]}>关于</a>
+          </div>
+          <SearchModal />
+          <div class="hidden sm:block w-px h-4 bg-[rgb(var(--color-border))] mx-1"></div>
           <ThemeToggle />
+          <!-- 移动端汉堡菜单 -->
+          <button
+            id="mobile-menu-btn"
+            class="md:hidden p-1 text-[rgb(var(--color-fg))] hover:text-[rgb(var(--color-muted))] transition-colors"
+            aria-label="菜单"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
         </div>
       </nav>
+      <!-- 移动端下拉菜单 -->
+      <div id="mobile-menu" class="hidden md:hidden border-t border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))]">
+        <div class:list={["mx-auto px-4 py-2 flex flex-col", wide ? "max-w-7xl" : "max-w-6xl"]}>
+          <a href="/" class:list={["nav-link py-2 normal-case text-[13px]", { "active": currentPath === "/" }]}>首页</a>
+          <a href="/blog" class:list={["nav-link py-2 normal-case text-[13px]", { "active": currentPath.startsWith("/blog") }]}>博客</a>
+          <a href="/columns" class:list={["nav-link py-2 normal-case text-[13px]", { "active": currentPath.startsWith("/columns") }]}>专栏</a>
+          <a href="/about" class:list={["nav-link py-2 normal-case text-[13px]", { "active": currentPath === "/about" }]}>关于</a>
+        </div>
+      </div>
     </header>
 
-    <main class="flex-1 max-w-4xl mx-auto w-full px-6 py-10 md:py-14">
+    <main class:list={["flex-1 mx-auto w-full px-4 sm:px-6 py-6 md:py-10", wide ? "max-w-7xl" : "max-w-6xl"]}>
       <slot />
     </main>
 
-    <footer class="border-t border-[rgb(var(--color-border))] bg-[rgb(var(--color-card))]/50">
-      <div class="max-w-4xl mx-auto px-6 py-8">
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-[rgb(var(--color-muted))]">
+    <footer class="border-t border-[rgb(var(--color-border))] bg-[rgb(var(--color-card))]">
+      <div class:list={["mx-auto px-4 sm:px-6 py-4", wide ? "max-w-7xl" : "max-w-6xl"]}>
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-1.5 text-xs text-[rgb(var(--color-muted))]">
           <p>&copy; {new Date().getFullYear()} {SITE_TITLE}</p>
-          <div class="flex items-center gap-5">
+          <div class="flex items-center gap-4">
             <a href="/rss.xml" class="hover:text-[rgb(var(--color-fg))] transition-colors">RSS</a>
             <a href="/blog" class="hover:text-[rgb(var(--color-fg))] transition-colors">博客</a>
             <a href="/about" class="hover:text-[rgb(var(--color-fg))] transition-colors">关于</a>
@@ -75,4 +105,277 @@ const currentPath = Astro.url.pathname;
       </div>
     </footer>
   </body>
+
+  <script is:inline>
+    // 移动端汉堡菜单
+    (function() {
+      const btn = document.getElementById('mobile-menu-btn');
+      const menu = document.getElementById('mobile-menu');
+      if (!btn || !menu) return;
+      btn.addEventListener('click', () => {
+        menu.classList.toggle('hidden');
+      });
+      menu.querySelectorAll('a').forEach((a) => {
+        a.addEventListener('click', () => menu.classList.add('hidden'));
+      });
+    })();
+  </script>
+
+  <script is:inline>
+    // 代码块增强：行号 + 复制按钮 + 复制为图片
+    (function() {
+      const blocks = document.querySelectorAll('pre.astro-code');
+      if (blocks.length === 0) return;
+
+      // SVG 图标
+      const ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+      const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+      const ICON_IMAGE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>';
+
+      blocks.forEach((pre) => {
+        if (pre.dataset.enhanced === '1') return;
+        pre.dataset.enhanced = '1';
+
+        const code = pre.querySelector('code');
+        if (!code) return;
+
+        // 把所有 .line 包到 .code-content 里，前面放 .line-numbers
+        const lines = code.querySelectorAll('.line');
+        if (lines.length === 0) return;
+
+        const container = document.createElement('div');
+        container.className = 'code-container';
+
+        // 过滤掉 Shiki 末尾的空行（仅包含 \n 的占位 span）
+        const realLines = Array.from(lines).filter((l) => l.textContent && l.textContent.length > 0);
+
+        const lineNumbers = document.createElement('div');
+        lineNumbers.className = 'line-numbers';
+        for (let i = 1; i <= realLines.length; i++) {
+          const num = document.createElement('span');
+          num.className = 'line-number';
+          num.textContent = i;
+          lineNumbers.appendChild(num);
+        }
+
+        const content = document.createElement('div');
+        content.className = 'code-content';
+        // 把所有 line 移到 content
+        while (code.firstChild) {
+          content.appendChild(code.firstChild);
+        }
+        code.appendChild(container);
+        container.appendChild(lineNumbers);
+        container.appendChild(content);
+
+        // 工具栏
+        const toolbar = document.createElement('div');
+        toolbar.className = 'code-toolbar';
+        toolbar.innerHTML =
+          '<button class="copy-btn" title="复制代码">' + ICON_COPY + '<span>Copy</span></button>' +
+          '<button class="copy-img-btn" title="复制为图片">' + ICON_IMAGE + '<span>Image</span></button>';
+        pre.appendChild(toolbar);
+
+        // 复制纯文本
+        const copyBtn = toolbar.querySelector('.copy-btn');
+        copyBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const text = realLines.map((l) => l.textContent).join('\n');
+          try {
+            await navigator.clipboard.writeText(text);
+            showCopied(copyBtn, ICON_CHECK, 'Copied');
+          } catch (err) {
+            // 降级方案
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showCopied(copyBtn, ICON_CHECK, 'Copied');
+          }
+        });
+
+        // 复制为图片（用 SVG 渲染代码并转 canvas）
+        const imgBtn = toolbar.querySelector('.copy-img-btn');
+        imgBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          try {
+            const toClipboard = await copyCodeAsImage(
+              pre,
+              content,
+              realLines,
+              pre.getAttribute('data-language') || 'code'
+            );
+            if (toClipboard) {
+              showCopied(imgBtn, ICON_CHECK, 'Saved');
+            } else {
+              showCopied(imgBtn, ICON_CHECK, '下载');
+            }
+          } catch (err) {
+            console.error('copy as image failed', err);
+            showCopied(imgBtn, ICON_CHECK, '下载');
+          }
+        });
+      });
+
+      function showCopied(btn, icon, text) {
+        btn.classList.add('copied');
+        btn.innerHTML = icon + '<span>' + text + '</span>';
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          // 还原原 icon
+          const isImg = btn.classList.contains('copy-img-btn');
+          btn.innerHTML = (isImg ? ICON_IMAGE : ICON_COPY) + '<span>' + (isImg ? 'Image' : 'Copy') + '</span>';
+        }, 1500);
+      }
+
+      // 异步加载图片到 clipboard，返回是否真的写入剪贴板
+      async function copyImageToClipboard(blob) {
+        // 检测：必须 secure context（https / localhost / 127.0.0.1）
+        // file:// 协议下 navigator.clipboard.write 不可用
+        const isSecure =
+          window.isSecureContext ||
+          location.protocol === 'https:' ||
+          location.hostname === 'localhost' ||
+          location.hostname === '127.0.0.1' ||
+          location.hostname === '[::1]';
+
+        if (
+          isSecure &&
+          typeof ClipboardItem !== 'undefined' &&
+          navigator.clipboard &&
+          navigator.clipboard.write
+        ) {
+          try {
+            await navigator.clipboard.write([
+              new ClipboardItem({ 'image/png': blob })
+            ]);
+            return true; // 真的复制到了剪贴板
+          } catch (err) {
+            console.warn('clipboard.write failed, fallback to download', err);
+          }
+        }
+
+        // 降级：触发下载（适用于 file:// / 不支持 Clipboard API / Safari < 13.1 等）
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'code.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        return false; // 走的是下载路径
+      }
+
+      // 渲染代码为图片（SVG -> canvas -> blob）
+      async function copyCodeAsImage(pre, content, lines, lang) {
+        // 获取真实渲染样式
+        const cs = getComputedStyle(pre);
+        const lineHeightPx = parseFloat(cs.lineHeight) || 21;
+        const fontSizePx = parseFloat(cs.fontSize) || 13;
+        const padY = 14;
+        const padX = 18;
+
+        // 测量每行宽度，找最大宽度
+        const measureCanvas = document.createElement('canvas').getContext('2d');
+        measureCanvas.font = fontSizePx + 'px ' + cs.fontFamily;
+
+        // 临时显示所有行（不限制宽度）以测量真实宽度
+        const originalOverflow = content.style.overflow;
+        const originalWhiteSpace = content.style.whiteSpace;
+        content.style.overflow = 'visible';
+        content.style.whiteSpace = 'pre';
+
+        let maxWidth = 0;
+        const lineWidths = [];
+        lines.forEach((line) => {
+          const w = measureCanvas.measureText(line.textContent || ' ').width;
+          lineWidths.push(w);
+          if (w > maxWidth) maxWidth = w;
+        });
+
+        content.style.overflow = originalOverflow;
+        content.style.whiteSpace = originalWhiteSpace;
+
+        const totalHeight = lines.length * lineHeightPx + padY * 2;
+        const totalWidth = Math.ceil(maxWidth + padX * 2);
+
+        // 检测当前主题
+        const isDark = document.documentElement.classList.contains('dark');
+        const bgColor = isDark ? '#24292e' : '#f6f8fa';
+        const fgColor = isDark ? '#e1e4e8' : '#24292e';
+        const langLabelBg = '#28282d';
+        const langLabelFg = '#a0a0af';
+
+        // 先用 html2canvas 风格的 DOM 截图：太重，改用 SVG foreignObject 把整个 pre 序列化
+        // 为了简化：直接渲染行号 + 文本（不上语法高亮），保证兼容性
+        const svgW = totalWidth;
+        const svgH = totalHeight;
+
+        // 生成 SVG foreignObject HTML（注意转义）
+        const linesHtml = Array.from(lines).map((line, i) => {
+          const y = padY + (i + 1) * lineHeightPx - (lineHeightPx - fontSizePx) / 2;
+          // 提取每一行里所有 span 的颜色，重建带高亮的 SVG
+          const tokens = line.querySelectorAll('span');
+          let text = '';
+          if (tokens.length > 0) {
+            tokens.forEach((tok) => {
+              const tokColor = tok.style.getPropertyValue('--shiki-' + (isDark ? 'dark' : 'light')) || fgColor;
+              const safe = escapeXml(tok.textContent);
+              text += '<tspan fill="' + tokColor + '">' + safe + '</tspan>';
+            });
+          } else {
+            text = '<tspan fill="' + fgColor + '">' + escapeXml(line.textContent) + '</tspan>';
+          }
+          return '<text x="' + (padX + 28) + '" y="' + y + '" font-family="' + cs.fontFamily + '" font-size="' + fontSizePx + '">' + text + '</text>';
+        }).join('');
+
+        const lineNumsHtml = Array.from(lines).map((_, i) => {
+          const y = padY + (i + 1) * lineHeightPx - (lineHeightPx - fontSizePx) / 2;
+          return '<text x="' + (padX + 12) + '" y="' + y + '" text-anchor="end" fill="' + fgColor + '" opacity="0.4" font-family="' + cs.fontFamily + '" font-size="' + fontSizePx + '">' + (i + 1) + '</text>';
+        }).join('');
+
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + svgW + '" height="' + svgH + '">' +
+          '<rect width="100%" height="100%" fill="' + bgColor + '"/>' +
+          lineNumsHtml +
+          linesHtml +
+          // 语言标签
+          '<rect x="0" y="0" width="' + (lang.length * 7 + 16) + '" height="18" fill="' + langLabelBg + '"/>' +
+          '<text x="8" y="13" font-family="' + cs.fontFamily + '" font-size="10" fill="' + langLabelFg + '" text-transform="uppercase">' + lang + '</text>' +
+          '</svg>';
+
+        const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        await new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = reject;
+          img.src = url;
+        });
+        URL.revokeObjectURL(url);
+
+        const canvas = document.createElement('canvas');
+        const scale = 2; // 高清
+        canvas.width = svgW * scale;
+        canvas.height = svgH * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+        ctx.drawImage(img, 0, 0);
+
+        const pngBlob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+        return await copyImageToClipboard(pngBlob);
+      }
+
+      function escapeXml(s) {
+        return String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&apos;');
+      }
+    })();
+  </script>
 </html>

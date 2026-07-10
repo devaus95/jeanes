@@ -1,0 +1,96 @@
+---
+interface Props {
+  title: string;
+  url: string;
+  inline?: boolean;
+}
+
+const { title, url, inline = false } = Astro.props;
+const encodedTitle = encodeURIComponent(title);
+const encodedUrl = encodeURIComponent(url);
+
+const platforms = [
+  {
+    name: 'Twitter / X',
+    icon: `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>`,
+    href: `https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`,
+  },
+  {
+    name: '微博',
+    icon: `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M10.098 20.323c-3.977.391-7.414-1.406-7.672-4.02-.259-2.609 2.759-5.047 6.74-5.441 3.979-.394 7.413 1.404 7.671 4.018.259 2.6-2.759 5.049-6.739 5.443zm-1.96-5.217c-.505.165-1.027.282-1.556.35-.81.104-1.57-.052-1.697-.35-.125-.3.406-.622 1.216-.728.81-.107 1.57.05 1.696.35.127.297-.406.622-1.215.727zm.578-1.19c-1.757.449-3.064 1.242-2.919 1.771.145.527 1.847.59 3.602.142 1.758-.45 3.064-1.243 2.919-1.771-.145-.527-1.847-.59-3.602-.142zm3.12-1.27c-.316-.896-1.889-.572-3.515.257-1.627.83-2.689 2.037-2.373 2.933.315.897 1.889.573 3.515-.256 1.627-.83 2.69-2.038 2.373-2.933z"/></svg>`,
+    href: `https://service.weibo.com/share/share.php?title=${encodedTitle}&url=${encodedUrl}`,
+  },
+  {
+    name: '复制链接',
+    icon: `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>`,
+    href: '#',
+    isCopy: true,
+  },
+];
+---
+
+{inline ? (
+  <div class="inline-flex items-center gap-1.5" data-share-inline>
+    <span class="text-[rgb(var(--color-muted))]">分享：</span>
+    {platforms.map((p) => (
+      <a
+        href={p.href}
+        target={p.isCopy ? undefined : '_blank'}
+        rel={p.isCopy ? undefined : 'noopener noreferrer'}
+        class={`inline-flex items-center justify-center w-7 h-7 rounded-md text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] hover:bg-[rgb(var(--color-accent-light))] transition-colors ${p.isCopy ? 'copy-link' : ''}`}
+        data-copy={p.isCopy ? url : undefined}
+        title={p.name}
+        aria-label={p.name}
+      >
+        <Fragment set:html={p.icon} />
+      </a>
+    ))}
+  </div>
+) : (
+  <div class="flex items-center gap-3 pt-8 mt-16 border-t border-[rgb(var(--color-border))]">
+    <span class="text-sm text-[rgb(var(--color-muted))]">分享：</span>
+    <div class="flex items-center gap-2">
+      {platforms.map((p) => (
+        <a
+          href={p.href}
+          target={p.isCopy ? undefined : '_blank'}
+          rel={p.isCopy ? undefined : 'noopener noreferrer'}
+          class={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-[rgb(var(--color-border))] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] hover:bg-[rgb(var(--color-accent-light))] transition-colors ${p.isCopy ? 'copy-link' : ''}`}
+          data-copy={p.isCopy ? url : undefined}
+          title={p.name}
+        >
+          <Fragment set:html={p.icon} />
+          <span class="hidden sm:inline">{p.name}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+)}
+
+<script>
+  // 复制链接
+  document.querySelectorAll('.copy-link').forEach((btn) => {
+    btn.addEventListener('click', async (e) => {
+      e.preventDefault();
+      const url = (btn as HTMLElement).dataset.copy;
+      if (!url) return;
+      try {
+        await navigator.clipboard.writeText(url);
+        const span = btn.querySelector('span');
+        const originalText = span?.textContent;
+        if (span) span.textContent = '已复制!';
+        setTimeout(() => {
+          if (span && originalText) span.textContent = originalText;
+        }, 1500);
+      } catch {
+        // fallback
+        const input = document.createElement('input');
+        input.value = url;
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand('copy');
+        document.body.removeChild(input);
+      }
+    });
+  });
+</script>

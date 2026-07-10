@@ -3,18 +3,35 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 const blog = defineCollection({
-	// Load Markdown and MDX files in the `src/content/blog/` directory.
 	loader: glob({ base: './src/content/blog', pattern: '**/*.{md,mdx}' }),
-	// Type-check frontmatter using a schema
 	schema: ({ image }) =>
 		z.object({
 			title: z.string(),
 			description: z.string(),
-			// Transform string to Date object
 			pubDate: z.coerce.date(),
 			updatedDate: z.coerce.date().optional(),
 			heroImage: z.optional(image()),
+			tags: z.array(z.string()).optional().default([]),
+			featured: z.boolean().optional().default(false),
 		}),
 });
 
-export const collections = { blog };
+const columns = defineCollection({
+	// 每个子目录是一个专栏，专栏下可以有多个章节
+	loader: glob({ base: './src/content/columns', pattern: '**/*.{md,mdx}' }),
+	schema: ({ image }) =>
+		z.object({
+			title: z.string(),
+			description: z.string(),
+			// 专栏元数据：用于专栏列表页展示（在每个专栏目录下的 index.md 中定义）
+			column: z.string(),           // 所属专栏 id（目录名）
+			cover: z.optional(image()),   // 专栏封面图（只在 index.md 中设置）
+			order: z.number().optional().default(0), // 章节排序
+			parent: z.string().optional(), // 父章节 slug（用于构建多级目录树，不填则为一级）
+			pubDate: z.coerce.date(),
+			updatedDate: z.coerce.date().optional(),
+			tags: z.array(z.string()).optional().default([]),
+		}),
+});
+
+export const collections = { blog, columns };

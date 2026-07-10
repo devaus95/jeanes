@@ -1,8 +1,8 @@
 ---
 import BlogLayout from '../../layouts/BlogLayout.astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
-import { Image } from 'astro:assets';
 import TwikooComments from '../../components/TwikooComments.astro';
+import SharePost from '../../components/SharePost.astro';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog');
@@ -15,47 +15,249 @@ export async function getStaticPaths() {
 type Props = CollectionEntry<'blog'>;
 
 const post = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+
+// 过滤出 h2、h3 作为目录
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
 
 <BlogLayout title={post.data.title} description={post.data.description}>
-  <article class="max-w-3xl mx-auto">
-    <header class="mb-10">
-      <a href="/blog" class="inline-flex items-center gap-1 text-sm text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors mb-6">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
-        返回博客
-      </a>
-      <h1 class="text-3xl md:text-4xl font-bold tracking-tight leading-tight mb-3">{post.data.title}</h1>
-      <div class="flex items-center gap-3 text-sm text-[rgb(var(--color-muted))]">
-        <time datetime={post.data.pubDate.toISOString()}>
-          {post.data.pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })}
-        </time>
-        {post.data.updatedDate && (
-          <>
-            <span class="text-[rgb(var(--color-border))]">·</span>
-            <span>更新于 {post.data.updatedDate.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
-          </>
+  <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_180px] lg:gap-8">
+    <!-- 正文 -->
+    <article class="min-w-0">
+      <header class="mb-8">
+        <a href="/blog" class="inline-flex items-center gap-1 text-xs text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors mb-4">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+          返回博客
+        </a>
+        <h1 class="text-2xl md:text-3xl font-bold tracking-tight leading-tight mb-2">{post.data.title}</h1>
+        <div class="flex items-center gap-2 text-xs text-[rgb(var(--color-muted))] flex-wrap">
+          <time datetime={post.data.pubDate.toISOString()}>
+            {post.data.pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' })}
+          </time>
+          {post.data.updatedDate && (
+            <>
+              <span class="text-[rgb(var(--color-border))]">·</span>
+              <span>更新于 {post.data.updatedDate.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' })}</span>
+            </>
+          )}
+          <span class="text-[rgb(var(--color-border))]">·</span>
+          <span class="tabular-nums" id="article-pv">...</span> 次阅读
+          <div class="ml-auto">
+            <SharePost title={post.data.title} url={new URL(Astro.url.pathname, Astro.site).href} inline />
+          </div>
+        </div>
+        {post.data.tags && post.data.tags.length > 0 && (
+          <div class="flex flex-wrap items-center gap-1.5 mt-3">
+            {post.data.tags.map((tag: string) => (
+              <a href={`/blog?tag=${encodeURIComponent(tag)}`} class="inline-block px-2 py-0.5 text-[11px] border border-[rgb(var(--color-border))] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] hover:border-[rgb(var(--color-fg))]/30 transition-colors">
+                {tag}
+              </a>
+            ))}
+          </div>
         )}
-      </div>
-    </header>
+      </header>
 
-    {post.data.heroImage && (
-      <div class="mb-10 -mx-6 sm:mx-0">
-        <Image src={post.data.heroImage} alt={post.data.title} width={1020} height={510} class="w-full sm:rounded-xl" />
+      <div class="prose prose-lg dark:prose-invert max-w-none">
+        <Content />
       </div>
+
+      <TwikooComments />
+    </article>
+
+    <!-- TOC 侧边栏 -->
+    {toc.length > 0 && (
+      <aside class="hidden lg:block">
+        <nav class="sticky top-20" id="toc-nav">
+          <h4 class="text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mb-3">目录</h4>
+          <ul class="space-y-0 border-l border-[rgb(var(--color-border))]">
+            {toc.map((h) => (
+              <li>
+                <a
+                  href={`#${h.slug}`}
+                  class={`toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug ${h.depth === 3 ? 'pl-4' : 'pl-2.5'} border-l-2 border-transparent -ml-px`}
+                  data-toc={h.slug}
+                >
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </aside>
     )}
+  </div>
 
-    <div class="prose prose-lg dark:prose-invert max-w-none">
-      <Content />
+  <!-- 移动端 TOC: 悬浮按钮 + 底部抽屉 -->
+  {toc.length > 0 && (
+    <div class="lg:hidden">
+      <!-- 遮罩层 -->
+      <div
+        id="toc-overlay"
+        class="fixed inset-0 bg-black/40 z-40 opacity-0 pointer-events-none transition-opacity duration-200"
+        aria-hidden="true"
+      ></div>
+      <!-- 底部抽屉 -->
+      <div
+        id="toc-drawer"
+        class="fixed inset-x-0 bottom-0 z-50 bg-[rgb(var(--color-card))] shadow-2xl translate-y-full transition-transform duration-200 ease-out max-h-[60vh] overflow-y-auto border-t border-[rgb(var(--color-border))]"
+      >
+        <div class="flex items-center justify-between px-4 py-3 border-b border-[rgb(var(--color-border))]">
+          <h3 class="text-xs font-semibold text-[rgb(var(--color-fg))]">目录</h3>
+          <button
+            id="toc-close"
+            class="w-6 h-6 flex items-center justify-center text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors"
+            aria-label="关闭目录"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+          </button>
+        </div>
+        <nav class="px-4 py-3">
+          <ul class="space-y-0 border-l border-[rgb(var(--color-border))]">
+            {toc.map((h) => (
+              <li>
+                <a
+                  href={`#${h.slug}`}
+                  class={`toc-mobile-link block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] active:text-[rgb(var(--color-accent))] transition-colors py-1.5 ${h.depth === 3 ? 'pl-4' : 'pl-2.5'}`}
+                  data-toc={h.slug}
+                >
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+      <!-- 悬浮按钮 -->
+      <button
+        id="toc-fab"
+        class="fixed right-4 bottom-20 z-30 w-10 h-10 border border-[rgb(var(--color-border))] bg-[rgb(var(--color-card))] flex items-center justify-center transition-all duration-200 active:scale-95"
+        aria-label="打开目录"
+      >
+        <svg class="w-4 h-4 text-[rgb(var(--color-fg))]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" /></svg>
+      </button>
     </div>
+  )}
 
-    <div class="mt-16 pt-8 border-t border-[rgb(var(--color-border))]">
-      <a href="/blog" class="inline-flex items-center gap-2 text-sm font-medium text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16l-4-4m0 0l4-4m-4 4h18" /></svg>
-        返回所有文章
-      </a>
-    </div>
+  <script>
+    // 不蒜子 - 文章阅读数
+    (function() {
+      const bsz = document.createElement('script');
+      bsz.src = '//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js';
+      bsz.async = true;
+      document.head.appendChild(bsz);
 
-    <TwikooComments />
-  </article>
+      bsz.onload = () => {
+        const check = setInterval(() => {
+          const el = document.getElementById('busuanzi_value_page_pv');
+          if (el) {
+            const target = document.getElementById('article-pv');
+            if (target) target.textContent = el.textContent || '0';
+            clearInterval(check);
+          }
+        }, 500);
+        setTimeout(() => clearInterval(check), 5000);
+      };
+    })();
+
+    // 移动端 TOC 抽屉交互 + 平滑滚动
+    (function() {
+      const fab = document.getElementById('toc-fab');
+      const drawer = document.getElementById('toc-drawer');
+      const overlay = document.getElementById('toc-overlay');
+      const closeBtn = document.getElementById('toc-close');
+      const mobileLinks = document.querySelectorAll('.toc-mobile-link');
+      const desktopLinks = document.querySelectorAll('.toc-link');
+      const navHeader = document.querySelector('body > header') as HTMLElement | null;
+
+      if (!fab || !drawer || !overlay) return;
+
+      const fabEl = fab;
+      const drawerEl = drawer;
+      const overlayEl = overlay;
+
+      function getNavHeight() {
+        return navHeader ? navHeader.offsetHeight : 48;
+      }
+
+      function scrollToHeading(id: string | null) {
+        if (!id) return;
+        const target = document.getElementById(id);
+        if (!target) return;
+        const top = target.getBoundingClientRect().top + window.scrollY - getNavHeight() - 16;
+        window.scrollTo({ top, behavior: 'smooth' });
+      }
+
+      function open() {
+        drawerEl.classList.remove('translate-y-full');
+        overlayEl.classList.remove('opacity-0', 'pointer-events-none');
+        overlayEl.classList.add('opacity-100');
+        fabEl.classList.add('opacity-0', 'pointer-events-none');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function close() {
+        drawerEl.classList.add('translate-y-full');
+        overlayEl.classList.add('opacity-0', 'pointer-events-none');
+        overlayEl.classList.remove('opacity-100');
+        fabEl.classList.remove('opacity-0', 'pointer-events-none');
+        document.body.style.overflow = '';
+      }
+
+      fabEl.addEventListener('click', open);
+      overlayEl.addEventListener('click', close);
+      closeBtn?.addEventListener('click', close);
+
+      mobileLinks.forEach((link) => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          const id = link.getAttribute('data-toc');
+          close();
+          setTimeout(() => scrollToHeading(id), 200);
+        });
+      });
+
+      desktopLinks.forEach((link) => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          const id = link.getAttribute('data-toc');
+          scrollToHeading(id);
+        });
+      });
+    })();
+
+    // TOC 高亮当前标题
+    (function() {
+      const desktopLinks = document.querySelectorAll('.toc-link');
+      const mobileLinks = document.querySelectorAll('.toc-mobile-link');
+      const allLinks = [...desktopLinks, ...mobileLinks];
+      if (allLinks.length === 0) return;
+
+      const headings = Array.from(document.querySelectorAll('.prose h2[id], .prose h3[id]'));
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const desktopLink = document.querySelector(`.toc-link[data-toc="${entry.target.id}"]`);
+            const mobileLink = document.querySelector(`.toc-mobile-link[data-toc="${entry.target.id}"]`);
+
+            const highlight = (el: Element | null) => {
+              if (!el) return;
+              if (entry.isIntersecting) {
+                el.classList.add('!text-[rgb(var(--color-accent))]', '!border-[rgb(var(--color-accent))]');
+              } else {
+                el.classList.remove('!text-[rgb(var(--color-accent))]', '!border-[rgb(var(--color-accent))]');
+              }
+            };
+
+            highlight(desktopLink);
+            highlight(mobileLink);
+          });
+        },
+        { rootMargin: '-80px 0px -70% 0px', threshold: 0 }
+      );
+
+      headings.forEach((h) => observer.observe(h));
+    })();
+  </script>
 </BlogLayout>

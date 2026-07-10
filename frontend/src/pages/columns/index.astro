@@ -1,0 +1,75 @@
+---
+// 专栏列表页
+import BlogLayout from '../../layouts/BlogLayout.astro';
+import { getCollection } from 'astro:content';
+
+const allColumns = await getCollection('columns');
+
+// 按 column 字段分组，每组取 order=0 的 index.md 作为专栏介绍
+const columnGroups = new Map<string, { index: typeof allColumns[0]; chapterCount: number }>();
+
+allColumns.forEach((item) => {
+  const col = item.data.column;
+  if (!columnGroups.has(col)) {
+    columnGroups.set(col, { index: item, chapterCount: 0 });
+  }
+  const group = columnGroups.get(col)!;
+  group.chapterCount++;
+  if (item.data.order === 0) {
+    group.index = item;
+  }
+});
+
+const columns = Array.from(columnGroups.entries()).map(([colId, group]) => ({
+  id: colId,
+  title: group.index.data.title,
+  description: group.index.data.description,
+  pubDate: group.index.data.pubDate,
+  cover: group.index.data.cover,
+  tags: group.index.data.tags || [],
+  chapterCount: group.chapterCount - 1,
+}));
+---
+
+<BlogLayout title="专栏" description="系统化的系列教程与深度主题" wide>
+  <header class="mb-6">
+    <h1 class="text-2xl font-bold tracking-tight mb-1">专栏</h1>
+    <p class="text-xs text-[rgb(var(--color-muted))]">系统化的系列教程与深度主题</p>
+  </header>
+
+  {columns.length === 0 ? (
+    <div class="card p-8 text-center text-[rgb(var(--color-muted))] text-xs">
+      还没有专栏，敬请期待
+    </div>
+  ) : (
+    <div class="grid gap-3 sm:grid-cols-2">
+      {columns.map((col) => (
+        <article class="card group">
+          <a href={`/columns/${col.id}/`} class="block p-4">
+            {col.tags.length > 0 && (
+              <div class="flex flex-wrap gap-1.5 mb-2">
+                {col.tags.slice(0, 3).map((tag: string) => (
+                  <span class="text-[10px] text-[rgb(var(--color-muted))] border border-[rgb(var(--color-border))] px-1.5 py-0.5">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            )}
+            <h3 class="text-[15px] font-semibold text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-muted))] transition-colors leading-snug mb-1">
+              {col.title}
+            </h3>
+            <p class="text-[12px] text-[rgb(var(--color-muted))] leading-relaxed line-clamp-2 mb-3">{col.description}</p>
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] text-[rgb(var(--color-muted))]">
+                {col.chapterCount} 篇文章
+              </span>
+              <time datetime={col.pubDate.toISOString()} class="text-[11px] text-[rgb(var(--color-muted))]">
+                {col.pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit' })}
+              </time>
+            </div>
+          </a>
+        </article>
+      ))}
+    </div>
+  )}
+</BlogLayout>

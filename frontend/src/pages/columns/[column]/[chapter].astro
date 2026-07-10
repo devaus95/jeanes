@@ -1,0 +1,421 @@
+---
+// 专栏章节详情页
+import BlogLayout from '../../../layouts/BlogLayout.astro';
+import { getCollection, render } from 'astro:content';
+import SharePost from '../../../components/SharePost.astro';
+import TwikooComments from '../../../components/TwikooComments.astro';
+import TreeNodeItem from '../../../components/TreeNodeItem.astro';
+import MobileTreeNode from '../../../components/MobileTreeNode.astro';
+
+export async function getStaticPaths() {
+  const allColumns = await getCollection('columns');
+  return allColumns
+    .filter((c) => c.data.order > 0) // 排除 index.md
+    .map((chapter) => ({
+      params: {
+        column: chapter.data.column,
+        chapter: chapter.id.replace(`${chapter.data.column}/`, '').replace(/\.(md|mdx)$/, ''),
+      },
+      props: chapter,
+    }));
+}
+
+const chapter = Astro.props;
+const { Content, headings } = await render(chapter);
+
+// 文章自身的 TOC
+const articleToc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+// 获取同一专栏所有章节，构建目录树
+const allChapters = (await getCollection('columns', (c) => c.data.column === chapter.data.column))
+  .filter((c) => c.data.order > 0)
+  .sort((a, b) => a.data.order - b.data.order);
+
+// 构建三级目录树
+interface TreeNode {
+  item: typeof allChapters[0];
+  slug: string;
+  children: TreeNode[];
+  depth: number;
+}
+
+function buildTree(chapters: typeof allChapters): TreeNode[] {
+  const slugMap = new Map<string, TreeNode>();
+  const roots: TreeNode[] = [];
+
+  // 第一遍：创建所有节点
+  chapters.forEach((ch) => {
+    const slug = ch.id.replace(`${ch.data.column}/`, '').replace(/\.(md|mdx)$/, '');
+    slugMap.set(slug, {
+      item: ch,
+      slug,
+      children: [],
+      depth: 0,
+    });
+  });
+
+  // 第二遍：建立父子关系
+  slugMap.forEach((node) => {
+    const parentSlug = node.item.data.parent;
+    if (parentSlug && slugMap.has(parentSlug)) {
+      const parent = slugMap.get(parentSlug)!;
+      node.depth = parent.depth + 1;
+      // 最多三级
+      if (node.depth <= 2) {
+        parent.children.push(node);
+      } else {
+        roots.push(node);
+      }
+    } else {
+      roots.push(node);
+    }
+  });
+
+  // 递归排序：按 order
+  function sortTree(nodes: TreeNode[]) {
+    nodes.sort((a, b) => a.item.data.order - b.item.data.order);
+    nodes.forEach((n) => sortTree(n.children));
+  }
+  sortTree(roots);
+
+  return roots;
+}
+
+const chapterTree = buildTree(allChapters);
+
+// 当前章节在 allChapters 中的位置（用于上下篇导航）
+const currentIndex = allChapters.findIndex((c) => c.id === chapter.id);
+const prevChapter = currentIndex > 0 ? allChapters[currentIndex - 1] : null;
+const nextChapter = currentIndex < allChapters.length - 1 ? allChapters[currentIndex + 1] : null;
+
+// 获取当前章节的 slug
+const currentSlug = chapter.id.replace(`${chapter.data.column}/`, '').replace(/\.(md|mdx)$/, '');
+---
+
+<BlogLayout title={chapter.data.title} description={chapter.data.description} wide>
+  <div class="xl:grid xl:grid-cols-[180px_minmax(0,1fr)_200px] xl:gap-8">
+    <!-- 左侧：专栏目录树 -->
+    <aside class="hidden xl:block">
+      <div class="sticky top-20">
+        <a href={`/columns/${chapter.data.column}/`} class="block text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mb-3 hover:text-[rgb(var(--color-fg))] transition-colors">
+          {chapter.data.column}
+        </a>
+        <nav class="border-l border-[rgb(var(--color-border))]">
+          {chapterTree.map((node) => (
+            <TreeNodeItem node={node} currentSlug={currentSlug} column={chapter.data.column} />
+          ))}
+        </nav>
+      </div>
+    </aside>
+
+    <!-- 中间：正文 -->
+    <article class="min-w-0">
+      <header class="mb-8">
+        <!-- 面包屑 -->
+        <div class="flex items-center gap-1.5 text-xs text-[rgb(var(--color-muted))] mb-4 flex-wrap">
+          <a href="/columns" class="hover:text-[rgb(var(--color-fg))] transition-colors">专栏</a>
+          <span>/</span>
+          <a href={`/columns/${chapter.data.column}/`} class="hover:text-[rgb(var(--color-fg))] transition-colors">{chapter.data.column}</a>
+          <span>/</span>
+          <span class="text-[rgb(var(--color-fg))]">#{currentIndex + 1}</span>
+        </div>
+
+        <h1 class="text-2xl md:text-3xl font-bold tracking-tight leading-tight mb-2">{chapter.data.title}</h1>
+        <div class="flex items-center gap-2 text-xs text-[rgb(var(--color-muted))] flex-wrap">
+          <time datetime={chapter.data.pubDate.toISOString()}>
+            {chapter.data.pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' })}
+          </time>
+          {chapter.data.updatedDate && (
+            <>
+              <span class="text-[rgb(var(--color-border))]">·</span>
+              <span>更新 {chapter.data.updatedDate.toLocaleDateString('zh-CN', { month: '2-digit', day: '2-digit' })}</span>
+            </>
+          )}
+          <span class="text-[rgb(var(--color-border))]">·</span>
+          <span class="tabular-nums" id="article-pv">...</span> 次阅读
+          <div class="ml-auto">
+            <SharePost title={chapter.data.title} url={new URL(Astro.url.pathname, Astro.site).href} inline />
+          </div>
+        </div>
+        {chapter.data.tags && chapter.data.tags.length > 0 && (
+          <div class="flex flex-wrap items-center gap-1.5 mt-3">
+            {chapter.data.tags.map((tag: string) => (
+              <span class="inline-block px-2 py-0.5 text-[11px] rounded border border-[rgb(var(--color-border))] text-[rgb(var(--color-muted))]">
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
+      </header>
+
+      <div class="prose prose-lg dark:prose-invert max-w-none">
+        <Content />
+      </div>
+
+      <!-- 上下篇导航 -->
+      <nav class="mt-10 grid grid-cols-2 gap-3">
+        {prevChapter ? (
+          <a href={`/columns/${chapter.data.column}/${prevChapter.id.replace(`${chapter.data.column}/`, '').replace(/\.(md|mdx)$/, '')}/`} class="group border border-[rgb(var(--color-border))] hover:border-[rgb(var(--color-accent))]/30 p-3 transition-colors">
+            <span class="text-[10px] text-[rgb(var(--color-muted))] uppercase tracking-wide">← 上一章</span>
+            <p class="text-[13px] font-medium text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-accent))] transition-colors mt-0.5 truncate">{prevChapter.data.title}</p>
+          </a>
+        ) : (
+          <div />
+        )}
+        {nextChapter && (
+          <a href={`/columns/${chapter.data.column}/${nextChapter.id.replace(`${chapter.data.column}/`, '').replace(/\.(md|mdx)$/, '')}/`} class="group border border-[rgb(var(--color-border))] hover:border-[rgb(var(--color-accent))]/30 p-3 transition-colors text-right">
+            <span class="text-[10px] text-[rgb(var(--color-muted))] uppercase tracking-wide">下一章 →</span>
+            <p class="text-[13px] font-medium text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-accent))] transition-colors mt-0.5 truncate">{nextChapter.data.title}</p>
+          </a>
+        )}
+      </nav>
+
+      <TwikooComments />
+    </article>
+
+    <!-- 右侧：文章 TOC -->
+    {articleToc.length > 0 && (
+      <aside class="hidden xl:block">
+        <nav class="sticky top-20" id="toc-nav">
+          <h4 class="text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mb-3">本页目录</h4>
+          <ul class="space-y-0 border-l border-[rgb(var(--color-border))]">
+            {articleToc.map((h) => (
+              <li>
+                <a
+                  href={`#${h.slug}`}
+                  class={`toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug ${h.depth === 3 ? 'pl-4' : 'pl-2.5'} border-l-2 border-transparent -ml-px`}
+                  data-toc={h.slug}
+                >
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </aside>
+    )}
+  </div>
+
+  <!-- 移动端：底部双 Tab（文章目录 + 专栏目录） -->
+  <div class="xl:hidden">
+    <!-- 遮罩层 -->
+    <div
+      id="toc-overlay"
+      class="fixed inset-0 bg-black/40 z-40 opacity-0 pointer-events-none transition-opacity duration-200"
+      aria-hidden="true"
+    ></div>
+    <!-- 底部抽屉 -->
+    <div
+      id="toc-drawer"
+      class="fixed inset-x-0 bottom-0 z-50 bg-[rgb(var(--color-card))] shadow-2xl translate-y-full transition-transform duration-200 ease-out max-h-[65vh] overflow-y-auto border-t border-[rgb(var(--color-border))]"
+    >
+      <!-- Tab 切换栏 -->
+      <div class="sticky top-0 bg-[rgb(var(--color-card))] flex border-b border-[rgb(var(--color-border))]">
+        <button id="tab-article" class="flex-1 py-2.5 text-xs font-semibold text-[rgb(var(--color-fg))] border-b-2 border-[rgb(var(--color-accent))] transition-colors">
+          本页目录
+        </button>
+        <button id="tab-column" class="flex-1 py-2.5 text-xs font-semibold text-[rgb(var(--color-muted))] border-b-2 border-transparent transition-colors">
+          专栏目录
+        </button>
+        <button
+          id="toc-close"
+          class="px-3 py-2.5 text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors"
+          aria-label="关闭目录"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <!-- 文章目录面板 -->
+      <div id="panel-article" class="px-4 py-3">
+        {articleToc.length > 0 ? (
+          <ul class="space-y-0 border-l border-[rgb(var(--color-border))]">
+            {articleToc.map((h) => (
+              <li>
+                <a
+                  href={`#${h.slug}`}
+                  class={`toc-mobile-link block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 ${h.depth === 3 ? 'pl-4' : 'pl-2.5'}`}
+                  data-toc={h.slug}
+                >
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="text-xs text-[rgb(var(--color-muted))] py-4 text-center">暂无目录</p>
+        )}
+      </div>
+      <!-- 专栏目录面板 -->
+      <div id="panel-column" class="hidden px-4 py-3">
+        <a href={`/columns/${chapter.data.column}/`} class="block text-xs font-semibold text-[rgb(var(--color-muted))] mb-2 hover:text-[rgb(var(--color-fg))] transition-colors">
+          ← {chapter.data.column} 首页
+        </a>
+        <ul class="space-y-0 border-l border-[rgb(var(--color-border))]">
+          {chapterTree.map((node) => (
+            <MobileTreeNode node={node} currentSlug={currentSlug} column={chapter.data.column} />
+          ))}
+        </ul>
+      </div>
+    </div>
+    <!-- 悬浮按钮 -->
+    <button
+      id="toc-fab"
+      class="fixed right-4 bottom-20 z-30 w-10 h-10 border border-[rgb(var(--color-border))] bg-[rgb(var(--color-card))] flex items-center justify-center transition-all duration-200 active:scale-95"
+      aria-label="打开目录"
+    >
+      <svg class="w-4 h-4 text-[rgb(var(--color-fg))]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" /></svg>
+    </button>
+  </div>
+</BlogLayout>
+
+<script>
+  // 不蒜子 - 专栏章节阅读数
+  (function() {
+    const bsz = document.createElement('script');
+    bsz.src = '//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js';
+    bsz.async = true;
+    document.head.appendChild(bsz);
+
+    bsz.onload = () => {
+      const check = setInterval(() => {
+        const el = document.getElementById('busuanzi_value_page_pv');
+        if (el) {
+          const target = document.getElementById('article-pv');
+          if (target) target.textContent = el.textContent || '0';
+          clearInterval(check);
+        }
+      }, 500);
+      setTimeout(() => clearInterval(check), 5000);
+    };
+  })();
+</script>
+
+<script>
+  // 移动端 TOC 抽屉交互 + 平滑滚动
+  (function() {
+    const fab = document.getElementById('toc-fab');
+    const drawer = document.getElementById('toc-drawer');
+    const overlay = document.getElementById('toc-overlay');
+    const closeBtn = document.getElementById('toc-close');
+    const tabArticle = document.getElementById('tab-article');
+    const tabColumn = document.getElementById('tab-column');
+    const panelArticle = document.getElementById('panel-article');
+    const panelColumn = document.getElementById('panel-column');
+
+    const mobileLinks = document.querySelectorAll('.toc-mobile-link');
+    const desktopLinks = document.querySelectorAll('.toc-link');
+    const navHeader = document.querySelector('body > header') as HTMLElement | null;
+
+    if (!fab || !drawer || !overlay) return;
+
+    const fabEl = fab;
+    const drawerEl = drawer;
+    const overlayEl = overlay;
+
+    function getNavHeight() {
+      return navHeader ? navHeader.offsetHeight : 56;
+    }
+
+    function scrollToHeading(id: string | null) {
+      if (!id) return;
+      const target = document.getElementById(id);
+      if (!target) return;
+      const top = target.getBoundingClientRect().top + window.scrollY - getNavHeight() - 16;
+      window.scrollTo({ top, behavior: 'smooth' });
+    }
+
+    function open() {
+      drawerEl.classList.remove('translate-y-full');
+      overlayEl.classList.remove('opacity-0', 'pointer-events-none');
+      overlayEl.classList.add('opacity-100');
+      fabEl.classList.add('opacity-0', 'pointer-events-none');
+      document.body.style.overflow = 'hidden';
+      switchTab('article');
+    }
+
+    function close() {
+      drawerEl.classList.add('translate-y-full');
+      overlayEl.classList.add('opacity-0', 'pointer-events-none');
+      overlayEl.classList.remove('opacity-100');
+      fabEl.classList.remove('opacity-0', 'pointer-events-none');
+      document.body.style.overflow = '';
+    }
+
+    function switchTab(tab: 'article' | 'column') {
+      if (tab === 'article') {
+        tabArticle?.classList.add('text-[rgb(var(--color-fg))]', 'border-[rgb(var(--color-accent))]');
+        tabArticle?.classList.remove('text-[rgb(var(--color-muted))]', 'border-transparent');
+        tabColumn?.classList.remove('text-[rgb(var(--color-fg))]', 'border-[rgb(var(--color-accent))]');
+        tabColumn?.classList.add('text-[rgb(var(--color-muted))]', 'border-transparent');
+        panelArticle?.classList.remove('hidden');
+        panelColumn?.classList.add('hidden');
+      } else {
+        tabColumn?.classList.add('text-[rgb(var(--color-fg))]', 'border-[rgb(var(--color-accent))]');
+        tabColumn?.classList.remove('text-[rgb(var(--color-muted))]', 'border-transparent');
+        tabArticle?.classList.remove('text-[rgb(var(--color-fg))]', 'border-[rgb(var(--color-accent))]');
+        tabArticle?.classList.add('text-[rgb(var(--color-muted))]', 'border-transparent');
+        panelColumn?.classList.remove('hidden');
+        panelArticle?.classList.add('hidden');
+      }
+    }
+
+    fab.addEventListener('click', open);
+    overlay.addEventListener('click', close);
+    closeBtn?.addEventListener('click', close);
+    tabArticle?.addEventListener('click', () => switchTab('article'));
+    tabColumn?.addEventListener('click', () => switchTab('column'));
+
+    // 移动端目录项：关闭抽屉 + 平滑滚动
+    mobileLinks.forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const id = link.getAttribute('data-toc');
+        close();
+        setTimeout(() => scrollToHeading(id), 200);
+      });
+    });
+
+    // 桌面端目录项：平滑滚动
+    desktopLinks.forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const id = link.getAttribute('data-toc');
+        scrollToHeading(id);
+      });
+    });
+  })();
+
+  // TOC 高亮当前标题
+  (function() {
+    const desktopLinks = document.querySelectorAll('.toc-link');
+    const mobileLinks = document.querySelectorAll('.toc-mobile-link');
+    const allLinks = [...desktopLinks, ...mobileLinks];
+    if (allLinks.length === 0) return;
+
+    const headings = Array.from(document.querySelectorAll('.prose h2[id], .prose h3[id]'));
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const desktopLink = document.querySelector(`.toc-link[data-toc="${entry.target.id}"]`);
+          const mobileLink = document.querySelector(`.toc-mobile-link[data-toc="${entry.target.id}"]`);
+
+          const highlight = (el: Element | null) => {
+            if (!el) return;
+            if (entry.isIntersecting) {
+              el.classList.add('!text-[rgb(var(--color-accent))]', '!border-[rgb(var(--color-accent))]');
+            } else {
+              el.classList.remove('!text-[rgb(var(--color-accent))]', '!border-[rgb(var(--color-accent))]');
+            }
+          };
+
+          highlight(desktopLink);
+          highlight(mobileLink);
+        });
+      },
+      { rootMargin: '-80px 0px -70% 0px', threshold: 0 }
+    );
+
+    headings.forEach((h) => observer.observe(h));
+  })();
+</script>

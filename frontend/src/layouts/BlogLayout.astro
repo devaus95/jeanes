@@ -7,7 +7,6 @@ import { Font } from 'astro:assets';
 interface Props {
   title: string;
   description?: string;
-  image?: string;
 }
 
 const { title, description = SITE_TITLE } = Astro.props;
@@ -27,67 +26,48 @@ const currentPath = Astro.url.pathname;
     <link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href={new URL('rss.xml', Astro.site)} />
     <link rel="canonical" href={new URL(currentPath, Astro.site)} />
 
-    <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content={Astro.url} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <title>{title} | {SITE_TITLE}</title>
+    <title>{title} — {SITE_TITLE}</title>
 
     <Font cssVariable="--font-atkinson" preload />
   </head>
   <body class="min-h-screen flex flex-col">
-    <!-- 顶部渐变装饰 -->
-    <div class="absolute inset-0 -z-10 h-64 bg-gradient-to-b from-[rgb(var(--color-accent-light))]/60 to-transparent pointer-events-none"></div>
-
     <ThemeToggle />
 
     <!-- 导航栏 -->
-    <header class="sticky top-0 z-50 backdrop-blur-xl bg-[rgb(var(--color-bg))]/80 border-b border-[rgb(var(--color-border))]">
-      <nav class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        <a href="/" class="text-lg font-bold tracking-tight hover:text-[rgb(var(--color-accent))] transition-colors">
-          <span class="gradient-text">{SITE_TITLE}</span>
+    <header class="sticky top-0 z-50 bg-[rgb(var(--color-bg))]/90 backdrop-blur-md border-b border-[rgb(var(--color-border))]">
+      <nav class="max-w-4xl mx-auto px-6 h-14 flex items-center justify-between">
+        <a href="/" class="text-base font-semibold tracking-tight text-[rgb(var(--color-fg))] hover:text-[rgb(var(--color-accent))] transition-colors">
+          {SITE_TITLE}
         </a>
-        <div class="flex items-center gap-6">
-          <a href="/" class:list={["nav-link", { "active text-[rgb(var(--color-accent))]": currentPath === "/" }]}>
-            首页
-          </a>
-          <a href="/blog" class:list={["nav-link", { "active text-[rgb(var(--color-accent))]": currentPath.startsWith("/blog") }]}>
-            博客
-          </a>
-          <a href="/about" class:list={["nav-link", { "active text-[rgb(var(--color-accent))]": currentPath === "/about" }]}>
-            关于
-          </a>
+        <div class="flex items-center gap-8">
+          <a href="/" class:list={["nav-link", { "active": currentPath === "/" }]}>首页</a>
+          <a href="/blog" class:list={["nav-link", { "active": currentPath.startsWith("/blog") }]}>博客</a>
+          <a href="/about" class:list={["nav-link", { "active": currentPath === "/about" }]}>关于</a>
         </div>
       </nav>
     </header>
 
-    <!-- 主要内容 -->
-    <main class="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-8 md:py-12">
+    <main class="flex-1 max-w-4xl mx-auto w-full px-6 py-10 md:py-14">
       <slot />
     </main>
 
-    <!-- 页脚 -->
-    <footer class="border-t border-[rgb(var(--color-border))] bg-[rgb(var(--color-card))]">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-[rgb(var(--color-muted))]">
-          <p>&copy; {new Date().getFullYear()} {SITE_TITLE}. Built with Astro & Tailwind CSS.</p>
-          <div class="flex items-center gap-4">
-            <a href="/rss.xml" class="hover:text-[rgb(var(--color-accent))] transition-colors">RSS</a>
-            <a href="/blog" class="hover:text-[rgb(var(--color-accent))] transition-colors">博客</a>
-            <a href="/about" class="hover:text-[rgb(var(--color-accent))] transition-colors">关于</a>
+    <footer class="border-t border-[rgb(var(--color-border))]">
+      <div class="max-w-4xl mx-auto px-6 py-8">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-[rgb(var(--color-muted))]">
+          <p>&copy; {new Date().getFullYear()} {SITE_TITLE}</p>
+          <div class="flex items-center gap-5">
+            <a href="/rss.xml" class="hover:text-[rgb(var(--color-fg))] transition-colors">RSS</a>
+            <a href="/blog" class="hover:text-[rgb(var(--color-fg))] transition-colors">博客</a>
+            <a href="/about" class="hover:text-[rgb(var(--color-fg))] transition-colors">关于</a>
           </div>
         </div>
       </div>
     </footer>
   </body>
 </html>
-
-<style>
-  .nav-link.active::after {
-    content: '';
-    @apply absolute -bottom-1 left-0 w-full h-0.5 bg-[rgb(var(--color-accent))] rounded-full;
-  }
-</style>

@@ -10,68 +10,57 @@ const posts = (await getCollection('blog')).sort(
 ---
 
 <BlogLayout title="首页" description="技术分享 · 前端开发 · 创意生活">
-  <!-- Hero 区域 -->
-  <section class="py-12 md:py-20 text-center">
-    <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight mb-4">
-      欢迎来到 <span class="gradient-text">{SITE_TITLE}</span>
+  <!-- Hero -->
+  <section class="py-10 md:py-16">
+    <h1 class="text-4xl md:text-5xl font-bold tracking-tight text-[rgb(var(--color-fg))] mb-4">
+      {SITE_TITLE}
     </h1>
-    <p class="text-lg md:text-xl text-[rgb(var(--color-muted))] max-w-2xl mx-auto leading-relaxed">
-      分享技术思考、项目实践与创意灵感。用代码构建更好的世界。
+    <p class="text-lg text-[rgb(var(--color-muted))] max-w-xl leading-relaxed">
+      分享技术思考、项目实践与创意灵感。
     </p>
-    <div class="flex items-center justify-center gap-4 mt-8">
-      <a href="/blog" class="inline-flex items-center px-6 py-3 rounded-full bg-[rgb(var(--color-accent))] text-white font-medium hover:bg-[rgb(var(--color-accent-hover))] transition-colors shadow-lg shadow-indigo-500/25">
+    <div class="flex items-center gap-3 mt-8">
+      <a href="/blog" class="inline-flex items-center px-5 py-2.5 rounded-lg bg-[rgb(var(--color-fg))] text-[rgb(var(--color-bg))] text-sm font-medium hover:opacity-90 transition-opacity">
         浏览文章
-        <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-        </svg>
       </a>
-      <a href="/about" class="inline-flex items-center px-6 py-3 rounded-full border border-[rgb(var(--color-border))] font-medium hover:bg-[rgb(var(--color-accent-light))] transition-colors">
+      <a href="/about" class="inline-flex items-center px-5 py-2.5 rounded-lg border border-[rgb(var(--color-border))] text-sm font-medium hover:bg-[rgb(var(--color-accent-light))] transition-colors">
         关于我
       </a>
     </div>
   </section>
 
   <!-- 分割线 -->
-  <div class="flex items-center gap-4 mb-12">
-    <div class="flex-1 h-px bg-gradient-to-r from-transparent via-[rgb(var(--color-border))] to-transparent"></div>
-    <span class="text-sm font-medium text-[rgb(var(--color-muted))] tracking-wider uppercase">最新文章</span>
-    <div class="flex-1 h-px bg-gradient-to-r from-transparent via-[rgb(var(--color-border))] to-transparent"></div>
+  <div class="border-t border-[rgb(var(--color-border))] pt-10 mb-8">
+    <h2 class="text-sm font-semibold text-[rgb(var(--color-muted))] uppercase tracking-wider mb-6">最新文章</h2>
   </div>
 
   <!-- 文章列表 -->
-  <div class="grid gap-6 md:grid-cols-2">
-    {posts.map((post, index) => (
-      <article class="card group overflow-hidden flex flex-col">
-        {post.data.heroImage && (
-          <a href={`/blog/${post.id}/`} class="block overflow-hidden">
-            <Image
-              src={post.data.heroImage}
-              alt={post.data.title}
-              width={720}
-              height={360}
-              class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500"
-            />
-          </a>
-        )}
-        <div class="p-6 flex flex-col flex-1">
-          <time datetime={post.data.pubDate.toISOString()} class="text-xs font-medium text-[rgb(var(--color-muted))] mb-2">
-            {post.data.pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })}
-          </time>
-          <a href={`/blog/${post.id}/`} class="group/title">
-            <h2 class="text-xl font-bold leading-snug mb-3 group-hover/title:text-[rgb(var(--color-accent))] transition-colors">
-              {post.data.title}
-            </h2>
-          </a>
-          {post.data.description && (
-            <p class="text-[rgb(var(--color-muted))] text-sm leading-relaxed flex-1">{post.data.description}</p>
+  <div class="grid gap-4">
+    {posts.map((post) => (
+      <article class="card p-5 group">
+        <a href={`/blog/${post.id}/`} class="flex flex-col sm:flex-row sm:items-center gap-4">
+          {post.data.heroImage && (
+            <div class="sm:w-40 shrink-0 overflow-hidden rounded-lg">
+              <Image
+                src={post.data.heroImage}
+                alt={post.data.title}
+                width={320}
+                height={160}
+                class="w-full h-24 object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+            </div>
           )}
-          <a href={`/blog/${post.id}/`} class="inline-flex items-center gap-1 mt-4 text-sm font-medium text-[rgb(var(--color-accent))] hover:text-[rgb(var(--color-accent-hover))] transition-colors">
-            阅读更多
-            <svg class="w-4 h-4 group-hover/title:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-            </svg>
-          </a>
-        </div>
+          <div class="flex-1 min-w-0">
+            <h3 class="text-base font-semibold text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-accent))] transition-colors mb-1 truncate">
+              {post.data.title}
+            </h3>
+            {post.data.description && (
+              <p class="text-sm text-[rgb(var(--color-muted))] line-clamp-1 mb-1.5">{post.data.description}</p>
+            )}
+            <time datetime={post.data.pubDate.toISOString()} class="text-xs text-[rgb(var(--color-muted))]">
+              {post.data.pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })}
+            </time>
+          </div>
+        </a>
       </article>
     ))}
   </div>

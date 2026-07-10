@@ -10,12 +10,15 @@
     "strapi": "strapi"
   },
   "dependencies": {
-    "@strapi/strapi": "5.50.1",
-    "@strapi/plugin-users-permissions": "5.50.1",
-    "@strapi/plugin-i18n": "5.50.1",
+    "@strapi/plugin-i18n": "^4.25.23",
+    "@strapi/plugin-users-permissions": "^4.25.23",
+    "@strapi/strapi": "^4.25.23",
     "pg": "^8.11.3"
   },
-  "devDependencies": {},
+  "devDependencies": {
+    "@types/node": "^20.14.10",
+    "typescript": "^5.5.3"
+  },
   "author": {
     "name": "A Strapi developer"
   },

@@ -74,5 +74,8 @@ temp/
 uploads/
 !uploads/.gitkeep
 
+# pnpm lock
+pnpm-lock.yaml
+
 # Trae specs (keep this directory)
 .trae/

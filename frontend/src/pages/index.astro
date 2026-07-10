@@ -3,6 +3,9 @@ import BlogLayout from '../layouts/BlogLayout.astro';
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import { SITE_TITLE } from '../consts';
+import ArchiveCalendar from '../components/ArchiveCalendar.astro';
+import TagCloud from '../components/TagCloud.astro';
+import VisitorCounter from '../components/VisitorCounter.astro';
 
 const posts = (await getCollection('blog')).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
@@ -11,12 +14,10 @@ const posts = (await getCollection('blog')).sort(
 
 <BlogLayout title="首页" description="技术分享 · 前端开发 · 创意生活">
   <section class="py-10 md:py-16">
-    <!-- 标签 -->
     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[rgb(var(--color-accent-light))] text-[rgb(var(--color-accent))] mb-6">
       <span class="w-1.5 h-1.5 rounded-full bg-[rgb(var(--color-accent))]"></span>
       博客
     </span>
-
     <h1 class="text-4xl md:text-5xl font-bold tracking-tight text-[rgb(var(--color-fg))] mb-4 leading-tight">
       {SITE_TITLE}
     </h1>
@@ -29,41 +30,58 @@ const posts = (await getCollection('blog')).sort(
     </div>
   </section>
 
-  <!-- 分割线 -->
-  <div class="mb-8">
-    <h2 class="text-xs font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.15em] mb-5">最新文章</h2>
-    <div class="h-px bg-gradient-to-r from-[rgb(var(--color-border))] to-transparent"></div>
+  <div class="lg:grid lg:grid-cols-[1fr_280px] lg:gap-10">
+    <!-- 左侧：文章列表 -->
+    <div>
+      <div class="mb-6">
+        <h2 class="text-xs font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.15em] mb-4">最新文章</h2>
+        <div class="h-px bg-gradient-to-r from-[rgb(var(--color-border))] to-transparent"></div>
+      </div>
+
+      <div class="grid gap-3">
+        {posts.map((post) => (
+          <article class="card group">
+            <a href={`/blog/${post.id}/`} class="flex items-center gap-5 p-4">
+              {post.data.heroImage && (
+                <div class="w-14 h-14 shrink-0 overflow-hidden rounded-lg">
+                  <Image
+                    src={post.data.heroImage}
+                    alt={post.data.title}
+                    width={112}
+                    height={112}
+                    class="w-full h-full object-cover"
+                  />
+                </div>
+              )}
+              <div class="flex-1 min-w-0">
+                <h3 class="text-[15px] font-semibold text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-accent))] transition-colors truncate">
+                  {post.data.title}
+                </h3>
+                {post.data.description && (
+                  <p class="text-[13px] text-[rgb(var(--color-muted))] truncate mt-0.5">{post.data.description}</p>
+                )}
+              </div>
+              <time datetime={post.data.pubDate.toISOString()} class="text-xs text-[rgb(var(--color-muted))] shrink-0 hidden sm:block">
+                {post.data.pubDate.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' })}
+              </time>
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <!-- 右侧边栏 -->
+    <aside class="hidden lg:flex flex-col gap-5 mt-8 lg:mt-0">
+      <VisitorCounter />
+      <ArchiveCalendar />
+      <TagCloud />
+    </aside>
   </div>
 
-  <!-- 文章列表 -->
-  <div class="grid gap-3">
-    {posts.map((post) => (
-      <article class="card group">
-        <a href={`/blog/${post.id}/`} class="flex items-center gap-5 p-4">
-          {post.data.heroImage && (
-            <div class="w-14 h-14 shrink-0 overflow-hidden rounded-lg">
-              <Image
-                src={post.data.heroImage}
-                alt={post.data.title}
-                width={112}
-                height={112}
-                class="w-full h-full object-cover"
-              />
-            </div>
-          )}
-          <div class="flex-1 min-w-0">
-            <h3 class="text-[15px] font-semibold text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-accent))] transition-colors truncate">
-              {post.data.title}
-            </h3>
-            {post.data.description && (
-              <p class="text-[13px] text-[rgb(var(--color-muted))] truncate mt-0.5">{post.data.description}</p>
-            )}
-          </div>
-          <time datetime={post.data.pubDate.toISOString()} class="text-xs text-[rgb(var(--color-muted))] shrink-0 hidden sm:block">
-            {post.data.pubDate.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' })}
-          </time>
-        </a>
-      </article>
-    ))}
+  <!-- 移动端显示边栏 -->
+  <div class="lg:hidden mt-8 grid gap-5 sm:grid-cols-2">
+    <VisitorCounter />
+    <ArchiveCalendar />
+    <TagCloud class="sm:col-span-2" />
   </div>
 </BlogLayout>

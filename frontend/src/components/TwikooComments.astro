@@ -1,0 +1,42 @@
+---
+// Twikoo 评论组件
+// 请替换 envId 为你的腾讯云环境 ID
+// 获取地址: https://twikoo.js.org/quick-start.html
+export interface Props {
+  envId?: string;
+}
+
+const { envId = '' } = Astro.props;
+---
+
+<div id="twikoo-container" class="mt-16 pt-8 border-t border-[rgb(var(--color-border))]">
+  <h3 class="text-lg font-semibold mb-6">评论</h3>
+  <div id="tcomment"></div>
+</div>
+
+<script>
+  const envId = 'http://47.108.150.15:40063/';
+  const container = document.getElementById('twikoo-container')!;
+
+  if (envId) {
+    // CDN 方式加载 Twikoo
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/twikoo@1.6.41/dist/twikoo.all.min.js';
+    script.onload = () => {
+      (window as any).twikoo.init({
+        envId: envId,
+        el: '#tcomment',
+        lang: 'zh-CN',
+        path: window.location.pathname,
+      });
+    };
+    document.body.appendChild(script);
+  } else {
+    container.innerHTML = `
+      <div class="rounded-xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-card))] p-8 text-center text-sm text-[rgb(var(--color-muted))]">
+        <p>评论功能尚未配置</p>
+        <p class="mt-1">请在 <code class="bg-[rgb(var(--color-accent-light))] px-1.5 py-0.5 rounded text-xs">src/components/TwikooComments.astro</code> 中设置你的 Twikoo <code class="bg-[rgb(var(--color-accent-light))] px-1.5 py-0.5 rounded text-xs">envId</code></p>
+      </div>
+    `;
+  }
+</script>

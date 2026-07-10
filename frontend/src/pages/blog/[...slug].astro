@@ -2,6 +2,7 @@
 import BlogLayout from '../../layouts/BlogLayout.astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
+import TwikooComments from '../../components/TwikooComments.astro';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog');
@@ -54,5 +55,7 @@ const { Content } = await render(post);
         返回所有文章
       </a>
     </div>
+
+    <TwikooComments />
   </article>
 </BlogLayout>

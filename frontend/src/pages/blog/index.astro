@@ -1,0 +1,49 @@
+---
+import BlogLayout from '../../layouts/BlogLayout.astro';
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+
+const posts = (await getCollection('blog')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+---
+
+<BlogLayout title="博客" description="所有文章列表">
+  <header class="mb-12">
+    <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight mb-3">
+      博客
+    </h1>
+    <p class="text-[rgb(var(--color-muted))] text-lg">记录技术探索与思考</p>
+  </header>
+
+  <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    {posts.map((post) => (
+      <article class="card group overflow-hidden flex flex-col">
+        {post.data.heroImage && (
+          <a href={`/blog/${post.id}/`} class="block overflow-hidden">
+            <Image
+              src={post.data.heroImage}
+              alt={post.data.title}
+              width={720}
+              height={360}
+              class="w-full h-40 object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+          </a>
+        )}
+        <div class="p-5 flex flex-col flex-1">
+          <time datetime={post.data.pubDate.toISOString()} class="text-xs font-medium text-[rgb(var(--color-muted))] mb-2">
+            {post.data.pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' })}
+          </time>
+          <a href={`/blog/${post.id}/`} class="group/title">
+            <h2 class="text-lg font-bold leading-snug mb-2 group-hover/title:text-[rgb(var(--color-accent))] transition-colors">
+              {post.data.title}
+            </h2>
+          </a>
+          {post.data.description && (
+            <p class="text-[rgb(var(--color-muted))] text-sm leading-relaxed flex-1 line-clamp-2">{post.data.description}</p>
+          )}
+        </div>
+      </article>
+    ))}
+  </div>
+</BlogLayout>

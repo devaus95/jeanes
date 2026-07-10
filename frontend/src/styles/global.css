@@ -1,0 +1,129 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-bg: 255 255 255;
+    --color-fg: 15 23 42;
+    --color-muted: 100 116 139;
+    --color-border: 226 232 240;
+    --color-card: 255 255 255;
+    --color-accent: 99 102 241;
+    --color-accent-hover: 79 70 229;
+    --color-accent-light: 238 242 255;
+    --color-gradient-from: 99 102 241;
+    --color-gradient-to: 168 85 247;
+  }
+
+  .dark {
+    --color-bg: 10 10 10;
+    --color-fg: 237 237 237;
+    --color-muted: 115 115 115;
+    --color-border: 38 38 38;
+    --color-card: 23 23 23;
+    --color-accent: 129 140 248;
+    --color-accent-hover: 165 180 252;
+    --color-accent-light: 30 27 75;
+    --color-gradient-from: 99 102 241;
+    --color-gradient-to: 168 85 247;
+  }
+
+  * {
+    @apply border-[rgb(var(--color-border))];
+  }
+
+  body {
+    @apply bg-[rgb(var(--color-bg))] text-[rgb(var(--color-fg))] antialiased;
+    font-family: var(--font-atkinson), system-ui, -apple-system, sans-serif;
+    font-size: 17px;
+    line-height: 1.75;
+  }
+
+  ::selection {
+    @apply bg-indigo-100 text-indigo-900 dark:bg-indigo-900 dark:text-indigo-100;
+  }
+}
+
+@layer components {
+  .gradient-text {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-indigo-500 to-purple-500;
+  }
+
+  .card {
+    @apply rounded-2xl border bg-[rgb(var(--color-card))] shadow-sm hover:shadow-md transition-all duration-300;
+  }
+
+  .nav-link {
+    @apply text-sm font-medium transition-colors hover:text-[rgb(var(--color-accent))] relative;
+  }
+
+  .nav-link::after {
+    content: '';
+    @apply absolute -bottom-1 left-0 w-0 h-0.5 bg-[rgb(var(--color-accent))] rounded-full transition-all duration-300;
+  }
+
+  .nav-link:hover::after {
+    @apply w-full;
+  }
+
+  .nav-link.active::after {
+    @apply w-full;
+  }
+}
+
+/* Typography prose overrides */
+.prose {
+  --tw-prose-body: rgb(var(--color-fg));
+  --tw-prose-headings: rgb(var(--color-fg));
+  --tw-prose-links: rgb(var(--color-accent));
+  --tw-prose-bold: rgb(var(--color-fg));
+  --tw-prose-counters: rgb(var(--color-muted));
+  --tw-prose-bullets: rgb(var(--color-muted));
+  --tw-prose-hr: rgb(var(--color-border));
+  --tw-prose-quotes: rgb(var(--color-fg));
+  --tw-prose-quote-borders: rgb(var(--color-accent));
+  --tw-prose-code: rgb(var(--color-fg));
+  --tw-prose-pre-code: rgb(226 232 240);
+  --tw-prose-pre-bg: rgb(30 41 59);
+  --tw-prose-th-borders: rgb(var(--color-border));
+  --tw-prose-td-borders: rgb(var(--color-border));
+}
+
+.prose :where(code):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+  @apply bg-[rgb(var(--color-accent-light))] text-[rgb(var(--color-accent-hover))] px-1.5 py-0.5 rounded-md text-sm font-medium;
+}
+
+.prose :where(pre):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+  @apply rounded-xl border shadow-sm;
+}
+
+.prose :where(blockquote):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+  @apply border-l-[3px] bg-[rgb(var(--color-accent-light))]/50 rounded-r-lg py-1 px-4;
+}
+
+.prose :where(img):not(:where([class~="not-prose"], [class~="not-prose"] *)) {
+  @apply rounded-xl shadow-md;
+}
+
+/* Smooth scroll */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-gray-300 dark:bg-gray-700 rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-gray-400 dark:bg-gray-600;
+}

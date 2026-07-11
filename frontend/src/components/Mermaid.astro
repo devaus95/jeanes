@@ -1,0 +1,65 @@
+---
+const { chart } = Astro.props;
+---
+
+<div class="mermaid-wrapper not-prose my-6 overflow-x-auto rounded-2xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-card))] p-4 shadow-sm">
+  <div class="mermaid w-full min-w-[360px] text-sm">
+    {chart}
+  </div>
+</div>
+
+<style>
+  .mermaid svg {
+    width: 100% !important;
+    height: auto !important;
+  }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+  const initMermaid = () => {
+    if (!window.mermaid) return;
+
+    window.mermaid.initialize({
+      startOnLoad: false,
+      theme: 'default',
+      securityLevel: 'loose',
+      themeVariables: {
+        primaryColor: '#f0f9ff',
+        primaryTextColor: '#0f172a',
+        primaryBorderColor: '#38bdf8',
+        lineColor: '#64748b',
+        tertiaryColor: '#f8fafc',
+      },
+    });
+
+    const nodes = Array.from(document.querySelectorAll('.mermaid'));
+    nodes.forEach((node, index) => {
+      if (node.getAttribute('data-processed') === 'true') return;
+
+      const id = `mermaid-${Date.now()}-${index}`;
+      node.setAttribute('data-processed', 'true');
+      node.id = id;
+      const text = node.textContent.trim();
+
+      if (!text) return;
+
+      window.mermaid
+        .render(id, text)
+        .then(({ svg }) => {
+          node.innerHTML = svg;
+        })
+        .catch((error) => {
+          node.innerHTML = `<pre class="text-sm text-red-500">${error}</pre>`;
+        });
+    });
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initMermaid, { once: true });
+  } else {
+    initMermaid();
+  }
+
+  document.addEventListener('astro:page-load', initMermaid);
+</script>

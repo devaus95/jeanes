@@ -20,10 +20,86 @@ Here is how you import and use a UI component inside of MDX.
 When you open this page in the browser, you should see the clickable button below.
 
 import ThemeToggle from '../../components/ThemeToggle.astro';
+import Mermaid from '../../components/Mermaid.astro';
 
 <div class="not-prose my-6">
   <ThemeToggle />
 </div>
+
+### Mermaid flowchart example
+
+<Mermaid chart={`flowchart TD
+    A[开始] --> B[收集需求]
+    B --> C{需求清晰?}
+    C -->|是| D[开始开发]
+    C -->|否| E[继续沟通]
+    E --> B
+    D --> F[上线发布]
+`} />
+
+### Mermaid sequence example
+
+<Mermaid chart={`sequenceDiagram
+    participant User
+    participant Frontend
+    participant API
+    User->>Frontend: 打开页面
+    Frontend->>API: 请求数据
+    API-->>Frontend: 返回结果
+    Frontend-->>User: 展示内容
+`} />
+
+### Mermaid gantt example
+
+<Mermaid chart={`gantt
+    title 项目计划
+    dateFormat  YYYY-MM-DD
+    section 设计
+    需求确认: a1, 2026-07-01, 3d
+    原型制作: after a1, 2d
+    section 开发
+    前端实现: 2026-07-06, 4d
+    后端接口: after a1, 4d
+`} />
+
+### Mermaid state example
+
+<Mermaid chart={`stateDiagram-v2
+    [*] --> 未开始
+    未开始 --> 进行中: 开始
+    进行中 --> 已完成: 完成
+    进行中 --> 失败: 出错
+    失败 --> 进行中: 重试
+    已完成 --> [*]
+`} />
+
+### Mermaid ER example
+
+<Mermaid chart={`erDiagram
+    USER ||--o{ ORDER : places
+    ORDER ||--|{ ORDER_ITEM : contains
+    PRODUCT ||--o{ ORDER_ITEM : includes
+
+    USER {
+      string id PK
+      string name
+    }
+    ORDER {
+      string id PK
+      string user_id FK
+      date created_at
+    }
+    ORDER_ITEM {
+      string id PK
+      string order_id FK
+      string product_id FK
+      int quantity
+    }
+    PRODUCT {
+      string id PK
+      string name
+    }
+`} />
 
 ## More Links
 

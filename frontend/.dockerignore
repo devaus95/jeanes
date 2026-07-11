@@ -1,0 +1,10 @@
+node_modules
+dist
+.dockerignore
+.git
+.gitignore
+pnpm-store
+**/node_modules
+**/.git
+**/.gitignore
+**/.DS_Store

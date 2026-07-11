@@ -7,25 +7,8 @@ export default {
       typography: {
         DEFAULT: {
           css: {
-            maxWidth: 'none',
+            maxWidth: '85ch', // 合适的内容宽度
           },
-        },
-      },
-      fontFamily: {
-        sans: ['var(--font-atkinson)', 'system-ui', '-apple-system', 'sans-serif'],
-      },
-      animation: {
-        'fade-in': 'fadeIn 0.5s ease-out',
-        'slide-up': 'slideUp 0.5s ease-out',
-      },
-      keyframes: {
-        fadeIn: {
-          '0%': { opacity: '0' },
-          '100%': { opacity: '1' },
-        },
-        slideUp: {
-          '0%': { opacity: '0', transform: 'translateY(10px)' },
-          '100%': { opacity: '1', transform: 'translateY(0)' },
         },
       },
     },
@@ -33,4 +16,4 @@ export default {
   plugins: [
     require('@tailwindcss/typography'),
   ],
-};
+}

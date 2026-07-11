@@ -35,9 +35,10 @@ const columns = Array.from(columnGroups.entries()).map(([colId, group]) => ({
 
 // 精选文章（featured: true）
 const featuredPosts = allPosts.filter((p) => p.data.featured);
+const latestPosts = allPosts.slice(0, 4);
 const posts = featuredPosts.length > 0
   ? featuredPosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  : allPosts.slice(0, 4);
+  : latestPosts;
 ---
 
 <BlogLayout title="首页" description="技术分享 · 前端开发 · 创意生活">
@@ -55,12 +56,22 @@ const posts = featuredPosts.length > 0
   </section>
 
   <div>
-    <div class="mb-4">
-      <h2 class="text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mb-3">精选文章</h2>
-      <div class="h-px bg-[rgb(var(--color-border))]"></div>
+    <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h2 class="text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mb-3">文章</h2>
+        <div class="h-px bg-[rgb(var(--color-border))]"></div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-[11px]">
+        <button type="button" data-tab="featured" class="home-post-tab inline-flex items-center rounded-full border border-[rgb(var(--color-fg))] bg-[rgb(var(--color-fg))]/10 px-3 py-1 text-[rgb(var(--color-fg))] transition-all">
+          精选文章
+        </button>
+        <button type="button" data-tab="latest" class="home-post-tab inline-flex items-center rounded-full border border-[rgb(var(--color-border))] px-3 py-1 text-[rgb(var(--color-muted))] hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all">
+          最新发布
+        </button>
+      </div>
     </div>
 
-    <div class="grid gap-3 sm:grid-cols-2">
+    <div id="featuredPostsPanel" class="grid gap-3 sm:grid-cols-2">
       {posts.map((post) => (
         <article class="card group relative">
           {post.data.tags && post.data.tags.length > 0 && (
@@ -89,6 +100,65 @@ const posts = featuredPosts.length > 0
         </article>
       ))}
     </div>
+
+    <div id="latestPostsPanel" class="hidden grid gap-3 sm:grid-cols-2">
+      {latestPosts.map((post) => (
+        <article class="card group relative">
+          {post.data.tags && post.data.tags.length > 0 && (
+            <div class="flex flex-wrap gap-1.5 p-4 pb-0">
+              {post.data.tags.slice(0, 3).map((tag: string) => (
+                <a
+                  href={`/blog?tag=${encodeURIComponent(tag)}`}
+                  class="relative z-10 text-[10px] text-[rgb(var(--color-muted))] border border-[rgb(var(--color-border))] px-1.5 py-0.5 hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all"
+                >
+                  {tag}
+                </a>
+              ))}
+            </div>
+          )}
+          <a href={`/blog/${post.id}/`} class="block p-4 pt-2">
+            <h3 class="text-[15px] font-semibold text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-muted))] transition-colors leading-snug mb-1">
+              {post.data.title}
+            </h3>
+            {post.data.description && (
+              <p class="text-[12px] text-[rgb(var(--color-muted))] leading-relaxed line-clamp-2 mb-3">{post.data.description}</p>
+            )}
+            <time datetime={post.data.pubDate.toISOString()} class="text-[11px] text-[rgb(var(--color-muted))]">
+              {post.data.pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' })}
+            </time>
+          </a>
+        </article>
+      ))}
+    </div>
+
+    <script type="module">
+      const tabs = Array.from(document.querySelectorAll('.home-post-tab'));
+      const featuredPanel = document.getElementById('featuredPostsPanel');
+      const latestPanel = document.getElementById('latestPostsPanel');
+
+      const setActiveTab = (tab) => {
+        tabs.forEach((button) => {
+          const isActive = button.dataset.tab === tab;
+          button.classList.toggle('border-[rgb(var(--color-fg))]', isActive);
+          button.classList.toggle('bg-[rgb(var(--color-fg))]/10', isActive);
+          button.classList.toggle('text-[rgb(var(--color-fg))]', isActive);
+          button.classList.toggle('border-[rgb(var(--color-border))]', !isActive);
+          button.classList.toggle('text-[rgb(var(--color-muted))]', !isActive);
+        });
+
+        if (featuredPanel && latestPanel) {
+          featuredPanel.classList.toggle('hidden', tab !== 'featured');
+          latestPanel.classList.toggle('hidden', tab !== 'latest');
+        }
+      };
+
+      tabs.forEach((button) => {
+        button.addEventListener('click', () => setActiveTab(button.dataset.tab));
+      });
+
+      const initialTab = window.location.hash === '#latest' ? 'latest' : 'featured';
+      setActiveTab(initialTab);
+    </script>
 
     <div class="mt-8 text-center">
       <a href="/blog" class="btn-ghost">

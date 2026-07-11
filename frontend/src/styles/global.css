@@ -60,6 +60,72 @@
     font-family: var(--font-atkinson), system-ui, -apple-system, sans-serif;
     font-size: 15px;
     line-height: 1.65;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* ===== Canvas 粒子背景层：全屏上半45%，覆盖 header 但点击穿透 ===== */
+  #bg-particles {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 45vh;
+    pointer-events: none;
+    z-index: 60;
+  }
+
+  /* ===== 渐变模糊背景层 ===== */
+  .bg-gradient-blur {
+    position: fixed;
+    top: -20vh;
+    left: -10vw;
+    width: 120vw;
+    height: 80vh;
+    pointer-events: none;
+    z-index: -1;
+    filter: blur(100px);
+    opacity: 0.55;
+    /* 亮色：浅灰、冷白、极淡灰调 */
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 30%, rgba(180, 180, 185, 0.25) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 70% 20%, rgba(160, 160, 168, 0.22) 0%, transparent 60%),
+      radial-gradient(ellipse 45% 35% at 50% 50%, rgba(170, 170, 175, 0.20) 0%, transparent 55%),
+      radial-gradient(ellipse 55% 40% at 80% 60%, rgba(185, 185, 190, 0.22) 0%, transparent 55%);
+    transition: opacity 0.6s ease;
+  }
+
+  html.dark .bg-gradient-blur {
+    opacity: 0.45;
+    /* 暗色：深灰、暗灰、微弱冷调 */
+    background:
+      radial-gradient(ellipse 60% 50% at 15% 25%, rgba(55, 55, 62, 0.50) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 75% 15%, rgba(45, 45, 52, 0.45) 0%, transparent 60%),
+      radial-gradient(ellipse 45% 35% at 45% 45%, rgba(50, 52, 58, 0.42) 0%, transparent 55%),
+      radial-gradient(ellipse 55% 40% at 85% 55%, rgba(48, 48, 55, 0.40) 0%, transparent 55%);
+  }
+
+  /* ===== 鼠标点击波纹 ===== */
+  .click-ripple {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    border-radius: 50%;
+    border: 1px solid rgb(var(--color-border));
+    background: rgb(var(--color-muted) / 0.08);
+    transform: translate(-50%, -50%) scale(0);
+    animation: rippleOut 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  }
+
+  @keyframes rippleOut {
+    0% {
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0.6;
+    }
+    100% {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 0;
+    }
   }
 
   ::selection {

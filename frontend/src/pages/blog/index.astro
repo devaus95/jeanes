@@ -97,7 +97,17 @@ const postsData = allPosts.map((post) => ({
         data-year={post.year}
         data-month={post.month}
       >
-        <a href={`/blog/${post.id}/`} class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 p-3 min-w-0">
+        <div class="flex flex-wrap items-center gap-1.5 px-3 pt-2">
+          {post.tags.slice(0, 4).map((tag: string) => (
+            <a
+              href={`/blog?tag=${encodeURIComponent(tag)}`}
+              class="relative z-10 text-[10px] text-[rgb(var(--color-muted))] border border-[rgb(var(--color-border))] px-1.5 py-0.5 hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all"
+            >
+              {tag}
+            </a>
+          ))}
+        </div>
+        <a href={`/blog/${post.id}/`} class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 px-3 pb-3 pt-1 min-w-0">
           <div class="flex-1 min-w-0">
             <h3 class="text-[14px] font-medium text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-muted))] transition-colors truncate">
               {post.title}
@@ -124,6 +134,15 @@ const postsData = allPosts.map((post) => ({
     const filterLabel = document.getElementById('filter-label');
     const clearBtn = document.getElementById('clear-filter');
     const emptyState = document.getElementById('empty-state');
+    const list = document.getElementById('post-list');
+
+    // 预解析 + 缓存
+    const itemData = items.map((el) => ({
+      el,
+      tags: (el.dataset.tags || '').split(',').filter(Boolean),
+      year: el.dataset.year,
+      month: el.dataset.month,
+    }));
 
     function getParams() {
       return new URLSearchParams(window.location.search);
@@ -137,31 +156,65 @@ const postsData = allPosts.map((post) => ({
 
       let visible = 0;
       let labelText = '';
+      let labelType: 'tag' | 'archive' | '' = '';
 
-      items.forEach((item) => {
+      // 决定每项是否显示
+      const decisions: { el: HTMLElement; show: boolean }[] = [];
+      itemData.forEach(({ el, tags, year: y, month: m }) => {
         let show = true;
         if (tag) {
-          const tags = (item.dataset.tags || '').split(',').filter(Boolean);
           if (!tags.includes(tag)) show = false;
-          else labelText = tag;
+          else { labelText = tag; labelType = 'tag'; }
         }
         if (show && year) {
-          if (item.dataset.year !== year) show = false;
-          if (month && item.dataset.month !== month) show = false;
-          const m = month ? `${month}月` : '';
-          labelText = `${year}年${m}`;
+          if (y !== year) show = false;
+          if (show && month && m !== month) show = false;
+          if (show) {
+            const mStr = month ? `${month}月` : '';
+            labelText = `${year}年${mStr}`;
+            labelType = 'archive';
+          }
         }
-        item.style.display = show ? '' : 'none';
+        decisions.push({ el, show });
         if (show) visible++;
       });
 
+      // 阶段1: 需要隐藏的项加 fade class
+      const toHide: HTMLElement[] = [];
+      const toShow: HTMLElement[] = [];
+      decisions.forEach(({ el, show }) => {
+        const isHidden = el.classList.contains('is-hidden');
+        if (!show && !isHidden) {
+          el.classList.add('is-fading');
+          toHide.push(el);
+        } else if (show && isHidden) {
+          toShow.push(el);
+        }
+      });
+
+      // 阶段2: 动画完成后再卸载
+      const fadeMs = 140;
+      setTimeout(() => {
+        toHide.forEach((el) => {
+          el.classList.remove('is-fading');
+          el.classList.add('is-hidden');
+        });
+        toShow.forEach((el) => {
+          el.classList.remove('is-hidden');
+          void el.offsetWidth;
+          el.classList.add('is-fading');
+          requestAnimationFrame(() => el.classList.remove('is-fading'));
+        });
+      }, (tag || year) ? fadeMs : 0);
+
+      // 顶部标签条立即更新
       if (filterValue && filterBar && filterLabel) {
         const labelWrap = document.getElementById('filter-label-wrap');
         if (labelText) {
           labelWrap?.classList.remove('invisible');
           labelWrap?.classList.add('visible');
           clearBtn?.classList.remove('hidden');
-          filterLabel.textContent = tag ? '标签: ' : '归档: ';
+          filterLabel.textContent = labelType === 'tag' ? '标签: ' : '归档: ';
           filterValue.textContent = labelText;
         } else {
           labelWrap?.classList.add('invisible');
@@ -226,3 +279,16 @@ const postsData = allPosts.map((post) => ({
     applyFilter();
   })();
 </script>
+
+<style>
+  .post-item {
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+  .post-item.is-fading {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .post-item.is-hidden {
+    display: none;
+  }
+</style>

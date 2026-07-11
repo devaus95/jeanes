@@ -93,9 +93,9 @@ const chapterTree = buildTree(chapters);
         {columnInfo.data.tags && columnInfo.data.tags.length > 0 && (
           <div class="flex flex-wrap gap-1.5 mt-3">
             {columnInfo.data.tags.map((tag: string) => (
-              <span class="inline-block px-2 py-0.5 text-[11px] border border-[rgb(var(--color-border))] text-[rgb(var(--color-muted))]">
+              <a href={`/columns?tag=${encodeURIComponent(tag)}`} class="inline-block px-2 py-0.5 text-[11px] border border-[rgb(var(--color-border))] text-[rgb(var(--color-muted))] hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all">
                 {tag}
-              </span>
+              </a>
             ))}
           </div>
         )}

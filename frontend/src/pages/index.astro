@@ -62,17 +62,20 @@ const posts = featuredPosts.length > 0
 
     <div class="grid gap-3 sm:grid-cols-2">
       {posts.map((post) => (
-        <article class="card group">
-          <a href={`/blog/${post.id}/`} class="block p-4">
-            {post.data.tags && post.data.tags.length > 0 && (
-              <div class="flex flex-wrap gap-1.5 mb-2">
-                {post.data.tags.slice(0, 3).map((tag: string) => (
-                  <span class="text-[10px] text-[rgb(var(--color-muted))] border border-[rgb(var(--color-border))] px-1.5 py-0.5">
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            )}
+        <article class="card group relative">
+          {post.data.tags && post.data.tags.length > 0 && (
+            <div class="flex flex-wrap gap-1.5 p-4 pb-0">
+              {post.data.tags.slice(0, 3).map((tag: string) => (
+                <a
+                  href={`/blog?tag=${encodeURIComponent(tag)}`}
+                  class="relative z-10 text-[10px] text-[rgb(var(--color-muted))] border border-[rgb(var(--color-border))] px-1.5 py-0.5 hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all"
+                >
+                  {tag}
+                </a>
+              ))}
+            </div>
+          )}
+          <a href={`/blog/${post.id}/`} class="block p-4 pt-2">
             <h3 class="text-[15px] font-semibold text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-muted))] transition-colors leading-snug mb-1">
               {post.data.title}
             </h3>
@@ -105,17 +108,20 @@ const posts = featuredPosts.length > 0
 
       <div class="grid gap-3 sm:grid-cols-2">
         {columns.map((col) => (
-          <article class="card group">
-            <a href={`/columns/${col.id}/`} class="block p-4">
-              {col.tags.length > 0 && (
-                <div class="flex flex-wrap gap-1.5 mb-2">
-                  {col.tags.slice(0, 3).map((tag: string) => (
-                    <span class="text-[10px] text-[rgb(var(--color-muted))] border border-[rgb(var(--color-border))] px-1.5 py-0.5">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              )}
+          <article class="card group relative">
+            {col.tags.length > 0 && (
+              <div class="flex flex-wrap gap-1.5 p-4 pb-0">
+                {col.tags.slice(0, 3).map((tag: string) => (
+                  <a
+                    href={`/columns?tag=${encodeURIComponent(tag)}`}
+                    class="relative z-10 text-[10px] text-[rgb(var(--color-muted))] border border-[rgb(var(--color-border))] px-1.5 py-0.5 hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all"
+                  >
+                    {tag}
+                  </a>
+                ))}
+              </div>
+            )}
+            <a href={`/columns/${col.id}/`} class="block p-4 pt-2">
               <h3 class="text-[15px] font-semibold text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-muted))] transition-colors leading-snug mb-1">
                 {col.title}
               </h3>

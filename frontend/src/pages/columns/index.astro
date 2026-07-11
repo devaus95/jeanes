@@ -29,6 +29,13 @@ const columns = Array.from(columnGroups.entries()).map(([colId, group]) => ({
   tags: group.index.data.tags || [],
   chapterCount: group.chapterCount - 1,
 }));
+
+// 标签数据
+const tagMap = new Map<string, number>();
+columns.forEach((col) => {
+  col.tags.forEach((tag: string) => tagMap.set(tag, (tagMap.get(tag) || 0) + 1));
+});
+const sortedTags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
 ---
 
 <BlogLayout title="专栏" description="系统化的系列教程与深度主题" wide>
@@ -37,39 +44,198 @@ const columns = Array.from(columnGroups.entries()).map(([colId, group]) => ({
     <p class="text-xs text-[rgb(var(--color-muted))]">系统化的系列教程与深度主题</p>
   </header>
 
+  <!-- 筛选横条 -->
+  <div id="filter-bar" class="mb-4 flex items-center gap-2 h-5">
+    <span id="filter-label-wrap" class="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium bg-[rgb(var(--color-accent-light))] text-[rgb(var(--color-fg))] invisible">
+      <span id="filter-label">标签: </span>
+      <span id="filter-value" class="font-semibold"></span>
+    </span>
+    <button id="clear-filter" class="text-[11px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors hidden">清除</button>
+  </div>
+
+  <!-- 标签筛选行 -->
+  {sortedTags.length > 0 && (
+    <div class="mb-5">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-wide shrink-0 mr-1">标签</span>
+        {sortedTags.map(([tag, _count]) => (
+          <a
+            href={`/columns?tag=${encodeURIComponent(tag)}`}
+            class="inline-flex items-center gap-0.5 px-2 py-0.5 text-[11px] border border-[rgb(var(--color-border))] text-[rgb(var(--color-muted))] hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] hover:bg-[rgb(var(--color-accent-light))] transition-all"
+          >
+            {tag}
+          </a>
+        ))}
+      </div>
+      <div class="mt-4 h-px bg-[rgb(var(--color-border))]"></div>
+    </div>
+  )}
+
   {columns.length === 0 ? (
     <div class="card p-8 text-center text-[rgb(var(--color-muted))] text-xs">
       还没有专栏，敬请期待
     </div>
   ) : (
-    <div class="grid gap-3 sm:grid-cols-2">
-      {columns.map((col) => (
-        <article class="card group">
-          <a href={`/columns/${col.id}/`} class="block p-4">
+    <>
+      <div id="empty-state" class="card p-6 text-center text-[rgb(var(--color-muted))] text-xs hidden">
+        没有找到相关专栏
+      </div>
+      <div id="column-list" class="grid gap-3 sm:grid-cols-2">
+        {columns.map((col) => (
+          <article
+            class="card group column-item relative"
+            data-tags={col.tags.join(',')}
+          >
             {col.tags.length > 0 && (
-              <div class="flex flex-wrap gap-1.5 mb-2">
+              <div class="flex flex-wrap gap-1.5 p-4 pb-0">
                 {col.tags.slice(0, 3).map((tag: string) => (
-                  <span class="text-[10px] text-[rgb(var(--color-muted))] border border-[rgb(var(--color-border))] px-1.5 py-0.5">
+                  <a
+                    href={`/columns?tag=${encodeURIComponent(tag)}`}
+                    class="relative z-10 text-[10px] text-[rgb(var(--color-muted))] border border-[rgb(var(--color-border))] px-1.5 py-0.5 hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all"
+                  >
                     {tag}
-                  </span>
+                  </a>
                 ))}
               </div>
             )}
-            <h3 class="text-[15px] font-semibold text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-muted))] transition-colors leading-snug mb-1">
-              {col.title}
-            </h3>
-            <p class="text-[12px] text-[rgb(var(--color-muted))] leading-relaxed line-clamp-2 mb-3">{col.description}</p>
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] text-[rgb(var(--color-muted))]">
-                {col.chapterCount} 篇文章
-              </span>
-              <time datetime={col.pubDate.toISOString()} class="text-[11px] text-[rgb(var(--color-muted))]">
-                {col.pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit' })}
-              </time>
-            </div>
-          </a>
-        </article>
-      ))}
-    </div>
+            <a href={`/columns/${col.id}/`} class="block p-4 pt-2">
+              <h3 class="text-[15px] font-semibold text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-muted))] transition-colors leading-snug mb-1">
+                {col.title}
+              </h3>
+              <p class="text-[12px] text-[rgb(var(--color-muted))] leading-relaxed line-clamp-2 mb-3">{col.description}</p>
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] text-[rgb(var(--color-muted))]">
+                  {col.chapterCount} 篇文章
+                </span>
+                <time datetime={col.pubDate.toISOString()} class="text-[11px] text-[rgb(var(--color-muted))]">
+                  {col.pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit' })}
+                </time>
+              </div>
+            </a>
+          </article>
+        ))}
+      </div>
+    </>
   )}
 </BlogLayout>
+
+<script>
+  // 客户端标签过滤（无刷新，纯客户端过滤 + pushState）
+  (function() {
+    const items = Array.from(document.querySelectorAll('.column-item')) as HTMLElement[];
+    const filterValue = document.getElementById('filter-value');
+    const filterLabel = document.getElementById('filter-label');
+    const clearBtn = document.getElementById('clear-filter');
+    const emptyState = document.getElementById('empty-state');
+
+    // 预解析标签
+    const itemTags = items.map((el) => ({
+      el,
+      tags: (el.dataset.tags || '').split(',').filter(Boolean),
+    }));
+
+    // 平滑过滤：先 fade-out → 卸载 display → fade-in
+    function applyFilter() {
+      const params = new URLSearchParams(window.location.search);
+      const tag = params.get('tag');
+      let visible = 0;
+
+      // 找出需要隐藏的项
+      const toHide: HTMLElement[] = [];
+      const toShow: HTMLElement[] = [];
+      itemTags.forEach(({ el, tags }) => {
+        const show = !tag || tags.includes(tag);
+        const isCurrentlyHidden = el.classList.contains('is-hidden');
+        if (show && isCurrentlyHidden) toShow.push(el);
+        else if (!show && !isCurrentlyHidden) toHide.push(el);
+        if (show) visible++;
+      });
+
+      // 阶段1：让要隐藏的项 fade out
+      toHide.forEach((el) => el.classList.add('is-fading'));
+
+      // 阶段2：fade 完成后切到 display:none
+      const fadeMs = 140;
+      setTimeout(() => {
+        toHide.forEach((el) => {
+          el.classList.remove('is-fading');
+          el.classList.add('is-hidden');
+        });
+        toShow.forEach((el) => {
+          el.classList.remove('is-hidden');
+          // 强制重排再加 fade-in class
+          void el.offsetWidth;
+          el.classList.add('is-fading');
+          requestAnimationFrame(() => {
+            el.classList.remove('is-fading');
+          });
+        });
+      }, tag ? fadeMs : 0);
+
+      // 标签条状态立即更新（不等动画）
+      const labelWrap = document.getElementById('filter-label-wrap');
+      if (tag) {
+        labelWrap?.classList.remove('invisible');
+        clearBtn?.classList.remove('hidden');
+        if (filterLabel) filterLabel.textContent = '标签: ';
+        if (filterValue) filterValue.textContent = tag;
+      } else {
+        labelWrap?.classList.add('invisible');
+        clearBtn?.classList.add('hidden');
+      }
+      if (emptyState) {
+        emptyState.classList.toggle('hidden', visible > 0);
+      }
+    }
+
+    function filterTo(tag: string | null) {
+      const url = new URL(window.location.href);
+      if (tag) {
+        url.searchParams.set('tag', tag);
+      } else {
+        url.search = '';
+      }
+      window.history.pushState({}, '', url.toString());
+      applyFilter();
+    }
+
+    function clearFilter() {
+      filterTo(null);
+    }
+
+    document.addEventListener('click', (e) => {
+      const link = (e.target as HTMLElement).closest('a');
+      if (!link) return;
+
+      const href = link.getAttribute('href');
+      if (!href || !href.startsWith('/columns?')) return;
+
+      const currentPath = window.location.pathname.replace(/\/$/, '');
+      if (currentPath !== '/columns') return;
+
+      e.preventDefault();
+
+      const linkUrl = new URL(href, window.location.origin);
+      const tag = linkUrl.searchParams.get('tag');
+      if (tag) filterTo(tag);
+    });
+
+    window.addEventListener('popstate', applyFilter);
+    clearBtn?.addEventListener('click', clearFilter);
+    applyFilter();
+  })();
+</script>
+
+<style>
+  /* 用 opacity 平滑过渡：先 fade out → 卸载 display → 等下一帧再 fade in */
+  .column-item {
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+  .column-item.is-fading {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .column-item.is-hidden {
+    display: none;
+  }
+</style>

@@ -140,9 +140,9 @@ const currentSlug = chapter.id.replace(`${chapter.data.column}/`, '').replace(/\
         {chapter.data.tags && chapter.data.tags.length > 0 && (
           <div class="flex flex-wrap items-center gap-1.5 mt-3">
             {chapter.data.tags.map((tag: string) => (
-              <span class="inline-block px-2 py-0.5 text-[11px] rounded border border-[rgb(var(--color-border))] text-[rgb(var(--color-muted))]">
+              <a href={`/columns?tag=${encodeURIComponent(tag)}`} class="inline-block px-2 py-0.5 text-[11px] rounded border border-[rgb(var(--color-border))] text-[rgb(var(--color-muted))] hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all">
                 {tag}
-              </span>
+              </a>
             ))}
           </div>
         )}
@@ -271,21 +271,31 @@ const currentSlug = chapter.id.replace(`${chapter.data.column}/`, '').replace(/\
 <script>
   // 不蒜子 - 专栏章节阅读数
   (function() {
+    const target = document.getElementById('article-pv');
+    if (!target) return;
+
     const bsz = document.createElement('script');
     bsz.src = '//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js';
     bsz.async = true;
+    bsz.onerror = () => {
+      // 第三方失败：回退到 0，避免一直显示 "..."
+      if (target.textContent === '...') target.textContent = '0';
+    };
     document.head.appendChild(bsz);
 
     bsz.onload = () => {
       const check = setInterval(() => {
         const el = document.getElementById('busuanzi_value_page_pv');
-        if (el) {
-          const target = document.getElementById('article-pv');
-          if (target) target.textContent = el.textContent || '0';
+        if (el && el.textContent) {
+          target.textContent = el.textContent;
           clearInterval(check);
         }
       }, 500);
-      setTimeout(() => clearInterval(check), 5000);
+      // 5s 后仍未拿到数据，回退到 0
+      setTimeout(() => {
+        clearInterval(check);
+        if (target.textContent === '...') target.textContent = '0';
+      }, 5000);
     };
   })();
 </script>

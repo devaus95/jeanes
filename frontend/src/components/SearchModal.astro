@@ -109,6 +109,16 @@
     color: rgb(var(--color-accent));
     font-weight: 700;
   }
+  #search-results .search-item-kind {
+    display: inline-block;
+    padding: 0 4px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: rgb(var(--color-accent));
+    background: rgb(var(--color-accent-light));
+  }
 </style>
 
 <script>
@@ -119,7 +129,9 @@
     description: string;
     slug: string;
     tags: string[];
+    tagsStr: string;
     date: string;
+    kind: string;
   }
 
   const trigger = document.getElementById('search-trigger')!;
@@ -140,6 +152,7 @@
         keys: [
           { name: 'title', weight: 3 },
           { name: 'description', weight: 2 },
+          { name: 'tagsStr', weight: 2 },
           { name: 'tags', weight: 1 },
         ],
         threshold: 0.4,
@@ -188,15 +201,20 @@
       const post = item.item;
       const titleHl = highlight(post.title, item.matches?.find(m => m.key === 'title')?.indices as Fuse.RangeTuple[] | undefined);
       const descHl = highlight(post.description, item.matches?.find(m => m.key === 'description')?.indices as Fuse.RangeTuple[] | undefined);
+      const kindLabel = post.kind === 'column' ? '专栏' : '博客';
+      const kindIcon = post.kind === 'column'
+        ? '<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>'
+        : '<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>';
       return `
-        <div class="search-item" data-index="${i}" data-href="${BASE}blog/${post.slug}">
+        <div class="search-item" data-index="${i}" data-href="${BASE}${post.slug.replace(/^\//, '')}">
           <div class="search-item-icon">
-            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+            ${kindIcon}
           </div>
           <div class="flex-1 min-w-0">
             <div class="search-item-title">${titleHl}</div>
             <div class="search-item-desc">${descHl}</div>
             <div class="search-item-meta">
+              <span class="search-item-kind">${kindLabel}</span>
               <span>${post.date}</span>
               ${post.tags.slice(0, 3).map((t: string) => `<span>#${escapeHtml(t)}</span>`).join('')}
             </div>

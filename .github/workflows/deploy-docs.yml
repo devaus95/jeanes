@@ -1,0 +1,57 @@
+name: Deploy Frontend to main/docs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/deploy-docs.yml'
+
+jobs:
+  deploy:
+    name: Build and deploy to docs folder
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Enable corepack
+        run: corepack enable
+
+      - name: Install dependencies
+        run: |
+          cd frontend
+          pnpm install --frozen-lockfile
+
+      - name: Build frontend
+        run: |
+          cd frontend
+          pnpm build
+
+      - name: Publish to docs folder
+        run: |
+          rm -rf docs
+          mkdir -p docs
+          cp -r frontend/dist/* docs/
+
+      - name: Commit and push docs
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          if git diff --quiet -- docs; then
+            echo 'No docs changes to commit.'
+          else
+            git add docs
+            git commit -m 'Deploy frontend to docs [skip ci]'
+            git push origin HEAD:main
+          fi

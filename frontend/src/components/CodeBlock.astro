@@ -1,0 +1,12 @@
+---
+// 代码块组件：使用 highlight.js 客户端高亮，方案干净无侵入
+interface Props {
+  code: string;
+  lang: string;
+}
+
+const { code, lang } = Astro.props;
+const langClass = lang === 'C++' ? 'language-cpp' : `language-${lang.toLowerCase()}`;
+---
+
+<pre class="code-block"><code class={langClass}>{code}</code></pre>

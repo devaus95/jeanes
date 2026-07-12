@@ -6,6 +6,7 @@ import SharePost from '../../../components/SharePost.astro';
 import TwikooComments from '../../../components/TwikooComments.astro';
 import TreeNodeItem from '../../../components/TreeNodeItem.astro';
 import MobileTreeNode from '../../../components/MobileTreeNode.astro';
+import MobileTOC from '../../../components/MobileTOC.astro';
 
 export async function getStaticPaths() {
   const allColumns = await getCollection('columns');
@@ -196,76 +197,29 @@ const currentSlug = chapter.id.replace(`${chapter.data.column}/`, '').replace(/\
     )}
   </div>
 
-  <!-- 移动端：底部双 Tab（文章目录 + 专栏目录） -->
-  <div class="xl:hidden">
-    <!-- 遮罩层 -->
-    <div
-      id="toc-overlay"
-      class="fixed inset-0 bg-black/40 z-40 opacity-0 pointer-events-none transition-opacity duration-200"
-      aria-hidden="true"
-    ></div>
-    <!-- 底部抽屉 -->
-    <div
-      id="toc-drawer"
-      class="fixed inset-x-0 bottom-0 z-50 bg-[rgb(var(--color-card))] shadow-2xl translate-y-full transition-transform duration-200 ease-out max-h-[65vh] overflow-y-auto border-t border-[rgb(var(--color-border))]"
-    >
-      <!-- Tab 切换栏 -->
-      <div class="sticky top-0 bg-[rgb(var(--color-card))] flex border-b border-[rgb(var(--color-border))]">
-        <button id="tab-article" class="flex-1 py-2.5 text-xs font-semibold text-[rgb(var(--color-fg))] border-b-2 border-[rgb(var(--color-accent))] transition-colors">
-          本页目录
-        </button>
-        <button id="tab-column" class="flex-1 py-2.5 text-xs font-semibold text-[rgb(var(--color-muted))] border-b-2 border-transparent transition-colors">
-          专栏目录
-        </button>
-        <button
-          id="toc-close"
-          class="px-3 py-2.5 text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors"
-          aria-label="关闭目录"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
-        </button>
-      </div>
-      <!-- 文章目录面板 -->
-      <div id="panel-article" class="px-4 py-3">
-        {articleToc.length > 0 ? (
-          <ul class="space-y-0 border-l border-[rgb(var(--color-border))]">
-            {articleToc.map((h) => (
-              <li>
-                <a
-                  href={`#${h.slug}`}
-                  class={`toc-mobile-link block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 ${h.depth === 3 ? 'pl-4' : 'pl-2.5'}`}
-                  data-toc={h.slug}
-                >
-                  {h.text}
-                </a>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p class="text-xs text-[rgb(var(--color-muted))] py-4 text-center">暂无目录</p>
-        )}
-      </div>
-      <!-- 专栏目录面板 -->
-      <div id="panel-column" class="hidden px-4 py-3">
-        <a href={`/columns/${chapter.data.column}/`} class="block text-xs font-semibold text-[rgb(var(--color-muted))] mb-2 hover:text-[rgb(var(--color-fg))] transition-colors">
-          ← {chapter.data.column} 首页
-        </a>
-        <ul class="space-y-0 border-l border-[rgb(var(--color-border))]">
-          {chapterTree.map((node) => (
-            <MobileTreeNode node={node} currentSlug={currentSlug} column={chapter.data.column} />
-          ))}
-        </ul>
-      </div>
+  <MobileTOC tabs={[{ id: 'article', label: '本页目录' }, { id: 'column', label: '专栏目录' }]}>
+    {articleToc.length > 0 ? (
+      <ul slot="article" class="space-y-0 border-l border-[rgb(var(--color-border))]">
+        {articleToc.map((h) => (
+          <li>
+            <a href={`#${h.slug}`} class={`block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 ${h.depth === 3 ? 'pl-4' : 'pl-2.5'}`} data-toc={h.slug}>{h.text}</a>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p slot="article" class="text-xs text-[rgb(var(--color-muted))] py-4 text-center">暂无目录</p>
+    )}
+    <div slot="column">
+      <a href={`/columns/${chapter.data.column}/`} class="block text-xs font-semibold text-[rgb(var(--color-muted))] mb-2 hover:text-[rgb(var(--color-fg))] transition-colors">
+        ← {chapter.data.column} 首页
+      </a>
+      <ul class="space-y-0 border-l border-[rgb(var(--color-border))]">
+        {chapterTree.map((node) => (
+          <MobileTreeNode node={node} currentSlug={currentSlug} column={chapter.data.column} />
+        ))}
+      </ul>
     </div>
-    <!-- 悬浮按钮 -->
-    <button
-      id="toc-fab"
-      class="fixed right-4 bottom-20 z-30 w-10 h-10 border border-[rgb(var(--color-border))] bg-[rgb(var(--color-card))] flex items-center justify-center transition-all duration-200 active:scale-95"
-      aria-label="打开目录"
-    >
-      <svg class="w-4 h-4 text-[rgb(var(--color-fg))]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" /></svg>
-    </button>
-  </div>
+  </MobileTOC>
 </BlogLayout>
 
 <script>
@@ -301,31 +255,11 @@ const currentSlug = chapter.id.replace(`${chapter.data.column}/`, '').replace(/\
 </script>
 
 <script>
-  // 移动端 TOC 抽屉交互 + 平滑滚动
+  // 桌面端目录项：平滑滚动
   (function() {
-    const fab = document.getElementById('toc-fab');
-    const drawer = document.getElementById('toc-drawer');
-    const overlay = document.getElementById('toc-overlay');
-    const closeBtn = document.getElementById('toc-close');
-    const tabArticle = document.getElementById('tab-article');
-    const tabColumn = document.getElementById('tab-column');
-    const panelArticle = document.getElementById('panel-article');
-    const panelColumn = document.getElementById('panel-column');
-
-    const mobileLinks = document.querySelectorAll('.toc-mobile-link');
     const desktopLinks = document.querySelectorAll('.toc-link');
     const navHeader = document.querySelector('body > header') as HTMLElement | null;
-
-    if (!fab || !drawer || !overlay) return;
-
-    const fabEl = fab;
-    const drawerEl = drawer;
-    const overlayEl = overlay;
-
-    function getNavHeight() {
-      return navHeader ? navHeader.offsetHeight : 56;
-    }
-
+    function getNavHeight() { return navHeader ? navHeader.offsetHeight : 56; }
     function scrollToHeading(id: string | null) {
       if (!id) return;
       const target = document.getElementById(id);
@@ -333,64 +267,10 @@ const currentSlug = chapter.id.replace(`${chapter.data.column}/`, '').replace(/\
       const top = target.getBoundingClientRect().top + window.scrollY - getNavHeight() - 16;
       window.scrollTo({ top, behavior: 'smooth' });
     }
-
-    function open() {
-      drawerEl.classList.remove('translate-y-full');
-      overlayEl.classList.remove('opacity-0', 'pointer-events-none');
-      overlayEl.classList.add('opacity-100');
-      fabEl.classList.add('opacity-0', 'pointer-events-none');
-      document.body.style.overflow = 'hidden';
-      switchTab('article');
-    }
-
-    function close() {
-      drawerEl.classList.add('translate-y-full');
-      overlayEl.classList.add('opacity-0', 'pointer-events-none');
-      overlayEl.classList.remove('opacity-100');
-      fabEl.classList.remove('opacity-0', 'pointer-events-none');
-      document.body.style.overflow = '';
-    }
-
-    function switchTab(tab: 'article' | 'column') {
-      if (tab === 'article') {
-        tabArticle?.classList.add('text-[rgb(var(--color-fg))]', 'border-[rgb(var(--color-accent))]');
-        tabArticle?.classList.remove('text-[rgb(var(--color-muted))]', 'border-transparent');
-        tabColumn?.classList.remove('text-[rgb(var(--color-fg))]', 'border-[rgb(var(--color-accent))]');
-        tabColumn?.classList.add('text-[rgb(var(--color-muted))]', 'border-transparent');
-        panelArticle?.classList.remove('hidden');
-        panelColumn?.classList.add('hidden');
-      } else {
-        tabColumn?.classList.add('text-[rgb(var(--color-fg))]', 'border-[rgb(var(--color-accent))]');
-        tabColumn?.classList.remove('text-[rgb(var(--color-muted))]', 'border-transparent');
-        tabArticle?.classList.remove('text-[rgb(var(--color-fg))]', 'border-[rgb(var(--color-accent))]');
-        tabArticle?.classList.add('text-[rgb(var(--color-muted))]', 'border-transparent');
-        panelColumn?.classList.remove('hidden');
-        panelArticle?.classList.add('hidden');
-      }
-    }
-
-    fab.addEventListener('click', open);
-    overlay.addEventListener('click', close);
-    closeBtn?.addEventListener('click', close);
-    tabArticle?.addEventListener('click', () => switchTab('article'));
-    tabColumn?.addEventListener('click', () => switchTab('column'));
-
-    // 移动端目录项：关闭抽屉 + 平滑滚动
-    mobileLinks.forEach((link) => {
-      link.addEventListener('click', (e) => {
-        e.preventDefault();
-        const id = link.getAttribute('data-toc');
-        close();
-        setTimeout(() => scrollToHeading(id), 200);
-      });
-    });
-
-    // 桌面端目录项：平滑滚动
     desktopLinks.forEach((link) => {
       link.addEventListener('click', (e) => {
         e.preventDefault();
-        const id = link.getAttribute('data-toc');
-        scrollToHeading(id);
+        scrollToHeading(link.getAttribute('data-toc'));
       });
     });
   })();
@@ -398,29 +278,22 @@ const currentSlug = chapter.id.replace(`${chapter.data.column}/`, '').replace(/\
   // TOC 高亮当前标题
   (function() {
     const desktopLinks = document.querySelectorAll('.toc-link');
-    const mobileLinks = document.querySelectorAll('.toc-mobile-link');
-    const allLinks = [...desktopLinks, ...mobileLinks];
-    if (allLinks.length === 0) return;
-
+    const mobileLinks = document.querySelectorAll('[data-toc]');
     const headings = Array.from(document.querySelectorAll('.prose h2[id], .prose h3[id]'));
+    if (headings.length === 0) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          const desktopLink = document.querySelector(`.toc-link[data-toc="${entry.target.id}"]`);
-          const mobileLink = document.querySelector(`.toc-mobile-link[data-toc="${entry.target.id}"]`);
-
-          const highlight = (el: Element | null) => {
-            if (!el) return;
+          [desktopLinks, mobileLinks].forEach((linkList) => {
+            const link = Array.from(linkList).find((l) => l.getAttribute('data-toc') === entry.target.id);
+            if (!link) return;
             if (entry.isIntersecting) {
-              el.classList.add('!text-[rgb(var(--color-accent))]', '!border-[rgb(var(--color-accent))]');
+              link.classList.add('!text-[rgb(var(--color-accent))]', '!border-[rgb(var(--color-accent))]');
             } else {
-              el.classList.remove('!text-[rgb(var(--color-accent))]', '!border-[rgb(var(--color-accent))]');
+              link.classList.remove('!text-[rgb(var(--color-accent))]', '!border-[rgb(var(--color-accent))]');
             }
-          };
-
-          highlight(desktopLink);
-          highlight(mobileLink);
+          });
         });
       },
       { rootMargin: '-80px 0px -70% 0px', threshold: 0 }

@@ -22,3 +22,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# monaco-editor static files (copied from node_modules)
+public/monaco-editor/

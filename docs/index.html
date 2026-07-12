@@ -1,0 +1,331 @@
+<!DOCTYPE html><html lang="zh-CN" class="scroll-smooth"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="技术分享 · 前端开发 · 创意生活"><meta name="generator" content="Astro v7.0.7"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" href="/favicon.ico"><link rel="sitemap" href="/sitemap-index.xml"><link rel="alternate" type="application/rss+xml" title="Jeanes Blog" href="https://devaus95.github.io/rss.xml"><link rel="canonical" href="https://devaus95.github.io/jeanes/"><meta property="og:type" content="website"><meta property="og:url" content="https://devaus95.github.io/jeanes/"><meta property="og:title" content="首页"><meta property="og:description" content="技术分享 · 前端开发 · 创意生活"><meta name="twitter:card" content="summary_large_image"><title>首页 — Jeanes Blog</title><!-- 防闪烁：页面渲染前立即应用暗色模式 --><script>
+      (function() {
+        const theme = localStorage.getItem('theme') || 'auto';
+        const isDark = theme === 'dark' || (theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (isDark) document.documentElement.classList.add('dark');
+      })();
+    </script><style>@font-face{font-family:Atkinson-c7f4c4e8b285552f;src:url("/jeanes/_astro/fonts/6f951d75cb4a8bfc.woff") format("woff");font-display:swap;font-weight:400;font-style:normal;}@font-face{font-family:Atkinson-c7f4c4e8b285552f;src:url("/jeanes/_astro/fonts/e1e83fd4815788cd.woff") format("woff");font-display:swap;font-weight:700;font-style:normal;}@font-face{font-family:"Atkinson-c7f4c4e8b285552f fallback: Arial";src:local("Arial");font-display:swap;font-weight:400;font-style:normal;size-adjust:99.3717%;ascent-override:80.1033%;descent-override:25.2587%;line-gap-override:0%;}@font-face{font-family:"Atkinson-c7f4c4e8b285552f fallback: Arial Bold";src:local("Arial Bold");font-display:swap;font-weight:700;font-style:normal;size-adjust:92.2954%;ascent-override:86.2448%;descent-override:27.1953%;line-gap-override:0%;}:root{--font-atkinson:Atkinson-c7f4c4e8b285552f,"Atkinson-c7f4c4e8b285552f fallback: Arial","Atkinson-c7f4c4e8b285552f fallback: Arial Bold",sans-serif;}</style><link rel="preload" href="/jeanes/_astro/fonts/6f951d75cb4a8bfc.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="/jeanes/_astro/fonts/e1e83fd4815788cd.woff" as="font" type="font/woff" crossorigin><!-- GSAP --><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script><!-- Monaco Editor AMD Loader（本地静态资源，is:inline 内联） --><script src="/jeanes/monaco-editor/min/vs/loader.js"></script><link rel="stylesheet" href="/jeanes/_astro/BlogLayout.Cmih9ww_.css"></head><body class="min-h-screen flex flex-col" data-monaco-vs="&quot;/jeanes/monaco-editor/min/vs&quot;"><!-- 渐变模糊背景 --><div class="bg-gradient-blur"></div><!-- 背景粒子 Canvas --><canvas id="bg-particles"></canvas><!-- 导航栏 --><header class="sticky top-0 z-50 bg-[rgb(var(--color-surface))]/90 backdrop-blur-sm border-b border-[rgb(var(--color-border))] relative"><nav class="mx-auto px-4 sm:px-6 h-12 flex items-center justify-between max-w-6xl"><a href="/" class="text-[14px] font-semibold tracking-tight text-[rgb(var(--color-fg))] shrink-0">Jeanes Blog</a><div class="flex items-center gap-1.5 sm:gap-4"><div class="hidden md:flex items-center gap-4"><a href="/" class="nav-link">首页</a><a href="/blog" class="nav-link">博客</a><a href="/columns" class="nav-link">专栏</a><a href="/practice" class="nav-link">算法</a><a href="/about" class="nav-link">关于</a></div><!-- 搜索按钮 --><button id="search-trigger" class="p-2 rounded-lg text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] hover:bg-[rgb(var(--color-accent-light))] transition-all duration-200" aria-label="搜索文章" title="搜索 (Ctrl+K)"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg></button><!-- 搜索弹窗 --><dialog id="search-modal" class="fixed inset-0 z-[100] m-0 h-full w-full max-w-none bg-transparent p-0 backdrop:bg-black/50 open:flex items-start justify-center pt-[20vh]"><div class="w-full max-w-xl mx-4 bg-[rgb(var(--color-card))] rounded-2xl border border-[rgb(var(--color-border))] shadow-2xl overflow-hidden animate-[fadeIn_0.15s_ease-out]"><!-- 搜索输入框 --><div class="flex items-center gap-3 px-5 py-4 border-b border-[rgb(var(--color-border))]"><svg class="w-5 h-5 text-[rgb(var(--color-muted))] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg><input id="search-input" type="text" placeholder="搜索文章..." class="flex-1 bg-transparent text-[rgb(var(--color-fg))] placeholder:text-[rgb(var(--color-muted))] outline-none text-[15px]" autocomplete="off"><kbd class="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-[rgb(var(--color-surface))] border border-[rgb(var(--color-border))] text-[11px] text-[rgb(var(--color-muted))] font-sans">ESC</kbd></div><!-- 搜索结果 --><div id="search-results" class="max-h-[320px] overflow-y-auto"><div class="px-5 py-8 text-center text-sm text-[rgb(var(--color-muted))]">输入关键词开始搜索</div></div><!-- 底部提示 --><div class="px-5 py-2.5 border-t border-[rgb(var(--color-border))] flex items-center gap-4 text-[11px] text-[rgb(var(--color-muted))]"><span class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 rounded bg-[rgb(var(--color-surface))] border border-[rgb(var(--color-border))]">↑↓</kbd> 导航</span><span class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 rounded bg-[rgb(var(--color-surface))] border border-[rgb(var(--color-border))]">Enter</kbd> 打开</span></div></div></dialog><script type="module" src="/jeanes/_astro/SearchModal.astro_astro_type_script_index_0_lang.C6kUehBp.js"></script><div class="hidden sm:block w-px h-4 bg-[rgb(var(--color-border))] mx-1"></div><button id="theme-toggle" class="p-2 rounded-lg text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] hover:bg-[rgb(var(--color-accent-light))] transition-all duration-200" aria-label="切换主题" title="亮色模式"><!-- 太阳 --><svg id="icon-sun" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg><!-- 月亮 --><svg id="icon-moon" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path></svg><!-- 自动（显示器） --><svg id="icon-auto" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg></button><script type="module">var e=document.getElementById(`theme-toggle`),t=document.documentElement,n=document.getElementById(`icon-sun`),r=document.getElementById(`icon-moon`),i=document.getElementById(`icon-auto`),a=[`auto`,`light`,`dark`],o=[`跟随系统`,`亮色模式`,`暗色模式`],s=e=>{n.classList.toggle(`hidden`,e!==`light`),r.classList.toggle(`hidden`,e!==`dark`),i.classList.toggle(`hidden`,e!==`auto`)};function c(){return window.matchMedia(`(prefers-color-scheme: dark)`).matches}function l(n){let r=n===`dark`||n===`auto`&&c();t.classList.toggle(`dark`,r),s(n),e.setAttribute(`title`,o[a.indexOf(n)]),localStorage.setItem(`theme`,n)}l(localStorage.getItem(`theme`)||`auto`),window.matchMedia(`(prefers-color-scheme: dark)`).addEventListener(`change`,e=>{localStorage.getItem(`theme`)===`auto`&&t.classList.toggle(`dark`,e.matches)}),e?.addEventListener(`click`,()=>{let e=localStorage.getItem(`theme`)||`auto`;l(a[(a.indexOf(e)+1)%a.length])});</script><!-- 移动端汉堡菜单 --><button id="mobile-menu-btn" class="md:hidden p-1 text-[rgb(var(--color-fg))] hover:text-[rgb(var(--color-muted))] transition-colors" aria-label="菜单"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg></button></div></nav><!-- 移动端下拉菜单 --><div id="mobile-menu" class="hidden md:hidden border-t border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))]"><div class="mx-auto px-4 py-2 flex flex-col max-w-6xl"><a href="/" class="nav-link py-2 normal-case text-[13px]">首页</a><a href="/blog" class="nav-link py-2 normal-case text-[13px]">博客</a><a href="/columns" class="nav-link py-2 normal-case text-[13px]">专栏</a><a href="/practice" class="nav-link py-2 normal-case text-[13px]">算法</a><a href="/about" class="nav-link py-2 normal-case text-[13px]">关于</a></div></div></header><main class="flex-1 mx-auto w-full px-4 sm:px-6 py-6 md:py-10 relative z-[1] max-w-6xl"><section class="py-8 md:py-12"><h1 class="text-3xl md:text-4xl font-bold tracking-tight text-[rgb(var(--color-fg))] mb-2 leading-tight">Jeanes Blog</h1><p class="text-sm text-[rgb(var(--color-muted))] max-w-lg leading-relaxed">分享技术思考、项目实践与创意灵感。</p><div class="flex items-center gap-3 mt-6"><a href="/blog" class="btn-primary">浏览全部文章</a><a href="/about" class="btn-ghost">关于我</a></div></section><div><div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><h2 class="text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mb-3">文章</h2><div class="h-px bg-[rgb(var(--color-border))]"></div></div><div class="flex flex-wrap items-center gap-2 text-[11px]"><button type="button" data-tab="featured" class="home-post-tab inline-flex items-center rounded-full border border-[rgb(var(--color-fg))] bg-[rgb(var(--color-fg))]/10 px-3 py-1 text-[rgb(var(--color-fg))] transition-all">精选文章</button><button type="button" data-tab="latest" class="home-post-tab inline-flex items-center rounded-full border border-[rgb(var(--color-border))] px-3 py-1 text-[rgb(var(--color-muted))] hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all">最新发布</button></div></div><div id="featuredPostsPanel" class="grid gap-3 sm:grid-cols-2"><article class="card group relative"><div class="flex flex-wrap gap-1.5 p-4 pb-0"><a href="/blog?tag=Markdown" class="relative z-10 text-[10px] text-[rgb(var(--color-muted))] border border-[rgb(var(--color-border))] px-1.5 py-0.5 hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all">Markdown</a><a href="/blog?tag=%E6%95%99%E7%A8%8B" class="relative z-10 text-[10px] text-[rgb(var(--color-muted))] border border-[rgb(var(--color-border))] px-1.5 py-0.5 hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all">教程</a><a href="/blog?tag=%E5%86%99%E4%BD%9C" class="relative z-10 text-[10px] text-[rgb(var(--color-muted))] border border-[rgb(var(--color-border))] px-1.5 py-0.5 hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all">写作</a></div><a href="/blog/markdown-style-guide/" class="block p-4 pt-2"><h3 class="text-[15px] font-semibold text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-muted))] transition-colors leading-snug mb-1">Markdown Style Guide</h3><p class="text-[12px] text-[rgb(var(--color-muted))] leading-relaxed line-clamp-2 mb-3">Here is a sample of some basic Markdown syntax that can be used when writing Markdown content in Astro.</p><time datetime="2024-06-18T16:00:00.000Z" class="text-[11px] text-[rgb(var(--color-muted))]">2024/06/19</time></a></article><article class="card group relative"><div class="flex flex-wrap gap-1.5 p-4 pb-0"><a href="/blog?tag=MDX" class="relative z-10 text-[10px] text-[rgb(var(--color-muted))] border border-[rgb(var(--color-border))] px-1.5 py-0.5 hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all">MDX</a><a href="/blog?tag=Astro" class="relative z-10 text-[10px] text-[rgb(var(--color-muted))] border border-[rgb(var(--color-border))] px-1.5 py-0.5 hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all">Astro</a><a href="/blog?tag=%E6%95%99%E7%A8%8B" class="relative z-10 text-[10px] text-[rgb(var(--color-muted))] border border-[rgb(var(--color-border))] px-1.5 py-0.5 hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all">教程</a></div><a href="/blog/using-mdx/" class="block p-4 pt-2"><h3 class="text-[15px] font-semibold text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-muted))] transition-colors leading-snug mb-1">Using MDX</h3><p class="text-[12px] text-[rgb(var(--color-muted))] leading-relaxed line-clamp-2 mb-3">Lorem ipsum dolor sit amet</p><time datetime="2024-05-31T16:00:00.000Z" class="text-[11px] text-[rgb(var(--color-muted))]">2024/06/01</time></a></article></div><div id="latestPostsPanel" class="hidden grid gap-3 sm:grid-cols-2"><article class="card group relative"><div class="flex flex-wrap gap-1.5 p-4 pb-0"><a href="/blog?tag=Markdown" class="relative z-10 text-[10px] text-[rgb(var(--color-muted))] border border-[rgb(var(--color-border))] px-1.5 py-0.5 hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all">Markdown</a><a href="/blog?tag=%E6%95%99%E7%A8%8B" class="relative z-10 text-[10px] text-[rgb(var(--color-muted))] border border-[rgb(var(--color-border))] px-1.5 py-0.5 hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all">教程</a><a href="/blog?tag=%E5%86%99%E4%BD%9C" class="relative z-10 text-[10px] text-[rgb(var(--color-muted))] border border-[rgb(var(--color-border))] px-1.5 py-0.5 hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all">写作</a></div><a href="/blog/markdown-style-guide/" class="block p-4 pt-2"><h3 class="text-[15px] font-semibold text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-muted))] transition-colors leading-snug mb-1">Markdown Style Guide</h3><p class="text-[12px] text-[rgb(var(--color-muted))] leading-relaxed line-clamp-2 mb-3">Here is a sample of some basic Markdown syntax that can be used when writing Markdown content in Astro.</p><time datetime="2024-06-18T16:00:00.000Z" class="text-[11px] text-[rgb(var(--color-muted))]">2024/06/19</time></a></article><article class="card group relative"><div class="flex flex-wrap gap-1.5 p-4 pb-0"><a href="/blog?tag=MDX" class="relative z-10 text-[10px] text-[rgb(var(--color-muted))] border border-[rgb(var(--color-border))] px-1.5 py-0.5 hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all">MDX</a><a href="/blog?tag=Astro" class="relative z-10 text-[10px] text-[rgb(var(--color-muted))] border border-[rgb(var(--color-border))] px-1.5 py-0.5 hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all">Astro</a><a href="/blog?tag=%E6%95%99%E7%A8%8B" class="relative z-10 text-[10px] text-[rgb(var(--color-muted))] border border-[rgb(var(--color-border))] px-1.5 py-0.5 hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all">教程</a></div><a href="/blog/using-mdx/" class="block p-4 pt-2"><h3 class="text-[15px] font-semibold text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-muted))] transition-colors leading-snug mb-1">Using MDX</h3><p class="text-[12px] text-[rgb(var(--color-muted))] leading-relaxed line-clamp-2 mb-3">Lorem ipsum dolor sit amet</p><time datetime="2024-05-31T16:00:00.000Z" class="text-[11px] text-[rgb(var(--color-muted))]">2024/06/01</time></a></article></div><script type="module">var e=Array.from(document.querySelectorAll(`.home-post-tab`)),t=document.getElementById(`featuredPostsPanel`),n=document.getElementById(`latestPostsPanel`),r=r=>{e.forEach(e=>{let t=e.dataset.tab===r;e.classList.toggle(`border-[rgb(var(--color-fg))]`,t),e.classList.toggle(`bg-[rgb(var(--color-fg))]/10`,t),e.classList.toggle(`text-[rgb(var(--color-fg))]`,t),e.classList.toggle(`border-[rgb(var(--color-border))]`,!t),e.classList.toggle(`text-[rgb(var(--color-muted))]`,!t)}),t&&n&&(t.classList.toggle(`hidden`,r!==`featured`),n.classList.toggle(`hidden`,r!==`latest`))};e.forEach(e=>{e.addEventListener(`click`,()=>r(e.dataset.tab))}),r(window.location.hash===`#latest`?`latest`:`featured`);</script><div class="mt-8 text-center"><a href="/blog" class="btn-ghost">查看全部文章<svg class="w-3.5 h-3.5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg></a></div></div><div class="mt-12"><div class="mb-4"><h2 class="text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mb-3">专栏系列</h2><div class="h-px bg-[rgb(var(--color-border))]"></div></div><div class="grid gap-3 sm:grid-cols-2"><article class="card group relative"><div class="flex flex-wrap gap-1.5 p-4 pb-0"><a href="/columns?tag=%E5%BE%AE%E6%9C%8D%E5%8A%A1" class="relative z-10 text-[10px] text-[rgb(var(--color-muted))] border border-[rgb(var(--color-border))] px-1.5 py-0.5 hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all">微服务</a><a href="/columns?tag=%E6%9E%B6%E6%9E%84" class="relative z-10 text-[10px] text-[rgb(var(--color-muted))] border border-[rgb(var(--color-border))] px-1.5 py-0.5 hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all">架构</a><a href="/columns?tag=%E5%90%8E%E7%AB%AF" class="relative z-10 text-[10px] text-[rgb(var(--color-muted))] border border-[rgb(var(--color-border))] px-1.5 py-0.5 hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all">后端</a></div><a href="/columns/microservices/" class="block p-4 pt-2"><h3 class="text-[15px] font-semibold text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-muted))] transition-colors leading-snug mb-1">微服务架构实战</h3><p class="text-[12px] text-[rgb(var(--color-muted))] leading-relaxed line-clamp-2 mb-3">从单体到微服务的演进，涵盖服务拆分、通信、治理、可观测性等核心问题与解决方案。</p><div class="flex items-center justify-between"><span class="text-[11px] text-[rgb(var(--color-muted))]">2 篇文章</span><time datetime="2026-07-12T00:00:00.000Z" class="text-[11px] text-[rgb(var(--color-muted))]">2026年7月</time></div></a></article></div><div class="mt-8 text-center"><a href="/columns" class="btn-ghost">查看全部专栏<svg class="w-3.5 h-3.5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg></a></div></div></main><footer class="border-t border-[rgb(var(--color-border))] bg-[rgb(var(--color-card))] relative z-[1]"><div class="mx-auto px-4 sm:px-6 py-4 max-w-6xl"><div class="flex flex-col sm:flex-row items-center justify-between gap-1.5 text-xs text-[rgb(var(--color-muted))]"><p>&copy; 2026 Jeanes Blog</p><div class="flex items-center gap-4"><a href="/rss.xml" class="hover:text-[rgb(var(--color-fg))] transition-colors">RSS</a><a href="/blog" class="hover:text-[rgb(var(--color-fg))] transition-colors">博客</a><a href="/about" class="hover:text-[rgb(var(--color-fg))] transition-colors">关于</a></div></div></div></footer></body><script>
+    // 鼠标点击波纹效果
+    (function() {
+      document.addEventListener('click', function(e) {
+        if (e.target.closest('button') || e.target.closest('a') || e.target.closest('input') || e.target.closest('textarea')) return;
+
+        const ripple = document.createElement('div');
+        ripple.className = 'click-ripple';
+        const size = 80;
+        ripple.style.width = size + 'px';
+        ripple.style.height = size + 'px';
+        ripple.style.left = e.clientX + 'px';
+        ripple.style.top = e.clientY + 'px';
+        document.body.appendChild(ripple);
+
+        ripple.addEventListener('animationend', function() {
+          ripple.remove();
+        });
+      });
+    })();
+  </script><script>
+    // Canvas 粒子背景
+    (function() {
+      const canvas = document.getElementById('bg-particles');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      let w, h;
+      let mouseX = -999, mouseY = -999;
+      let mouseActive = false;
+
+      function isDark() {
+        return document.documentElement.classList.contains('dark');
+      }
+
+      function getPalette() {
+        if (isDark()) {
+          return [
+            { r: 190, g: 190, b: 200 },
+            { r: 160, g: 165, b: 180 },
+            { r: 210, g: 210, b: 220 },
+            { r: 150, g: 155, b: 170 },
+            { r: 180, g: 180, b: 195 },
+          ];
+        } else {
+          return [
+            { r: 170, g: 170, b: 175 },
+            { r: 190, g: 190, b: 195 },
+            { r: 155, g: 155, b: 160 },
+            { r: 180, g: 182, b: 188 },
+            { r: 165, g: 168, b: 173 },
+          ];
+        }
+      }
+
+      function resize() {
+        w = window.innerWidth;
+        h = Math.min(window.innerHeight * 0.45, 600);
+        canvas.width = w * (window.devicePixelRatio || 1);
+        canvas.height = h * (window.devicePixelRatio || 1);
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.scale(window.devicePixelRatio || 1, window.devicePixelRatio || 1);
+      }
+
+      function createParticle() {
+        const palette = getPalette();
+        const color = palette[Math.floor(Math.random() * palette.length)];
+        return {
+          x: Math.random() * w,
+          y: Math.random() * h,
+          baseX: 0, baseY: 0,
+          r: Math.random() * 28 + 8,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: (Math.random() - 0.5) * 0.3,
+          color: color,
+          alpha: isDark() ? Math.random() * 0.18 + 0.10 : Math.random() * 0.16 + 0.08,
+          phaseX: Math.random() * Math.PI * 2,
+          phaseY: Math.random() * Math.PI * 2,
+          freqX: Math.random() * 0.0015 + 0.0006,
+          freqY: Math.random() * 0.0015 + 0.0006,
+          ampX: Math.random() * 0.45 + 0.12,
+          ampY: Math.random() * 0.45 + 0.12,
+          maxDist: Math.random() * 80 + 60,
+        };
+      }
+
+      function initParticles() {
+        resize();
+        const count = Math.max(Math.floor((w * h) / 11000), 35);
+        particles = [];
+        for (let i = 0; i < count; i++) {
+          const p = createParticle();
+          p.baseX = p.x;
+          p.baseY = p.y;
+          particles.push(p);
+        }
+      }
+
+      let time = 0;
+      gsap.ticker.add(() => {
+        time += gsap.ticker.deltaRatio(60);
+
+        ctx.clearRect(0, 0, w, h);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+
+          const dx = Math.sin(time * p.freqX + p.phaseX) * p.ampX;
+          const dy = Math.cos(time * p.freqY + p.phaseY) * p.ampY;
+
+          p.x += p.vx + dx * 0.25;
+          p.y += p.vy + dy * 0.25;
+
+          if (mouseActive) {
+            const mx = mouseX - p.x;
+            const my = mouseY - p.y;
+            const dist = Math.sqrt(mx * mx + my * my);
+            const influenceR = 180;
+            if (dist < influenceR) {
+              const force = (1 - dist / influenceR) * 1.5;
+              const angle = Math.atan2(my, mx);
+              p.x += Math.cos(angle) * force;
+              p.y += Math.sin(angle) * force;
+            }
+          }
+
+          const margin = p.r;
+          if (p.x < -margin) p.x = w + margin;
+          if (p.x > w + margin) p.x = -margin;
+          if (p.y < -margin) p.y = h + margin;
+          if (p.y > h - margin) {
+            p.y = h - margin;
+            p.vy *= -0.5;
+          }
+
+          const fadeZone = h * 0.18;
+          const fadeStart = h - fadeZone;
+          const fadeRatio = p.y > fadeStart ? Math.max(0, 1 - (p.y - fadeStart) / fadeZone) : 1;
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const q = particles[j];
+            const dx2 = p.x - q.x;
+            const dy2 = p.y - q.y;
+            const dist = Math.sqrt(dx2 * dx2 + dy2 * dy2);
+            const maxDist = p.maxDist;
+            if (dist < maxDist) {
+              const qFadeStart = h - fadeZone;
+              const qFadeRatio = q.y > qFadeStart ? Math.max(0, 1 - (q.y - qFadeStart) / fadeZone) : 1;
+              const combinedFade = Math.min(fadeRatio, qFadeRatio);
+              const lineAlpha = (1 - dist / maxDist) * 0.10 * combinedFade;
+              const { r, g, b } = p.color;
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.strokeStyle = `rgba(${r},${g},${b},${lineAlpha})`;
+              ctx.lineWidth = 0.7;
+              ctx.stroke();
+            }
+          }
+        }
+
+        for (const p of particles) {
+          const fadeZone = h * 0.18;
+          const fadeStart = h - fadeZone;
+          const fadeRatio = p.y > fadeStart ? Math.max(0, 1 - (p.y - fadeStart) / fadeZone) : 1;
+
+          const gradient = ctx.createRadialGradient(p.x, p.y, p.r * 0.08, p.x, p.y, p.r);
+          const { r, g, b } = p.color;
+          const a = p.alpha * fadeRatio;
+          gradient.addColorStop(0, `rgba(${r},${g},${b},${a * 1.8})`);
+          gradient.addColorStop(0.35, `rgba(${r},${g},${b},${a * 1.2})`);
+          gradient.addColorStop(0.7, `rgba(${r},${g},${b},${a * 0.4})`);
+          gradient.addColorStop(1, `rgba(${r},${g},${b},0)`);
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = gradient;
+          ctx.fill();
+        }
+      });
+
+      function onThemeChange() {
+        const palette = getPalette();
+        for (const p of particles) {
+          p.color = palette[Math.floor(Math.random() * palette.length)];
+          p.alpha = isDark()
+            ? Math.random() * 0.20 + 0.10
+            : Math.random() * 0.18 + 0.08;
+        }
+      }
+
+      const observer = new MutationObserver(function(mutations) {
+        for (const m of mutations) {
+          if (m.attributeName === 'class') {
+            onThemeChange();
+            break;
+          }
+        }
+      });
+      observer.observe(document.documentElement, { attributes: true });
+
+      document.addEventListener('mousemove', function(e) {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        if (e.clientY < window.innerHeight * 0.45) {
+          mouseActive = true;
+        } else {
+          mouseActive = false;
+        }
+      });
+      document.addEventListener('mouseleave', function() {
+        mouseActive = false;
+      });
+
+      window.addEventListener('resize', initParticles);
+
+      initParticles();
+    })();
+  </script><script>
+    // 移动端汉堡菜单
+    (function() {
+      const btn = document.getElementById('mobile-menu-btn');
+      const menu = document.getElementById('mobile-menu');
+      if (!btn || !menu) return;
+      btn.addEventListener('click', () => {
+        menu.classList.toggle('hidden');
+      });
+      menu.querySelectorAll('a').forEach((a) => {
+        a.addEventListener('click', () => menu.classList.add('hidden'));
+      });
+    })();
+  </script><script>
+    // Monaco Editor 初始化（AMD loader，本地资源，轮询等待 loader 就绪）
+    (function() {
+      var __monacoVs = document.body.getAttribute('data-monaco-vs') || '/monaco-editor/min/vs';
+      var blocks = document.querySelectorAll('.monaco-code-block');
+      if (!blocks.length) return;
+
+      var MAX_WAIT = 10000;
+      var INTERVAL = 80;
+      var waited = 0;
+
+      function tryInit() {
+        if (typeof require === 'undefined') {
+          waited += INTERVAL;
+          if (waited < MAX_WAIT) { setTimeout(tryInit, INTERVAL); }
+          return;
+        }
+
+        require.config({
+          paths: { vs: __monacoVs }
+        });
+
+        require(['vs/editor/editor.main'], function() {
+          function getTheme() {
+            return document.documentElement.classList.contains('dark') ? 'vs-dark' : 'vs';
+          }
+
+          blocks.forEach(function(block) {
+            if (block._monacoDone) return;
+            block._monacoDone = true;
+
+            var lang = block.getAttribute('data-lang') || 'plaintext';
+            var codeEl = block.querySelector('code');
+            var rawCode = codeEl ? codeEl.textContent || '' : '';
+            var lineCount = rawCode.split('\n').length;
+            var editorHeight = Math.max(lineCount * 22 + 24, 80);
+
+            var editorDiv = document.createElement('div');
+            editorDiv.style.width = '100%';
+            editorDiv.style.height = editorHeight + 'px';
+            block.innerHTML = '';
+            block.appendChild(editorDiv);
+
+            var editor = monaco.editor.create(editorDiv, {
+              value: rawCode,
+              language: lang,
+              theme: getTheme(),
+              readOnly: true,
+              minimap: { enabled: false },
+              lineNumbers: 'on',
+              scrollBeyondLastLine: false,
+              automaticLayout: true,
+              fontSize: 13,
+              lineHeight: 22,
+              padding: { top: 12, bottom: 12 },
+              folding: true,
+              renderLineHighlight: 'none',
+              contextmenu: false,
+              glyphMargin: false,
+              overviewRulerLanes: 0,
+              hideCursorInOverviewRuler: true,
+              overviewRulerBorder: false,
+              scrollbar: {
+                vertical: 'auto',
+                horizontal: 'auto',
+                useShadows: false,
+                verticalScrollbarSize: 8,
+                horizontalScrollbarSize: 8,
+              },
+            });
+
+            block._monacoEditor = editor;
+          });
+
+          // 主题切换
+          new MutationObserver(function(mutations) {
+            for (var i = 0; i < mutations.length; i++) {
+              if (mutations[i].attributeName === 'class') {
+                var theme = getTheme();
+                document.querySelectorAll('.monaco-code-block').forEach(function(b) {
+                  if (b._monacoEditor) b._monacoEditor.updateOptions({ theme: theme });
+                });
+                break;
+              }
+            }
+          }).observe(document.documentElement, { attributes: true });
+        });
+      }
+
+      tryInit();
+    })();
+  </script></html>

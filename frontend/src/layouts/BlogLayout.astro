@@ -13,6 +13,10 @@ interface Props {
 
 const { title, description = SITE_TITLE, wide = false } = Astro.props;
 const currentPath = Astro.url.pathname;
+const basePath = import.meta.env.BASE_URL || '/';
+const monacoLoader = basePath + 'monaco-editor/min/vs/loader.js';
+const monacoVsPath = basePath + 'monaco-editor/min/vs';
+const monacoVsPathJson = JSON.stringify(monacoVsPath);
 ---
 
 <!doctype html>
@@ -49,8 +53,10 @@ const currentPath = Astro.url.pathname;
     <Font cssVariable="--font-atkinson" preload />
     <!-- GSAP -->
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" is:inline></script>
+    <!-- Monaco Editor AMD Loader（本地静态资源，is:inline 内联） -->
+    <script is:inline src={monacoLoader}></script>
   </head>
-  <body class="min-h-screen flex flex-col">
+  <body class="min-h-screen flex flex-col" data-monaco-vs={monacoVsPathJson}>
     <!-- 渐变模糊背景 -->
     <div class="bg-gradient-blur"></div>
     <!-- 背景粒子 Canvas -->
@@ -67,6 +73,7 @@ const currentPath = Astro.url.pathname;
             <a href="/" class:list={["nav-link", { "active": currentPath === "/" }]}>首页</a>
             <a href="/blog" class:list={["nav-link", { "active": currentPath.startsWith("/blog") }]}>博客</a>
             <a href="/columns" class:list={["nav-link", { "active": currentPath.startsWith("/columns") }]}>专栏</a>
+            <a href="/practice" class:list={["nav-link", { "active": currentPath.startsWith("/practice") }]}>算法</a>
             <a href="/about" class:list={["nav-link", { "active": currentPath === "/about" }]}>关于</a>
           </div>
           <SearchModal />
@@ -90,6 +97,7 @@ const currentPath = Astro.url.pathname;
           <a href="/" class:list={["nav-link py-2 normal-case text-[13px]", { "active": currentPath === "/" }]}>首页</a>
           <a href="/blog" class:list={["nav-link py-2 normal-case text-[13px]", { "active": currentPath.startsWith("/blog") }]}>博客</a>
           <a href="/columns" class:list={["nav-link py-2 normal-case text-[13px]", { "active": currentPath.startsWith("/columns") }]}>专栏</a>
+          <a href="/practice" class:list={["nav-link py-2 normal-case text-[13px]", { "active": currentPath.startsWith("/practice") }]}>算法</a>
           <a href="/about" class:list={["nav-link py-2 normal-case text-[13px]", { "active": currentPath === "/about" }]}>关于</a>
         </div>
       </div>
@@ -117,7 +125,6 @@ const currentPath = Astro.url.pathname;
     // 鼠标点击波纹效果
     (function() {
       document.addEventListener('click', function(e) {
-        // 忽略代码块工具栏等交互元素的点击
         if (e.target.closest('button') || e.target.closest('a') || e.target.closest('input') || e.target.closest('textarea')) return;
 
         const ripple = document.createElement('div');
@@ -137,8 +144,7 @@ const currentPath = Astro.url.pathname;
   </script>
 
   <script is:inline>
-    // Canvas 粒子背景 — GSAP 驱动，混沌泡泡 + 连线 + 鼠标吸引
-    // Canvas 是 pointer-events: none，鼠标事件绑定在 document 上
+    // Canvas 粒子背景
     (function() {
       const canvas = document.getElementById('bg-particles');
       if (!canvas) return;
@@ -217,7 +223,6 @@ const currentPath = Astro.url.pathname;
         }
       }
 
-      // GSAP ticker 驱动渲染
       let time = 0;
       gsap.ticker.add(() => {
         time += gsap.ticker.deltaRatio(60);
@@ -227,14 +232,12 @@ const currentPath = Astro.url.pathname;
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
 
-          // 混沌运动
           const dx = Math.sin(time * p.freqX + p.phaseX) * p.ampX;
           const dy = Math.cos(time * p.freqY + p.phaseY) * p.ampY;
 
           p.x += p.vx + dx * 0.25;
           p.y += p.vy + dy * 0.25;
 
-          // 鼠标吸引粒子（鼠标路过时粒子被吸过来）
           if (mouseActive) {
             const mx = mouseX - p.x;
             const my = mouseY - p.y;
@@ -243,31 +246,24 @@ const currentPath = Astro.url.pathname;
             if (dist < influenceR) {
               const force = (1 - dist / influenceR) * 1.5;
               const angle = Math.atan2(my, mx);
-              // 吸引力：朝鼠标方向移动
               p.x += Math.cos(angle) * force;
               p.y += Math.sin(angle) * force;
             }
           }
 
-          // 边界处理：左右循环，上下反弹（避免底部截断）
           const margin = p.r;
-          // 左右循环
           if (p.x < -margin) p.x = w + margin;
           if (p.x > w + margin) p.x = -margin;
-          // 顶部循环
           if (p.y < -margin) p.y = h + margin;
-          // 底部反弹（不穿越，反弹回去避免截断）
           if (p.y > h - margin) {
             p.y = h - margin;
             p.vy *= -0.5;
           }
 
-          // 计算底部淡出系数
           const fadeZone = h * 0.18;
           const fadeStart = h - fadeZone;
           const fadeRatio = p.y > fadeStart ? Math.max(0, 1 - (p.y - fadeStart) / fadeZone) : 1;
 
-          // 绘制连线（连线也受淡出影响）
           for (let j = i + 1; j < particles.length; j++) {
             const q = particles[j];
             const dx2 = p.x - q.x;
@@ -275,7 +271,6 @@ const currentPath = Astro.url.pathname;
             const dist = Math.sqrt(dx2 * dx2 + dy2 * dy2);
             const maxDist = p.maxDist;
             if (dist < maxDist) {
-              // 取两个粒子淡出系数的较小值
               const qFadeStart = h - fadeZone;
               const qFadeRatio = q.y > qFadeStart ? Math.max(0, 1 - (q.y - qFadeStart) / fadeZone) : 1;
               const combinedFade = Math.min(fadeRatio, qFadeRatio);
@@ -291,7 +286,6 @@ const currentPath = Astro.url.pathname;
           }
         }
 
-        // 绘制泡泡（更高清晰度，底部淡出）
         for (const p of particles) {
           const fadeZone = h * 0.18;
           const fadeStart = h - fadeZone;
@@ -312,7 +306,6 @@ const currentPath = Astro.url.pathname;
         }
       });
 
-      // 主题切换
       function onThemeChange() {
         const palette = getPalette();
         for (const p of particles) {
@@ -333,11 +326,9 @@ const currentPath = Astro.url.pathname;
       });
       observer.observe(document.documentElement, { attributes: true });
 
-      // 鼠标跟踪 — 绑定在 document 上（Canvas pointer-events: none 点击穿透）
       document.addEventListener('mousemove', function(e) {
         mouseX = e.clientX;
         mouseY = e.clientY;
-        // 只在 Canvas 区域（上半45vh）内激活吸引
         if (e.clientY < window.innerHeight * 0.45) {
           mouseActive = true;
         } else {
@@ -370,88 +361,95 @@ const currentPath = Astro.url.pathname;
   </script>
 
   <script is:inline>
-    // 代码块增强：行号 + 复制按钮
+    // Monaco Editor 初始化（AMD loader，本地资源，轮询等待 loader 就绪）
     (function() {
-      const blocks = document.querySelectorAll('pre.astro-code');
-      if (blocks.length === 0) return;
+      var __monacoVs = document.body.getAttribute('data-monaco-vs') || '/monaco-editor/min/vs';
+      var blocks = document.querySelectorAll('.monaco-code-block');
+      if (!blocks.length) return;
 
-      // SVG 图标
-      const ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
-      const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+      var MAX_WAIT = 10000;
+      var INTERVAL = 80;
+      var waited = 0;
 
-      blocks.forEach((pre) => {
-        if (pre.dataset.enhanced === '1') return;
-        pre.dataset.enhanced = '1';
-
-        const code = pre.querySelector('code');
-        if (!code) return;
-
-        // 把所有 .line 包到 .code-content 里，前面放 .line-numbers
-        const lines = code.querySelectorAll('.line');
-        if (lines.length === 0) return;
-
-        const container = document.createElement('div');
-        container.className = 'code-container';
-
-        // 过滤掉 Shiki 末尾的空行（仅包含 \n 的占位 span）
-        const realLines = Array.from(lines).filter((l) => l.textContent && l.textContent.length > 0);
-
-        const lineNumbers = document.createElement('div');
-        lineNumbers.className = 'line-numbers';
-        for (let i = 1; i <= realLines.length; i++) {
-          const num = document.createElement('span');
-          num.className = 'line-number';
-          num.textContent = i;
-          lineNumbers.appendChild(num);
+      function tryInit() {
+        if (typeof require === 'undefined') {
+          waited += INTERVAL;
+          if (waited < MAX_WAIT) { setTimeout(tryInit, INTERVAL); }
+          return;
         }
 
-        const content = document.createElement('div');
-        content.className = 'code-content';
-        // 把所有 line 移到 content
-        while (code.firstChild) {
-          content.appendChild(code.firstChild);
-        }
-        code.appendChild(container);
-        container.appendChild(lineNumbers);
-        container.appendChild(content);
-
-        // 工具栏
-        const toolbar = document.createElement('div');
-        toolbar.className = 'code-toolbar';
-        toolbar.innerHTML =
-          '<button class="copy-btn" title="复制代码">' + ICON_COPY + '<span>Copy</span></button>';
-        pre.appendChild(toolbar);
-
-        // 复制纯文本
-        const copyBtn = toolbar.querySelector('.copy-btn');
-        copyBtn.addEventListener('click', async (e) => {
-          e.stopPropagation();
-          const text = realLines.map((l) => l.textContent).join('\n');
-          try {
-            await navigator.clipboard.writeText(text);
-            showCopied(copyBtn, ICON_CHECK, 'Copied');
-          } catch (err) {
-            // 降级方案
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-            showCopied(copyBtn, ICON_CHECK, 'Copied');
-          }
+        require.config({
+          paths: { vs: __monacoVs }
         });
-      });
 
-      function showCopied(btn, icon, text) {
-        btn.classList.add('copied');
-        btn.innerHTML = icon + '<span>' + text + '</span>';
-        setTimeout(() => {
-          btn.classList.remove('copied');
-          btn.innerHTML = ICON_COPY + '<span>Copy</span>';
-        }, 1500);
+        require(['vs/editor/editor.main'], function() {
+          function getTheme() {
+            return document.documentElement.classList.contains('dark') ? 'vs-dark' : 'vs';
+          }
+
+          blocks.forEach(function(block) {
+            if (block._monacoDone) return;
+            block._monacoDone = true;
+
+            var lang = block.getAttribute('data-lang') || 'plaintext';
+            var codeEl = block.querySelector('code');
+            var rawCode = codeEl ? codeEl.textContent || '' : '';
+            var lineCount = rawCode.split('\n').length;
+            var editorHeight = Math.max(lineCount * 22 + 24, 80);
+
+            var editorDiv = document.createElement('div');
+            editorDiv.style.width = '100%';
+            editorDiv.style.height = editorHeight + 'px';
+            block.innerHTML = '';
+            block.appendChild(editorDiv);
+
+            var editor = monaco.editor.create(editorDiv, {
+              value: rawCode,
+              language: lang,
+              theme: getTheme(),
+              readOnly: true,
+              minimap: { enabled: false },
+              lineNumbers: 'on',
+              scrollBeyondLastLine: false,
+              automaticLayout: true,
+              fontSize: 13,
+              lineHeight: 22,
+              padding: { top: 12, bottom: 12 },
+              folding: true,
+              renderLineHighlight: 'none',
+              contextmenu: false,
+              glyphMargin: false,
+              overviewRulerLanes: 0,
+              hideCursorInOverviewRuler: true,
+              overviewRulerBorder: false,
+              scrollbar: {
+                vertical: 'auto',
+                horizontal: 'auto',
+                useShadows: false,
+                verticalScrollbarSize: 8,
+                horizontalScrollbarSize: 8,
+              },
+            });
+
+            block._monacoEditor = editor;
+          });
+
+          // 主题切换
+          new MutationObserver(function(mutations) {
+            for (var i = 0; i < mutations.length; i++) {
+              if (mutations[i].attributeName === 'class') {
+                var theme = getTheme();
+                document.querySelectorAll('.monaco-code-block').forEach(function(b) {
+                  if (b._monacoEditor) b._monacoEditor.updateOptions({ theme: theme });
+                });
+                break;
+              }
+            }
+          }).observe(document.documentElement, { attributes: true });
+        });
       }
 
+      tryInit();
     })();
   </script>
 </html>

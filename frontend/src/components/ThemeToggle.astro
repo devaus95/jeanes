@@ -53,9 +53,9 @@
   applyTheme(stored);
 
   // 监听系统主题变化
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
     if (localStorage.getItem('theme') === 'auto') {
-      html.classList.toggle('dark', getSystemDark());
+      html.classList.toggle('dark', e.matches);
     }
   });
 

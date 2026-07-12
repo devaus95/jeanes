@@ -7,7 +7,9 @@ import { defineConfig, fontProviders } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
-	site: 'https://example.com',
+	site: 'https://devaus95.github.io',
+	base: '/jeanes/',
+	outDir: '../docs',
 	integrations: [
 		tailwind({
 			applyBaseStyles: false, // 我们自己控制基础样式

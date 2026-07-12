@@ -1,0 +1,28 @@
+---
+// Monaco Editor 代码块：VS Code 同款编辑器，只读模式
+interface Props {
+  code: string;
+  lang: string;
+}
+
+const { code, lang } = Astro.props;
+const languageMap: Record<string, string> = {
+  JavaScript: 'javascript',
+  Java: 'java',
+  'C++': 'cpp',
+  Python: 'python',
+};
+const monacoLang = languageMap[lang] || 'plaintext';
+const id = `monaco-${Math.random().toString(36).slice(2, 8)}`;
+const lineCount = code.split('\n').length;
+const height = Math.max(lineCount * 22 + 24, 80);
+---
+
+<div
+  class="monaco-code-block"
+  data-monaco={id}
+  data-lang={monacoLang}
+  style={`height:${height}px;border:1px solid rgb(var(--color-border));border-radius:4px;overflow:hidden`}
+>
+  <pre style="padding:16px;margin:0;font-size:13px;line-height:22px;font-family:Consolas,'Courier New',monospace;white-space:pre-wrap"><code>{code}</code></pre>
+</div>

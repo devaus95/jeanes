@@ -1,7 +1,7 @@
 ---
 // 专栏详情页：展示该专栏所有章节
 import BlogLayout from '../../../layouts/BlogLayout.astro';
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import TreeNodeItem from '../../../components/TreeNodeItem.astro';
 
 export async function getStaticPaths() {
@@ -74,6 +74,7 @@ function buildTree(chapters: typeof allChapters): TreeNode[] {
 }
 
 const chapterTree = buildTree(chapters);
+const { Content } = await render(columnInfo);
 ---
 
 <BlogLayout title={columnInfo.data.title} description={columnInfo.data.description} wide>
@@ -112,8 +113,12 @@ const chapterTree = buildTree(chapters);
     </div>
   </header>
 
+  <div class="prose prose-lg dark:prose-invert max-w-none mt-6">
+    <Content />
+  </div>
+
   <!-- 目录树 -->
-  <div class="mt-6">
+  <div class="mt-8">
     <h2 class="text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mb-3">目录</h2>
     {chapters.length === 0 ? (
       <div class="card p-6 text-center text-[rgb(var(--color-muted))] text-xs">

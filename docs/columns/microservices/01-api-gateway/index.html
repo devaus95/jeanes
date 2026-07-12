@@ -1,0 +1,462 @@
+<!DOCTYPE html><html lang="zh-CN" class="scroll-smooth"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="API 网关作为微服务架构的入口层，承担路由、认证、限流、聚合等职责，是服务治理的第一道关卡。"><meta name="generator" content="Astro v7.0.7"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" href="/favicon.ico"><link rel="sitemap" href="/sitemap-index.xml"><link rel="alternate" type="application/rss+xml" title="Jeanes Blog" href="https://devaus95.github.io/rss.xml"><link rel="canonical" href="https://devaus95.github.io/jeanes/columns/microservices/01-api-gateway/"><meta property="og:type" content="website"><meta property="og:url" content="https://devaus95.github.io/jeanes/columns/microservices/01-api-gateway/"><meta property="og:title" content="API 网关：微服务入口的统一管控"><meta property="og:description" content="API 网关作为微服务架构的入口层，承担路由、认证、限流、聚合等职责，是服务治理的第一道关卡。"><meta name="twitter:card" content="summary_large_image"><title>API 网关：微服务入口的统一管控 — Jeanes Blog</title><!-- 防闪烁：页面渲染前立即应用暗色模式 --><script>
+      (function() {
+        const theme = localStorage.getItem('theme') || 'auto';
+        const isDark = theme === 'dark' || (theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (isDark) document.documentElement.classList.add('dark');
+      })();
+    </script><style>@font-face{font-family:Atkinson-c7f4c4e8b285552f;src:url("/jeanes/_astro/fonts/6f951d75cb4a8bfc.woff") format("woff");font-display:swap;font-weight:400;font-style:normal;}@font-face{font-family:Atkinson-c7f4c4e8b285552f;src:url("/jeanes/_astro/fonts/e1e83fd4815788cd.woff") format("woff");font-display:swap;font-weight:700;font-style:normal;}@font-face{font-family:"Atkinson-c7f4c4e8b285552f fallback: Arial";src:local("Arial");font-display:swap;font-weight:400;font-style:normal;size-adjust:99.3717%;ascent-override:80.1033%;descent-override:25.2587%;line-gap-override:0%;}@font-face{font-family:"Atkinson-c7f4c4e8b285552f fallback: Arial Bold";src:local("Arial Bold");font-display:swap;font-weight:700;font-style:normal;size-adjust:92.2954%;ascent-override:86.2448%;descent-override:27.1953%;line-gap-override:0%;}:root{--font-atkinson:Atkinson-c7f4c4e8b285552f,"Atkinson-c7f4c4e8b285552f fallback: Arial","Atkinson-c7f4c4e8b285552f fallback: Arial Bold",sans-serif;}</style><link rel="preload" href="/jeanes/_astro/fonts/6f951d75cb4a8bfc.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="/jeanes/_astro/fonts/e1e83fd4815788cd.woff" as="font" type="font/woff" crossorigin><!-- GSAP --><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script><!-- Monaco Editor AMD Loader（本地静态资源，is:inline 内联） --><script src="/jeanes/monaco-editor/min/vs/loader.js"></script><link rel="stylesheet" href="/jeanes/_astro/BlogLayout.Cmih9ww_.css"><style>@media (width>=1280px){.mobile-toc-root{display:none!important}}
+</style></head><body class="min-h-screen flex flex-col" data-monaco-vs="&quot;/jeanes/monaco-editor/min/vs&quot;"><!-- 渐变模糊背景 --><div class="bg-gradient-blur"></div><!-- 背景粒子 Canvas --><canvas id="bg-particles"></canvas><!-- 导航栏 --><header class="sticky top-0 z-50 bg-[rgb(var(--color-surface))]/90 backdrop-blur-sm border-b border-[rgb(var(--color-border))] relative"><nav class="mx-auto px-4 sm:px-6 h-12 flex items-center justify-between max-w-7xl"><a href="/" class="text-[14px] font-semibold tracking-tight text-[rgb(var(--color-fg))] shrink-0">Jeanes Blog</a><div class="flex items-center gap-1.5 sm:gap-4"><div class="hidden md:flex items-center gap-4"><a href="/" class="nav-link">首页</a><a href="/blog" class="nav-link">博客</a><a href="/columns" class="nav-link">专栏</a><a href="/practice" class="nav-link">算法</a><a href="/about" class="nav-link">关于</a></div><!-- 搜索按钮 --><button id="search-trigger" class="p-2 rounded-lg text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] hover:bg-[rgb(var(--color-accent-light))] transition-all duration-200" aria-label="搜索文章" title="搜索 (Ctrl+K)"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg></button><!-- 搜索弹窗 --><dialog id="search-modal" class="fixed inset-0 z-[100] m-0 h-full w-full max-w-none bg-transparent p-0 backdrop:bg-black/50 open:flex items-start justify-center pt-[20vh]"><div class="w-full max-w-xl mx-4 bg-[rgb(var(--color-card))] rounded-2xl border border-[rgb(var(--color-border))] shadow-2xl overflow-hidden animate-[fadeIn_0.15s_ease-out]"><!-- 搜索输入框 --><div class="flex items-center gap-3 px-5 py-4 border-b border-[rgb(var(--color-border))]"><svg class="w-5 h-5 text-[rgb(var(--color-muted))] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg><input id="search-input" type="text" placeholder="搜索文章..." class="flex-1 bg-transparent text-[rgb(var(--color-fg))] placeholder:text-[rgb(var(--color-muted))] outline-none text-[15px]" autocomplete="off"><kbd class="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-[rgb(var(--color-surface))] border border-[rgb(var(--color-border))] text-[11px] text-[rgb(var(--color-muted))] font-sans">ESC</kbd></div><!-- 搜索结果 --><div id="search-results" class="max-h-[320px] overflow-y-auto"><div class="px-5 py-8 text-center text-sm text-[rgb(var(--color-muted))]">输入关键词开始搜索</div></div><!-- 底部提示 --><div class="px-5 py-2.5 border-t border-[rgb(var(--color-border))] flex items-center gap-4 text-[11px] text-[rgb(var(--color-muted))]"><span class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 rounded bg-[rgb(var(--color-surface))] border border-[rgb(var(--color-border))]">↑↓</kbd> 导航</span><span class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 rounded bg-[rgb(var(--color-surface))] border border-[rgb(var(--color-border))]">Enter</kbd> 打开</span></div></div></dialog><script type="module" src="/jeanes/_astro/SearchModal.astro_astro_type_script_index_0_lang.C6kUehBp.js"></script><div class="hidden sm:block w-px h-4 bg-[rgb(var(--color-border))] mx-1"></div><button id="theme-toggle" class="p-2 rounded-lg text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] hover:bg-[rgb(var(--color-accent-light))] transition-all duration-200" aria-label="切换主题" title="亮色模式"><!-- 太阳 --><svg id="icon-sun" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg><!-- 月亮 --><svg id="icon-moon" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path></svg><!-- 自动（显示器） --><svg id="icon-auto" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg></button><script type="module">var e=document.getElementById(`theme-toggle`),t=document.documentElement,n=document.getElementById(`icon-sun`),r=document.getElementById(`icon-moon`),i=document.getElementById(`icon-auto`),a=[`auto`,`light`,`dark`],o=[`跟随系统`,`亮色模式`,`暗色模式`],s=e=>{n.classList.toggle(`hidden`,e!==`light`),r.classList.toggle(`hidden`,e!==`dark`),i.classList.toggle(`hidden`,e!==`auto`)};function c(){return window.matchMedia(`(prefers-color-scheme: dark)`).matches}function l(n){let r=n===`dark`||n===`auto`&&c();t.classList.toggle(`dark`,r),s(n),e.setAttribute(`title`,o[a.indexOf(n)]),localStorage.setItem(`theme`,n)}l(localStorage.getItem(`theme`)||`auto`),window.matchMedia(`(prefers-color-scheme: dark)`).addEventListener(`change`,e=>{localStorage.getItem(`theme`)===`auto`&&t.classList.toggle(`dark`,e.matches)}),e?.addEventListener(`click`,()=>{let e=localStorage.getItem(`theme`)||`auto`;l(a[(a.indexOf(e)+1)%a.length])});</script><!-- 移动端汉堡菜单 --><button id="mobile-menu-btn" class="md:hidden p-1 text-[rgb(var(--color-fg))] hover:text-[rgb(var(--color-muted))] transition-colors" aria-label="菜单"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg></button></div></nav><!-- 移动端下拉菜单 --><div id="mobile-menu" class="hidden md:hidden border-t border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))]"><div class="mx-auto px-4 py-2 flex flex-col max-w-7xl"><a href="/" class="nav-link py-2 normal-case text-[13px]">首页</a><a href="/blog" class="nav-link py-2 normal-case text-[13px]">博客</a><a href="/columns" class="nav-link py-2 normal-case text-[13px]">专栏</a><a href="/practice" class="nav-link py-2 normal-case text-[13px]">算法</a><a href="/about" class="nav-link py-2 normal-case text-[13px]">关于</a></div></div></header><main class="flex-1 mx-auto w-full px-4 sm:px-6 py-6 md:py-10 relative z-[1] max-w-7xl"><div class="xl:grid xl:grid-cols-[180px_minmax(0,1fr)_200px] xl:gap-8"><!-- 左侧：专栏目录树 --><aside class="hidden xl:block"><div class="sticky top-20"><a href="/columns/microservices/" class="block text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mb-3 hover:text-[rgb(var(--color-fg))] transition-colors">microservices</a><nav class="border-l border-[rgb(var(--color-border))]"><div><a href="/columns/microservices/01-api-gateway/" class="block text-[12px] py-1 leading-snug transition-colors border-l-2 -ml-px truncate
+      text-[rgb(var(--color-accent))] border-[rgb(var(--color-accent))] font-medium" style="padding-left: 1.5rem" title="API 网关：微服务入口的统一管控">API 网关：微服务入口的统一管控</a></div><div><a href="/columns/microservices/02-event-driven/" class="block text-[12px] py-1 leading-snug transition-colors border-l-2 -ml-px truncate
+      text-[rgb(var(--color-muted))] border-transparent hover:text-[rgb(var(--color-fg))] hover:border-[rgb(var(--color-border))]" style="padding-left: 1.5rem" title="事件驱动架构：用异步解耦微服务">事件驱动架构：用异步解耦微服务</a></div></nav></div></aside><!-- 中间：正文 --><article class="min-w-0"><header class="mb-8"><!-- 面包屑 --><div class="flex items-center gap-1.5 text-xs text-[rgb(var(--color-muted))] mb-4 flex-wrap"><a href="/columns" class="hover:text-[rgb(var(--color-fg))] transition-colors">专栏</a><span>/</span><a href="/columns/microservices/" class="hover:text-[rgb(var(--color-fg))] transition-colors">microservices</a><span>/</span><span class="text-[rgb(var(--color-fg))]">#1</span></div><h1 class="text-2xl md:text-3xl font-bold tracking-tight leading-tight mb-2">API 网关：微服务入口的统一管控</h1><div class="flex items-center gap-2 text-xs text-[rgb(var(--color-muted))] flex-wrap"><time datetime="2026-07-12T00:00:00.000Z">2026/07/12</time><span class="text-[rgb(var(--color-border))]">·</span><span class="tabular-nums" id="article-pv">...</span> 次阅读<div class="ml-auto"><div class="inline-flex items-center gap-1.5" data-share-inline><span class="text-[rgb(var(--color-muted))]">分享：</span><a href="https://twitter.com/intent/tweet?text=API%20%E7%BD%91%E5%85%B3%EF%BC%9A%E5%BE%AE%E6%9C%8D%E5%8A%A1%E5%85%A5%E5%8F%A3%E7%9A%84%E7%BB%9F%E4%B8%80%E7%AE%A1%E6%8E%A7&amp;url=https%3A%2F%2Fdevaus95.github.io%2Fjeanes%2Fcolumns%2Fmicroservices%2F01-api-gateway%2F" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center w-7 h-7 rounded-md text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] hover:bg-[rgb(var(--color-accent-light))] transition-colors " title="Twitter / X" aria-label="Twitter / X"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a href="https://service.weibo.com/share/share.php?title=API%20%E7%BD%91%E5%85%B3%EF%BC%9A%E5%BE%AE%E6%9C%8D%E5%8A%A1%E5%85%A5%E5%8F%A3%E7%9A%84%E7%BB%9F%E4%B8%80%E7%AE%A1%E6%8E%A7&amp;url=https%3A%2F%2Fdevaus95.github.io%2Fjeanes%2Fcolumns%2Fmicroservices%2F01-api-gateway%2F" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center w-7 h-7 rounded-md text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] hover:bg-[rgb(var(--color-accent-light))] transition-colors " title="微博" aria-label="微博"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M10.098 20.323c-3.977.391-7.414-1.406-7.672-4.02-.259-2.609 2.759-5.047 6.74-5.441 3.979-.394 7.413 1.404 7.671 4.018.259 2.6-2.759 5.049-6.739 5.443zm-1.96-5.217c-.505.165-1.027.282-1.556.35-.81.104-1.57-.052-1.697-.35-.125-.3.406-.622 1.216-.728.81-.107 1.57.05 1.696.35.127.297-.406.622-1.215.727zm.578-1.19c-1.757.449-3.064 1.242-2.919 1.771.145.527 1.847.59 3.602.142 1.758-.45 3.064-1.243 2.919-1.771-.145-.527-1.847-.59-3.602-.142zm3.12-1.27c-.316-.896-1.889-.572-3.515.257-1.627.83-2.689 2.037-2.373 2.933.315.897 1.889.573 3.515-.256 1.627-.83 2.69-2.038 2.373-2.933z"/></svg></a><a href="#" class="inline-flex items-center justify-center w-7 h-7 rounded-md text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] hover:bg-[rgb(var(--color-accent-light))] transition-colors copy-link" data-copy="https://devaus95.github.io/jeanes/columns/microservices/01-api-gateway/" title="复制链接" aria-label="复制链接"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg></a></div><script type="module">document.querySelectorAll(`.copy-link`).forEach(e=>{e.addEventListener(`click`,async t=>{t.preventDefault();let n=e.dataset.copy;if(n)try{await navigator.clipboard.writeText(n);let t=e.querySelector(`span`),r=t?.textContent;t&&(t.textContent=`已复制!`),setTimeout(()=>{t&&r&&(t.textContent=r)},1500)}catch{let e=document.createElement(`input`);e.value=n,document.body.appendChild(e),e.select(),document.execCommand(`copy`),document.body.removeChild(e)}})});</script></div></div><div class="flex flex-wrap items-center gap-1.5 mt-3"><a href="/columns?tag=%E5%BE%AE%E6%9C%8D%E5%8A%A1" class="inline-block px-2 py-0.5 text-[11px] rounded border border-[rgb(var(--color-border))] text-[rgb(var(--color-muted))] hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all">微服务</a><a href="/columns?tag=API%E7%BD%91%E5%85%B3" class="inline-block px-2 py-0.5 text-[11px] rounded border border-[rgb(var(--color-border))] text-[rgb(var(--color-muted))] hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all">API网关</a><a href="/columns?tag=%E6%9E%B6%E6%9E%84" class="inline-block px-2 py-0.5 text-[11px] rounded border border-[rgb(var(--color-border))] text-[rgb(var(--color-muted))] hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all">架构</a></div></header><div class="prose prose-lg dark:prose-invert max-w-none"><h2 id="什么是-api-网关">什么是 API 网关</h2>
+<p>API 网关是微服务架构中的<strong>反向代理入口</strong>，所有外部请求先经过网关，再由网关路由到对应的微服务。</p>
+<p>没有网关时，客户端需要知道每个微服务的地址，耦合严重。引入网关后，客户端只需知道网关地址，由网关统一处理横切关注点。</p>
+<h2 id="核心职责">核心职责</h2>
+<h3 id="1-路由转发">1. 路由转发</h3>
+<p>根据请求路径、Header 等规则，将请求转发到对应的后端服务。</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="plaintext"><code><span class="line"><span>/api/users/**    → user-service</span></span>
+<span class="line"><span>/api/orders/**   → order-service</span></span>
+<span class="line"><span>/api/products/** → product-service</span></span></code></pre>
+<h3 id="2-认证与鉴权">2. 认证与鉴权</h3>
+<p>在网关层统一校验 JWT Token、OAuth2 等，避免每个微服务重复实现认证逻辑。校验通过后将用户信息通过 Header 透传给下游。</p>
+<h3 id="3-限流与熔断">3. 限流与熔断</h3>
+<p>保护后端服务不被突发流量冲垮：</p>
+<ul>
+<li><strong>限流</strong>：令牌桶、滑动窗口，按用户/IP/API 维度控制 QPS</li>
+<li><strong>熔断</strong>：下游服务异常时快速失败，避免级联故障</li>
+</ul>
+<h3 id="4-请求聚合">4. 请求聚合</h3>
+<p>将多个微服务的响应合并为一次返回，减少客户端请求次数。例如首页需要用户信息 + 订单列表 + 推荐商品，网关可以并发请求三个服务后聚合返回。</p>
+<h3 id="5-日志与监控">5. 日志与监控</h3>
+<p>网关是所有流量的必经之路，天然适合做：</p>
+<ul>
+<li>统一日志记录</li>
+<li>请求耗时统计</li>
+<li>调用链起始点（生成 TraceID）</li>
+</ul>
+<h2 id="主流方案">主流方案</h2>
+<h3 id="spring-cloud-gatewayjava-生态">Spring Cloud Gateway（Java 生态）</h3>
+<p>基于 WebFlux 的响应式网关，性能优秀：</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="yaml"><code><span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">spring</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">  cloud</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">    gateway</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">      routes</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        - </span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">id</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">user-service</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">          uri</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">lb://user-service</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">          predicates</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            - </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">Path=/api/users/**</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">          filters</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            - </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">StripPrefix=1</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            - </span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">name</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">RequestRateLimiter</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">              args</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">:</span></span>
+<span class="line"><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">                redis-rate-limiter.replenishRate</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">10</span></span></code></pre>
+<p>优势：与 Spring 生态无缝集成，支持服务发现、负载均衡。</p>
+<h3 id="kong--apisix通用网关">Kong / APISIX（通用网关）</h3>
+<p>基于 OpenResty (Nginx + Lua) 的高性能网关，通过插件扩展：</p>
+<ul>
+<li>Kong：插件丰富，企业级功能完善</li>
+<li>APISIX：性能更高，支持多语言插件</li>
+</ul>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># APISIX 创建路由</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">curl</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> http://127.0.0.1:9180/apisix/admin/routes/1</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -X</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> PUT</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -d</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">{</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">  "uri": "/api/users/*",</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">  "upstream": {</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    "type": "roundrobin",</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    "nodes": { "user-service:8080": 1 }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">  },</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">  "plugins": {</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">    "limit-req": { "rate": 100, "burst": 50 }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">  }</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">}'</span></span></code></pre>
+<h2 id="网关选型建议">网关选型建议</h2>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>适用场景</th>
+<th>性能</th>
+<th>生态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Spring Cloud Gateway</td>
+<td>Java 技术栈</td>
+<td>中</td>
+<td>强（Spring 全家桶）</td>
+</tr>
+<tr>
+<td>Kong</td>
+<td>多语言/混合架构</td>
+<td>高</td>
+<td>强（插件市场）</td>
+</tr>
+<tr>
+<td>APISIX</td>
+<td>高性能场景</td>
+<td>极高</td>
+<td>中（快速成长）</td>
+</tr>
+<tr>
+<td>Traefik</td>
+<td>K8s/容器化</td>
+<td>高</td>
+<td>强（云原生）</td>
+</tr>
+<tr>
+<td>Envoy + Istio</td>
+<td>Service Mesh</td>
+<td>最高</td>
+<td>强（CNCF 毕业）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="注意事项">注意事项</h2>
+<ol>
+<li><strong>网关不要做重业务逻辑</strong>：网关是基础设施，保持轻量</li>
+<li><strong>注意网关自身高可用</strong>：网关挂了全部服务不可用，需要多副本 + 健康检查</li>
+<li><strong>超时配置</strong>：聚合请求场景要合理设置超时和降级策略</li>
+<li><strong>避免网关成为瓶颈</strong>：IO 密集型的网关适合异步非阻塞模型</li>
+</ol>
+</div><!-- 上下篇导航 --><nav class="mt-10 grid grid-cols-2 gap-3"><div></div><a href="/columns/microservices/02-event-driven/" class="group border border-[rgb(var(--color-border))] hover:border-[rgb(var(--color-accent))]/30 p-3 transition-colors text-right"><span class="text-[10px] text-[rgb(var(--color-muted))] uppercase tracking-wide">下一章 →</span><p class="text-[13px] font-medium text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-accent))] transition-colors mt-0.5 truncate">事件驱动架构：用异步解耦微服务</p></a></nav><div id="twikoo-container" class="mt-16 pt-8 border-t border-[rgb(var(--color-border))]"><h3 class="text-lg font-semibold mb-6">评论</h3><div id="tcomment"></div></div><script type="module">document.getElementById(`twikoo-container`);{let e=document.createElement(`script`);e.src=`https://cdn.jsdelivr.net/npm/twikoo@1.6.41/dist/twikoo.all.min.js`,e.onload=()=>{window.twikoo.init({envId:`http://47.108.150.15:40063/`,el:`#tcomment`,lang:`zh-CN`,path:window.location.pathname})},document.body.appendChild(e)}</script></article><!-- 右侧：文章 TOC --><aside class="hidden xl:block"><nav class="sticky top-20" id="toc-nav"><h4 class="text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mb-3">本页目录</h4><ul class="space-y-0 border-l border-[rgb(var(--color-border))]"><li><a href="#什么是-api-网关" class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-2.5 border-l-2 border-transparent -ml-px" data-toc="什么是-api-网关">什么是 API 网关</a></li><li><a href="#核心职责" class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-2.5 border-l-2 border-transparent -ml-px" data-toc="核心职责">核心职责</a></li><li><a href="#1-路由转发" class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-4 border-l-2 border-transparent -ml-px" data-toc="1-路由转发">1. 路由转发</a></li><li><a href="#2-认证与鉴权" class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-4 border-l-2 border-transparent -ml-px" data-toc="2-认证与鉴权">2. 认证与鉴权</a></li><li><a href="#3-限流与熔断" class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-4 border-l-2 border-transparent -ml-px" data-toc="3-限流与熔断">3. 限流与熔断</a></li><li><a href="#4-请求聚合" class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-4 border-l-2 border-transparent -ml-px" data-toc="4-请求聚合">4. 请求聚合</a></li><li><a href="#5-日志与监控" class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-4 border-l-2 border-transparent -ml-px" data-toc="5-日志与监控">5. 日志与监控</a></li><li><a href="#主流方案" class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-2.5 border-l-2 border-transparent -ml-px" data-toc="主流方案">主流方案</a></li><li><a href="#spring-cloud-gatewayjava-生态" class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-4 border-l-2 border-transparent -ml-px" data-toc="spring-cloud-gatewayjava-生态">Spring Cloud Gateway（Java 生态）</a></li><li><a href="#kong--apisix通用网关" class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-4 border-l-2 border-transparent -ml-px" data-toc="kong--apisix通用网关">Kong / APISIX（通用网关）</a></li><li><a href="#网关选型建议" class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-2.5 border-l-2 border-transparent -ml-px" data-toc="网关选型建议">网关选型建议</a></li><li><a href="#注意事项" class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-2.5 border-l-2 border-transparent -ml-px" data-toc="注意事项">注意事项</a></li></ul></nav></aside></div><div class="mobile-toc-root"><div id="toc-overlay" class="
+    fixed inset-0 z-[9999] opacity-0 pointer-events-none
+    transition-opacity duration-200
+  " style="background: rgba(0,0,0,0.4)" aria-hidden="true"></div><div id="toc-drawer" class="
+    fixed inset-x-0 bottom-0 z-[10000]
+    bg-[rgb(var(--color-card))] shadow-2xl
+    translate-y-full transition-transform duration-200 ease-out
+    min-h-[30vh] max-h-[65vh] overflow-y-auto
+    border-t border-[rgb(var(--color-border))]
+  "><div class="sticky top-0 bg-[rgb(var(--color-card))] flex border-b border-[rgb(var(--color-border))]"><button id="toc-tab-article" class="toc-tab-btn flex-1 py-2.5 text-xs font-semibold border-b-2 transition-colors text-[rgb(var(--color-fg))] border-[rgb(var(--color-accent))]">本页目录</button><button id="toc-tab-column" class="toc-tab-btn flex-1 py-2.5 text-xs font-semibold border-b-2 transition-colors text-[rgb(var(--color-muted))] border-transparent">专栏目录</button><button id="toc-close" class="px-3 py-2.5 text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors" aria-label="关闭目录"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button></div><div id="toc-panel-article" class="px-4 py-3"><ul class="space-y-0 border-l border-[rgb(var(--color-border))]"><li><a href="#什么是-api-网关" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc="什么是-api-网关">什么是 API 网关</a></li><li><a href="#核心职责" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc="核心职责">核心职责</a></li><li><a href="#1-路由转发" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-4" data-toc="1-路由转发">1. 路由转发</a></li><li><a href="#2-认证与鉴权" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-4" data-toc="2-认证与鉴权">2. 认证与鉴权</a></li><li><a href="#3-限流与熔断" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-4" data-toc="3-限流与熔断">3. 限流与熔断</a></li><li><a href="#4-请求聚合" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-4" data-toc="4-请求聚合">4. 请求聚合</a></li><li><a href="#5-日志与监控" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-4" data-toc="5-日志与监控">5. 日志与监控</a></li><li><a href="#主流方案" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc="主流方案">主流方案</a></li><li><a href="#spring-cloud-gatewayjava-生态" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-4" data-toc="spring-cloud-gatewayjava-生态">Spring Cloud Gateway（Java 生态）</a></li><li><a href="#kong--apisix通用网关" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-4" data-toc="kong--apisix通用网关">Kong / APISIX（通用网关）</a></li><li><a href="#网关选型建议" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc="网关选型建议">网关选型建议</a></li><li><a href="#注意事项" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc="注意事项">注意事项</a></li></ul></div><div id="toc-panel-column" class="px-4 py-3 hidden"><div><a href="/columns/microservices/" class="block text-xs font-semibold text-[rgb(var(--color-muted))] mb-2 hover:text-[rgb(var(--color-fg))] transition-colors">← microservices 首页</a><ul class="space-y-0 border-l border-[rgb(var(--color-border))]"><div><a href="/columns/microservices/01-api-gateway/" class="block text-[13px] py-1.5 leading-snug transition-colors truncate
+      text-[rgb(var(--color-accent))] font-medium" style="padding-left: 1.5rem" title="API 网关：微服务入口的统一管控">API 网关：微服务入口的统一管控</a></div><div><a href="/columns/microservices/02-event-driven/" class="block text-[13px] py-1.5 leading-snug transition-colors truncate
+      text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]" style="padding-left: 1.5rem" title="事件驱动架构：用异步解耦微服务">事件驱动架构：用异步解耦微服务</a></div></ul></div></div></div><button id="toc-fab" class="
+    fixed right-4 bottom-20 z-[9998]
+    w-10 h-10 border border-[rgb(var(--color-border))]
+    bg-[rgb(var(--color-card))]
+    flex items-center justify-center
+    transition-all duration-200 active:scale-95
+  " aria-label="打开目录"><svg class="w-4 h-4 text-[rgb(var(--color-fg))]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path></svg></button></div><script type="module">(function(){let e=document.getElementById(`toc-fab`),t=document.getElementById(`toc-drawer`),n=document.getElementById(`toc-overlay`),r=document.getElementById(`toc-close`);if(!e||!t||!n)return;let i=Array.from(document.querySelectorAll(`.toc-tab-btn`)),a=document.querySelector(`body > header`);function o(){return a?a.offsetHeight:56}function s(e){if(!e)return;let t=document.getElementById(e);if(!t)return;let n=t.getBoundingClientRect().top+window.scrollY-o()-16;window.scrollTo({top:n,behavior:`smooth`})}function c(e){i.forEach((t,n)=>{let r=n===e;r?(t.classList.add(`text-[rgb(var(--color-fg))]`,`border-[rgb(var(--color-accent))]`),t.classList.remove(`text-[rgb(var(--color-muted))]`,`border-transparent`)):(t.classList.remove(`text-[rgb(var(--color-fg))]`,`border-[rgb(var(--color-accent))]`),t.classList.add(`text-[rgb(var(--color-muted))]`,`border-transparent`));let i=t.id.replace(`toc-tab-`,``),a=document.getElementById(`toc-panel-${i}`);a&&a.classList.toggle(`hidden`,!r)})}i.forEach((e,t)=>{e.addEventListener(`click`,()=>c(t))});function l(){t.classList.remove(`translate-y-full`),n.classList.remove(`opacity-0`,`pointer-events-none`),n.classList.add(`opacity-100`),e.classList.add(`opacity-0`,`pointer-events-none`),document.body.style.overflow=`hidden`}function u(){t.classList.add(`translate-y-full`),n.classList.add(`opacity-0`,`pointer-events-none`),n.classList.remove(`opacity-100`),e.classList.remove(`opacity-0`,`pointer-events-none`),document.body.style.overflow=``}e.addEventListener(`click`,l),n.addEventListener(`click`,u),r?.addEventListener(`click`,u),t.querySelectorAll(`a[data-toc]`).forEach(e=>{e.addEventListener(`click`,t=>{t.preventDefault();let n=e.getAttribute(`data-toc`)||e.getAttribute(`href`)?.replace(`#`,``)||null;u(),setTimeout(()=>s(n),250)})})})();</script></main><footer class="border-t border-[rgb(var(--color-border))] bg-[rgb(var(--color-card))] relative z-[1]"><div class="mx-auto px-4 sm:px-6 py-4 max-w-7xl"><div class="flex flex-col sm:flex-row items-center justify-between gap-1.5 text-xs text-[rgb(var(--color-muted))]"><p>&copy; 2026 Jeanes Blog</p><div class="flex items-center gap-4"><a href="/rss.xml" class="hover:text-[rgb(var(--color-fg))] transition-colors">RSS</a><a href="/blog" class="hover:text-[rgb(var(--color-fg))] transition-colors">博客</a><a href="/about" class="hover:text-[rgb(var(--color-fg))] transition-colors">关于</a></div></div></div></footer></body><script>
+    // 鼠标点击波纹效果
+    (function() {
+      document.addEventListener('click', function(e) {
+        if (e.target.closest('button') || e.target.closest('a') || e.target.closest('input') || e.target.closest('textarea')) return;
+
+        const ripple = document.createElement('div');
+        ripple.className = 'click-ripple';
+        const size = 80;
+        ripple.style.width = size + 'px';
+        ripple.style.height = size + 'px';
+        ripple.style.left = e.clientX + 'px';
+        ripple.style.top = e.clientY + 'px';
+        document.body.appendChild(ripple);
+
+        ripple.addEventListener('animationend', function() {
+          ripple.remove();
+        });
+      });
+    })();
+  </script><script>
+    // Canvas 粒子背景
+    (function() {
+      const canvas = document.getElementById('bg-particles');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      let w, h;
+      let mouseX = -999, mouseY = -999;
+      let mouseActive = false;
+
+      function isDark() {
+        return document.documentElement.classList.contains('dark');
+      }
+
+      function getPalette() {
+        if (isDark()) {
+          return [
+            { r: 190, g: 190, b: 200 },
+            { r: 160, g: 165, b: 180 },
+            { r: 210, g: 210, b: 220 },
+            { r: 150, g: 155, b: 170 },
+            { r: 180, g: 180, b: 195 },
+          ];
+        } else {
+          return [
+            { r: 170, g: 170, b: 175 },
+            { r: 190, g: 190, b: 195 },
+            { r: 155, g: 155, b: 160 },
+            { r: 180, g: 182, b: 188 },
+            { r: 165, g: 168, b: 173 },
+          ];
+        }
+      }
+
+      function resize() {
+        w = window.innerWidth;
+        h = Math.min(window.innerHeight * 0.45, 600);
+        canvas.width = w * (window.devicePixelRatio || 1);
+        canvas.height = h * (window.devicePixelRatio || 1);
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.scale(window.devicePixelRatio || 1, window.devicePixelRatio || 1);
+      }
+
+      function createParticle() {
+        const palette = getPalette();
+        const color = palette[Math.floor(Math.random() * palette.length)];
+        return {
+          x: Math.random() * w,
+          y: Math.random() * h,
+          baseX: 0, baseY: 0,
+          r: Math.random() * 28 + 8,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: (Math.random() - 0.5) * 0.3,
+          color: color,
+          alpha: isDark() ? Math.random() * 0.18 + 0.10 : Math.random() * 0.16 + 0.08,
+          phaseX: Math.random() * Math.PI * 2,
+          phaseY: Math.random() * Math.PI * 2,
+          freqX: Math.random() * 0.0015 + 0.0006,
+          freqY: Math.random() * 0.0015 + 0.0006,
+          ampX: Math.random() * 0.45 + 0.12,
+          ampY: Math.random() * 0.45 + 0.12,
+          maxDist: Math.random() * 80 + 60,
+        };
+      }
+
+      function initParticles() {
+        resize();
+        const count = Math.max(Math.floor((w * h) / 11000), 35);
+        particles = [];
+        for (let i = 0; i < count; i++) {
+          const p = createParticle();
+          p.baseX = p.x;
+          p.baseY = p.y;
+          particles.push(p);
+        }
+      }
+
+      let time = 0;
+      gsap.ticker.add(() => {
+        time += gsap.ticker.deltaRatio(60);
+
+        ctx.clearRect(0, 0, w, h);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+
+          const dx = Math.sin(time * p.freqX + p.phaseX) * p.ampX;
+          const dy = Math.cos(time * p.freqY + p.phaseY) * p.ampY;
+
+          p.x += p.vx + dx * 0.25;
+          p.y += p.vy + dy * 0.25;
+
+          if (mouseActive) {
+            const mx = mouseX - p.x;
+            const my = mouseY - p.y;
+            const dist = Math.sqrt(mx * mx + my * my);
+            const influenceR = 180;
+            if (dist < influenceR) {
+              const force = (1 - dist / influenceR) * 1.5;
+              const angle = Math.atan2(my, mx);
+              p.x += Math.cos(angle) * force;
+              p.y += Math.sin(angle) * force;
+            }
+          }
+
+          const margin = p.r;
+          if (p.x < -margin) p.x = w + margin;
+          if (p.x > w + margin) p.x = -margin;
+          if (p.y < -margin) p.y = h + margin;
+          if (p.y > h - margin) {
+            p.y = h - margin;
+            p.vy *= -0.5;
+          }
+
+          const fadeZone = h * 0.18;
+          const fadeStart = h - fadeZone;
+          const fadeRatio = p.y > fadeStart ? Math.max(0, 1 - (p.y - fadeStart) / fadeZone) : 1;
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const q = particles[j];
+            const dx2 = p.x - q.x;
+            const dy2 = p.y - q.y;
+            const dist = Math.sqrt(dx2 * dx2 + dy2 * dy2);
+            const maxDist = p.maxDist;
+            if (dist < maxDist) {
+              const qFadeStart = h - fadeZone;
+              const qFadeRatio = q.y > qFadeStart ? Math.max(0, 1 - (q.y - qFadeStart) / fadeZone) : 1;
+              const combinedFade = Math.min(fadeRatio, qFadeRatio);
+              const lineAlpha = (1 - dist / maxDist) * 0.10 * combinedFade;
+              const { r, g, b } = p.color;
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.strokeStyle = `rgba(${r},${g},${b},${lineAlpha})`;
+              ctx.lineWidth = 0.7;
+              ctx.stroke();
+            }
+          }
+        }
+
+        for (const p of particles) {
+          const fadeZone = h * 0.18;
+          const fadeStart = h - fadeZone;
+          const fadeRatio = p.y > fadeStart ? Math.max(0, 1 - (p.y - fadeStart) / fadeZone) : 1;
+
+          const gradient = ctx.createRadialGradient(p.x, p.y, p.r * 0.08, p.x, p.y, p.r);
+          const { r, g, b } = p.color;
+          const a = p.alpha * fadeRatio;
+          gradient.addColorStop(0, `rgba(${r},${g},${b},${a * 1.8})`);
+          gradient.addColorStop(0.35, `rgba(${r},${g},${b},${a * 1.2})`);
+          gradient.addColorStop(0.7, `rgba(${r},${g},${b},${a * 0.4})`);
+          gradient.addColorStop(1, `rgba(${r},${g},${b},0)`);
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = gradient;
+          ctx.fill();
+        }
+      });
+
+      function onThemeChange() {
+        const palette = getPalette();
+        for (const p of particles) {
+          p.color = palette[Math.floor(Math.random() * palette.length)];
+          p.alpha = isDark()
+            ? Math.random() * 0.20 + 0.10
+            : Math.random() * 0.18 + 0.08;
+        }
+      }
+
+      const observer = new MutationObserver(function(mutations) {
+        for (const m of mutations) {
+          if (m.attributeName === 'class') {
+            onThemeChange();
+            break;
+          }
+        }
+      });
+      observer.observe(document.documentElement, { attributes: true });
+
+      document.addEventListener('mousemove', function(e) {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        if (e.clientY < window.innerHeight * 0.45) {
+          mouseActive = true;
+        } else {
+          mouseActive = false;
+        }
+      });
+      document.addEventListener('mouseleave', function() {
+        mouseActive = false;
+      });
+
+      window.addEventListener('resize', initParticles);
+
+      initParticles();
+    })();
+  </script><script>
+    // 移动端汉堡菜单
+    (function() {
+      const btn = document.getElementById('mobile-menu-btn');
+      const menu = document.getElementById('mobile-menu');
+      if (!btn || !menu) return;
+      btn.addEventListener('click', () => {
+        menu.classList.toggle('hidden');
+      });
+      menu.querySelectorAll('a').forEach((a) => {
+        a.addEventListener('click', () => menu.classList.add('hidden'));
+      });
+    })();
+  </script><script>
+    // Monaco Editor 初始化（AMD loader，本地资源，轮询等待 loader 就绪）
+    (function() {
+      var __monacoVs = document.body.getAttribute('data-monaco-vs') || '/monaco-editor/min/vs';
+      var blocks = document.querySelectorAll('.monaco-code-block');
+      if (!blocks.length) return;
+
+      var MAX_WAIT = 10000;
+      var INTERVAL = 80;
+      var waited = 0;
+
+      function tryInit() {
+        if (typeof require === 'undefined') {
+          waited += INTERVAL;
+          if (waited < MAX_WAIT) { setTimeout(tryInit, INTERVAL); }
+          return;
+        }
+
+        require.config({
+          paths: { vs: __monacoVs }
+        });
+
+        require(['vs/editor/editor.main'], function() {
+          function getTheme() {
+            return document.documentElement.classList.contains('dark') ? 'vs-dark' : 'vs';
+          }
+
+          blocks.forEach(function(block) {
+            if (block._monacoDone) return;
+            block._monacoDone = true;
+
+            var lang = block.getAttribute('data-lang') || 'plaintext';
+            var codeEl = block.querySelector('code');
+            var rawCode = codeEl ? codeEl.textContent || '' : '';
+            var lineCount = rawCode.split('\n').length;
+            var editorHeight = Math.max(lineCount * 22 + 24, 80);
+
+            var editorDiv = document.createElement('div');
+            editorDiv.style.width = '100%';
+            editorDiv.style.height = editorHeight + 'px';
+            block.innerHTML = '';
+            block.appendChild(editorDiv);
+
+            var editor = monaco.editor.create(editorDiv, {
+              value: rawCode,
+              language: lang,
+              theme: getTheme(),
+              readOnly: true,
+              minimap: { enabled: false },
+              lineNumbers: 'on',
+              scrollBeyondLastLine: false,
+              automaticLayout: true,
+              fontSize: 13,
+              lineHeight: 22,
+              padding: { top: 12, bottom: 12 },
+              folding: true,
+              renderLineHighlight: 'none',
+              contextmenu: false,
+              glyphMargin: false,
+              overviewRulerLanes: 0,
+              hideCursorInOverviewRuler: true,
+              overviewRulerBorder: false,
+              scrollbar: {
+                vertical: 'auto',
+                horizontal: 'auto',
+                useShadows: false,
+                verticalScrollbarSize: 8,
+                horizontalScrollbarSize: 8,
+              },
+            });
+
+            block._monacoEditor = editor;
+          });
+
+          // 主题切换
+          new MutationObserver(function(mutations) {
+            for (var i = 0; i < mutations.length; i++) {
+              if (mutations[i].attributeName === 'class') {
+                var theme = getTheme();
+                document.querySelectorAll('.monaco-code-block').forEach(function(b) {
+                  if (b._monacoEditor) b._monacoEditor.updateOptions({ theme: theme });
+                });
+                break;
+              }
+            }
+          }).observe(document.documentElement, { attributes: true });
+        });
+      }
+
+      tryInit();
+    })();
+  </script></html><script type="module">(function(){let e=document.getElementById(`article-pv`);if(!e)return;let t=document.createElement(`script`);t.src=`//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js`,t.async=!0,t.onerror=()=>{e.textContent===`...`&&(e.textContent=`0`)},document.head.appendChild(t),t.onload=()=>{let t=setInterval(()=>{let n=document.getElementById(`busuanzi_value_page_pv`);n&&n.textContent&&(e.textContent=n.textContent,clearInterval(t))},500);setTimeout(()=>{clearInterval(t),e.textContent===`...`&&(e.textContent=`0`)},5e3)}})();</script><script type="module">(function(){let e=document.querySelectorAll(`.toc-link`),t=document.querySelector(`body > header`);function n(){return t?t.offsetHeight:56}function r(e){if(!e)return;let t=document.getElementById(e);if(!t)return;let r=t.getBoundingClientRect().top+window.scrollY-n()-16;window.scrollTo({top:r,behavior:`smooth`})}e.forEach(e=>{e.addEventListener(`click`,t=>{t.preventDefault(),r(e.getAttribute(`data-toc`))})})})(),(function(){let e=document.querySelectorAll(`.toc-link`),t=document.querySelectorAll(`[data-toc]`),n=Array.from(document.querySelectorAll(`.prose h2[id], .prose h3[id]`));if(n.length===0)return;let r=new IntersectionObserver(n=>{n.forEach(n=>{[e,t].forEach(e=>{let t=Array.from(e).find(e=>e.getAttribute(`data-toc`)===n.target.id);t&&(n.isIntersecting?t.classList.add(`!text-[rgb(var(--color-accent))]`,`!border-[rgb(var(--color-accent))]`):t.classList.remove(`!text-[rgb(var(--color-accent))]`,`!border-[rgb(var(--color-accent))]`))})})},{rootMargin:`-80px 0px -70% 0px`,threshold:0});n.forEach(e=>r.observe(e))})();</script>

@@ -1,0 +1,138 @@
+---
+// 移动端底部 TOC 抽屉组件：遮罩层 + 底部抽屉（支持多 Tab 面板）+ 悬浮按钮
+// 使用 <style> 媒体查询代替 xl:hidden，确保可靠可见
+interface TocTab {
+  id: string;
+  label: string;
+}
+
+interface Props {
+  tabs: TocTab[];
+}
+
+const { tabs } = Astro.props;
+---
+
+<div class="mobile-toc-root">
+  <div id="toc-overlay" class="
+    fixed inset-0 z-[9999] opacity-0 pointer-events-none
+    transition-opacity duration-200
+  " style="background: rgba(0,0,0,0.4)" aria-hidden="true"></div>
+
+  <div id="toc-drawer" class="
+    fixed inset-x-0 bottom-0 z-[10000]
+    bg-[rgb(var(--color-card))] shadow-2xl
+    translate-y-full transition-transform duration-200 ease-out
+    min-h-[30vh] max-h-[65vh] overflow-y-auto
+    border-t border-[rgb(var(--color-border))]
+  ">
+    <div class="sticky top-0 bg-[rgb(var(--color-card))] flex border-b border-[rgb(var(--color-border))]">
+      {tabs.map((tab, i) => (
+        <button
+          id={`toc-tab-${tab.id}`}
+          class:list={[
+            "toc-tab-btn flex-1 py-2.5 text-xs font-semibold border-b-2 transition-colors",
+            i === 0 ? "text-[rgb(var(--color-fg))] border-[rgb(var(--color-accent))]" : "text-[rgb(var(--color-muted))] border-transparent",
+          ]}
+        >
+          {tab.label}
+        </button>
+      ))}
+      <button id="toc-close" class="px-3 py-2.5 text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors" aria-label="关闭目录">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
+    </div>
+    {tabs.map((tab, i) => (
+      <div id={`toc-panel-${tab.id}`} class:list={["px-4 py-3", { hidden: i !== 0 }]}>
+        <slot name={tab.id} />
+      </div>
+    ))}
+  </div>
+
+  <button id="toc-fab" class="
+    fixed right-4 bottom-20 z-[9998]
+    w-10 h-10 border border-[rgb(var(--color-border))]
+    bg-[rgb(var(--color-card))]
+    flex items-center justify-center
+    transition-all duration-200 active:scale-95
+  " aria-label="打开目录">
+    <svg class="w-4 h-4 text-[rgb(var(--color-fg))]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" /></svg>
+  </button>
+</div>
+
+<style is:global>
+  /* 桌面端隐藏移动 TOC */
+  @media (min-width: 1280px) {
+    .mobile-toc-root { display: none !important; }
+  }
+</style>
+
+<script>
+  (function() {
+    const fab = document.getElementById('toc-fab');
+    const drawer = document.getElementById('toc-drawer');
+    const overlay = document.getElementById('toc-overlay');
+    const closeBtn = document.getElementById('toc-close');
+    if (!fab || !drawer || !overlay) return;
+
+    const tabBtns = Array.from(document.querySelectorAll('.toc-tab-btn')) as HTMLButtonElement[];
+    const navHeader = document.querySelector('body > header') as HTMLElement | null;
+
+    function getNavHeight() { return navHeader ? navHeader.offsetHeight : 56; }
+
+    function scrollToHeading(id: string | null) {
+      if (!id) return;
+      const target = document.getElementById(id);
+      if (!target) return;
+      const top = target.getBoundingClientRect().top + window.scrollY - getNavHeight() - 16;
+      window.scrollTo({ top, behavior: 'smooth' });
+    }
+
+    function switchPanel(index: number) {
+      tabBtns.forEach((btn, i) => {
+        const isActive = i === index;
+        if (isActive) {
+          btn.classList.add('text-[rgb(var(--color-fg))]', 'border-[rgb(var(--color-accent))]');
+          btn.classList.remove('text-[rgb(var(--color-muted))]', 'border-transparent');
+        } else {
+          btn.classList.remove('text-[rgb(var(--color-fg))]', 'border-[rgb(var(--color-accent))]');
+          btn.classList.add('text-[rgb(var(--color-muted))]', 'border-transparent');
+        }
+        const tabId = btn.id.replace('toc-tab-', '');
+        const panel = document.getElementById(`toc-panel-${tabId}`);
+        if (panel) panel.classList.toggle('hidden', !isActive);
+      });
+    }
+
+    tabBtns.forEach((btn, i) => { btn.addEventListener('click', () => switchPanel(i)); });
+
+    function open() {
+      drawer.classList.remove('translate-y-full');
+      overlay.classList.remove('opacity-0', 'pointer-events-none');
+      overlay.classList.add('opacity-100');
+      fab.classList.add('opacity-0', 'pointer-events-none');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function close() {
+      drawer.classList.add('translate-y-full');
+      overlay.classList.add('opacity-0', 'pointer-events-none');
+      overlay.classList.remove('opacity-100');
+      fab.classList.remove('opacity-0', 'pointer-events-none');
+      document.body.style.overflow = '';
+    }
+
+    fab.addEventListener('click', open);
+    overlay.addEventListener('click', close);
+    closeBtn?.addEventListener('click', close);
+
+    drawer.querySelectorAll('a[data-toc]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const id = (link as HTMLElement).getAttribute('data-toc') || (link as HTMLAnchorElement).getAttribute('href')?.replace('#', '') || null;
+        close();
+        setTimeout(() => scrollToHeading(id), 250);
+      });
+    });
+  })();
+</script>

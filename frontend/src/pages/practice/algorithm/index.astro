@@ -1,0 +1,80 @@
+---
+import BlogLayout from '../../../layouts/BlogLayout.astro';
+import { practiceProblems } from '../../../data/practice';
+
+// 获取所有标签
+const tags = Array.from(new Set(practiceProblems.flatMap((item) => item.tags)));
+---
+
+<BlogLayout title="算法学习" description="算法主题与解题思路" wide>
+  <header class="mb-6">
+    <a href="/practice" class="inline-flex items-center gap-1 text-xs text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors mb-4">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+      算法首页
+    </a>
+
+    <div class="flex items-start gap-4">
+      <div class="flex-1">
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] border border-[rgb(var(--color-border))] text-[rgb(var(--color-muted))] mb-2">
+          {practiceProblems.length} 个主题
+        </span>
+        <h1 class="text-2xl md:text-3xl font-bold tracking-tight leading-tight mb-1.5">算法学习</h1>
+        <p class="text-xs text-[rgb(var(--color-muted))] leading-relaxed">聚焦常见解题思路与方法论，从题意分析、复杂度判断、解法设计，到代码实现与多语言对照。</p>
+        <div class="flex flex-wrap gap-1.5 mt-3">
+          {tags.map((tag) => (
+            <span class="inline-block px-2 py-0.5 text-[11px] border border-[rgb(var(--color-border))] text-[rgb(var(--color-muted))]">
+              {tag}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="xl:grid xl:grid-cols-[220px_minmax(0,1fr)] xl:gap-6">
+    <!-- 左侧边栏：算法主题 -->
+    <aside class="mb-6 xl:mb-0">
+      <div class="sticky top-20">
+        <div class="card p-5">
+          <h2 class="text-sm font-semibold mb-4">算法主题</h2>
+          <div class="flex flex-wrap gap-2">
+            {tags.map((tag) => (
+              <span class="border border-[rgb(var(--color-border))] px-3 py-1 text-[11px] text-[rgb(var(--color-muted))]">{tag}</span>
+            ))}
+          </div>
+          <div class="mt-6 text-xs text-[rgb(var(--color-muted))] space-y-2">
+            <p>• 聚焦常见解题思路与方法论</p>
+            <p>• 对应题目可直接跳转到题库</p>
+            <p>• 代码示例支持多种主流语言</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右侧内容：算法学习内容 -->
+    <div class="space-y-4">
+      <article class="card p-5">
+        <h2 class="text-lg font-semibold mb-3">算法学习主线</h2>
+        <p class="text-sm leading-7 text-[rgb(var(--color-muted))]">从题意分析、复杂度判断、解法设计，到代码实现与多语言对照，这里希望把算法学习串成一条更完整的阅读路径。</p>
+      </article>
+
+      <div class="grid gap-4 md:grid-cols-2">
+        <article class="card p-5">
+          <h3 class="font-semibold mb-2">双指针与有序数组</h3>
+          <p class="text-sm leading-7 text-[rgb(var(--color-muted))]">利用有序性减少枚举次数，是很多题的基础技巧。</p>
+          <a href="/practice/two-sum-ii/" class="mt-3 inline-flex text-sm font-medium text-[rgb(var(--color-fg))] hover:text-[rgb(var(--color-muted))] transition-colors">查看题目 →</a>
+        </article>
+        <article class="card p-5">
+          <h3 class="font-semibold mb-2">动态规划与网格问题</h3>
+          <p class="text-sm leading-7 text-[rgb(var(--color-muted))]">把状态转移写清楚，是处理路径类题目的关键。</p>
+          <a href="/practice/unique-paths/" class="mt-3 inline-flex text-sm font-medium text-[rgb(var(--color-fg))] hover:text-[rgb(var(--color-muted))] transition-colors">查看题目 →</a>
+        </article>
+        <article class="card p-5">
+          <h3 class="font-semibold mb-2">拓扑排序与图结构</h3>
+          <p class="text-sm leading-7 text-[rgb(var(--color-muted))]">适合处理依赖关系与判断环路的场景。</p>
+          <a href="/practice/course-schedule/" class="mt-3 inline-flex text-sm font-medium text-[rgb(var(--color-fg))] hover:text-[rgb(var(--color-muted))] transition-colors">查看题目 →</a>
+        </article>
+      </div>
+    </div>
+  </div>
+</BlogLayout>

@@ -3,7 +3,28 @@ import BlogLayout from '../../../layouts/BlogLayout.astro';
 import { getCollection } from 'astro:content';
 import { to } from '../../../utils/base';
 
+function getSlug(entry) {
+  return entry.id.split('/').pop()!.replace(/\.(md|mdx)$/, '');
+}
+function getGroup(entry) {
+  return entry.id.split('/')[0];
+}
+function groupEntries(entries) {
+  const map = new Map();
+  entries.forEach((e) => {
+    const g = getGroup(e);
+    if (!map.has(g)) map.set(g, []);
+    map.get(g)!.push(e);
+  });
+  return Array.from(map.entries()).map(([group, items]) => ({ group, items }));
+}
+
 const practiceProblems = await getCollection('practice');
+const allArticles = (await getCollection('algorithm')).sort((a, b) => {
+  const ga = getGroup(a); const gb = getGroup(b);
+  if (ga !== gb) return ga.localeCompare(gb);
+  return getSlug(a).localeCompare(getSlug(b));
+});
 // 获取所有标签
 const tags = Array.from(new Set(practiceProblems.flatMap((item) => item.data.tags)));
 ---
@@ -38,17 +59,24 @@ const tags = Array.from(new Set(practiceProblems.flatMap((item) => item.data.tag
     <aside class="mb-6 xl:mb-0">
       <div class="sticky top-20">
         <div class="card p-5">
-          <h2 class="text-sm font-semibold mb-4">算法主题</h2>
-          <div class="flex flex-wrap gap-2">
-            {tags.map((tag) => (
-              <span class="border border-[rgb(var(--color-border))] px-3 py-1 text-[11px] text-[rgb(var(--color-muted))]">{tag}</span>
-            ))}
-          </div>
-          <div class="mt-6 text-xs text-[rgb(var(--color-muted))] space-y-2">
-            <p>• 聚焦常见解题思路与方法论</p>
-            <p>• 对应题目可直接跳转到题库</p>
-            <p>• 代码示例支持多种主流语言</p>
-          </div>
+          <h2 class="text-sm font-semibold mb-4">算法文章</h2>
+          {groupEntries(allArticles).map(({ group, items }) => (
+            <>
+              <h3 class="text-[10px] font-bold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mt-5 mb-2 first:mt-0">{group}</h3>
+              <ul class="space-y-0 border-l border-[rgb(var(--color-border))]">
+                {items.map((a, i) => (
+                  <li>
+                    <a
+                      href={to(`/practice/algorithm/${getSlug(a)}/`)}
+                      class="block text-[13px] py-1 pl-2.5 text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors border-l-2 border-transparent -ml-px"
+                    >
+                      <span class="text-[10px] text-[rgb(var(--color-muted))] mr-1.5">{i + 1}.</span>{a.data.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ))}
         </div>
       </div>
     </aside>

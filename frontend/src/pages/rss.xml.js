@@ -1,11 +1,11 @@
 import { getCollection } from 'astro:content';
 import rss from '@astrojs/rss';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
-import { practiceProblems } from '../data/practice';
 
 export async function GET(context) {
 	const blogPosts = await getCollection('blog');
 	const columnPosts = await getCollection('columns');
+	const practiceProblems = await getCollection('practice');
 
 	const items = [
 		...blogPosts.map((post) => ({
@@ -19,10 +19,10 @@ export async function GET(context) {
 			title: post.data.title,
 		})),
 		...practiceProblems.map((problem) => ({
-			title: problem.title,
-			description: problem.description,
+			title: problem.data.title,
+			description: problem.data.description,
 			pubDate: new Date().toISOString(),
-			link: `/practice/${problem.slug}/`,
+			link: `/practice/${problem.id.split('/').pop().replace(/\.(md|mdx)$/, '')}/`,
 		})),
 	]
 		.sort((a, b) => new Date(b.pubDate).valueOf() - new Date(a.pubDate).valueOf());

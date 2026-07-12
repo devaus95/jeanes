@@ -42,6 +42,8 @@ const algorithm = defineCollection({
 		pubDate: z.coerce.date(),
 		tags: z.array(z.string()).optional().default([]),
 		relatedProblems: z.array(z.string()).optional().default([]),
+		group: z.string().optional().default('其他'),
+		order: z.number().optional().default(0),
 	}),
 });
 
@@ -53,6 +55,8 @@ const practice = defineCollection({
 		pubDate: z.coerce.date(),
 		tags: z.array(z.string()).optional().default([]),
 		difficulty: z.enum(['简单', '中等', '困难']),
+		group: z.string().optional().default('其他'),
+		order: z.number().optional().default(0),
 		sampleInput: z.string().optional().default(''),
 		sampleOutput: z.string().optional().default(''),
 	}),

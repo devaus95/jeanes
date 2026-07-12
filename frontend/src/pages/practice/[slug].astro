@@ -4,22 +4,44 @@ import { getCollection, render } from 'astro:content';
 import MobileTOC from '../../components/MobileTOC.astro';
 import { to } from '../../utils/base';
 
+function getSlug(entry) {
+  return entry.id.split('/').pop()!.replace(/\.(md|mdx)$/, '');
+}
+
 export async function getStaticPaths() {
   const problems = await getCollection('practice');
   return problems.map((item) => ({
-    params: { slug: item.id.replace(/\.(md|mdx)$/, '') },
+    params: { slug: item.id.split('/').pop()!.replace(/\.(md|mdx)$/, '') },
     props: { problem: item }
   }));
+}
+
+function getGroup(entry) {
+  return entry.id.split('/')[0];
+}
+function groupEntries(entries) {
+  const map = new Map();
+  entries.forEach((e) => {
+    const g = getGroup(e);
+    if (!map.has(g)) map.set(g, []);
+    map.get(g)!.push(e);
+  });
+  return Array.from(map.entries()).map(([group, items]) => ({ group, items }));
 }
 
 const { problem } = Astro.props;
 const { Content, headings } = await render(problem);
 const tocItems = headings.filter(h => h.depth === 2 || h.depth === 3);
+const problemSlug = getSlug(problem);
 
-const allProblems = await getCollection('practice');
+const allProblems = (await getCollection('practice')).sort((a, b) => {
+  const ga = getGroup(a); const gb = getGroup(b);
+  if (ga !== gb) return ga.localeCompare(gb);
+  return getSlug(a).localeCompare(getSlug(b));
+});
 const algorithmArticles = await getCollection('algorithm');
 const algorithmArticlesForProblem = algorithmArticles.filter((a) =>
-  a.data.relatedProblems?.includes(problem.id.replace(/\.(md|mdx)$/, ''))
+  a.data.relatedProblems?.includes(problemSlug)
 );
 ---
 
@@ -43,7 +65,7 @@ const algorithmArticlesForProblem = algorithmArticles.filter((a) =>
               <ul class="space-y-2 mb-6">
                 {algorithmArticlesForProblem.map((article) => (
                   <li>
-                    <a href={to(`/practice/algorithm/${article.id.replace(/\.(md|mdx)$/, '')}/`)} class="block text-sm text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors">
+                    <a href={to(`/practice/algorithm/${getSlug(article)}/`)} class="block text-sm text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors">
                       {article.data.title}
                     </a>
                   </li>
@@ -52,15 +74,31 @@ const algorithmArticlesForProblem = algorithmArticles.filter((a) =>
             </>
           )}
           <h2 class="text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mb-3">题目目录</h2>
-          <ul class="space-y-2">
-            {allProblems.map((item) => (
-              <li>
-                <a href={to(`/practice/${item.id.replace(/\.(md|mdx)$/, '')}/`)} class:list={["block text-sm transition-colors", { "text-[rgb(var(--color-fg))]": item.id === problem.id, "text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]": item.id !== problem.id }]}> 
-                  {item.data.title}
-                </a>
-              </li>
-            ))}
-          </ul>
+          {groupEntries(allProblems).map(({ group, items }) => (
+            <>
+              <h3 class="text-[10px] font-bold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mt-5 mb-2 first:mt-0">
+                {group}
+              </h3>
+              <ul class="space-y-0 border-l border-[rgb(var(--color-border))]">
+                {items.map((item) => (
+                  <li>
+                    <a
+                      href={to(`/practice/${getSlug(item)}/`)}
+                      class:list={[
+                        "block text-[13px] py-1 pl-2.5 transition-colors",
+                        getSlug(item) === problemSlug
+                          ? "text-[rgb(var(--color-accent))] font-medium border-l-2 border-[rgb(var(--color-accent))] -ml-px"
+                          : "text-[rgb(var(--color-muted))] border-l-2 border-transparent -ml-px hover:text-[rgb(var(--color-fg))]"
+                      ]}
+                    >
+                      <span class="text-[10px] text-[rgb(var(--color-muted))] mr-1.5">{items.indexOf(item) + 1}.</span>
+                      {item.data.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ))}
         </div>
       </div>
     </aside>
@@ -82,7 +120,7 @@ const algorithmArticlesForProblem = algorithmArticles.filter((a) =>
           <div class="mt-4 pt-4 border-t border-[rgb(var(--color-border))]">
             <span class="text-xs text-[rgb(var(--color-muted))]">相关算法文章：</span>
             {algorithmArticlesForProblem.map((article) => (
-              <a href={to(`/practice/algorithm/${article.id.replace(/\.(md|mdx)$/, '')}/`)} class="ml-2 text-xs text-[rgb(var(--color-fg))] hover:text-[rgb(var(--color-muted))] transition-colors underline underline-offset-2">
+              <a href={to(`/practice/algorithm/${getSlug(article)}/`)} class="ml-2 text-xs text-[rgb(var(--color-fg))] hover:text-[rgb(var(--color-muted))] transition-colors underline underline-offset-2">
                 {article.data.title}
               </a>
             ))}
@@ -100,7 +138,7 @@ const algorithmArticlesForProblem = algorithmArticles.filter((a) =>
               <p class="text-sm leading-7 text-[rgb(var(--color-muted))]">下面给出一组输入输出示例，便于对照题意与结果。</p>
             </div>
             <div class="flex flex-wrap gap-2 text-[11px] text-[rgb(var(--color-muted))]">
-              <span class="border border-[rgb(var(--color-border))] px-2 py-1">编号 {problem.id.replace(/\.(md|mdx)$/, '')}</span>
+              <span class="border border-[rgb(var(--color-border))] px-2 py-1">编号 {problemSlug}</span>
               <span class="border border-[rgb(var(--color-border))] px-2 py-1">难度 {problem.data.difficulty}</span>
             </div>
           </div>
@@ -152,15 +190,31 @@ const algorithmArticlesForProblem = algorithmArticles.filter((a) =>
       <a href={to("/practice?tab=library")} class="block text-xs font-semibold text-[rgb(var(--color-muted))] mb-2 hover:text-[rgb(var(--color-fg))] transition-colors">
         ← 题库首页
       </a>
-      <ul class="space-y-0 border-l border-[rgb(var(--color-border))]">
-        {allProblems.map((item) => (
-          <li>
-            <a href={to(`/practice/${item.id.replace(/\.(md|mdx)$/, '')}/`)} class:list={["block text-[13px] py-1.5 pl-2.5 transition-colors", item.id === problem.id ? "text-[rgb(var(--color-accent))] font-medium" : "text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]"]}>
-              {item.data.title}
-            </a>
-          </li>
-        ))}
-      </ul>
+      {groupEntries(allProblems).map(({ group, items }) => (
+        <>
+          <h3 class="text-[10px] font-bold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mt-5 mb-2 first:mt-0">
+            {group}
+          </h3>
+          <ul class="space-y-0 border-l border-[rgb(var(--color-border))]">
+            {items.map((item) => (
+              <li>
+                <a
+                  href={to(`/practice/${getSlug(item)}/`)}
+                  class:list={[
+                    "block text-[13px] py-1.5 pl-2.5 transition-colors",
+                    getSlug(item) === problemSlug
+                      ? "text-[rgb(var(--color-accent))] font-medium border-l-2 border-[rgb(var(--color-accent))] -ml-px"
+                      : "text-[rgb(var(--color-muted))] border-l-2 border-transparent -ml-px hover:text-[rgb(var(--color-fg))]"
+                  ]}
+                >
+                  <span class="text-[10px] text-[rgb(var(--color-muted))] mr-1.5">{items.indexOf(item) + 1}.</span>
+                  {item.data.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      ))}
     </div>
   </MobileTOC>
 </BlogLayout>

@@ -3,7 +3,27 @@ import BlogLayout from '../../../layouts/BlogLayout.astro';
 import { getCollection } from 'astro:content';
 import { to } from '../../../utils/base';
 
-const practiceProblems = await getCollection('practice');
+function getSlug(entry) {
+  return entry.id.split('/').pop()!.replace(/\.(md|mdx)$/, '');
+}
+function getGroup(entry) {
+  return entry.id.split('/')[0];
+}
+function groupEntries(entries) {
+  const map = new Map();
+  entries.forEach((e) => {
+    const g = getGroup(e);
+    if (!map.has(g)) map.set(g, []);
+    map.get(g)!.push(e);
+  });
+  return Array.from(map.entries()).map(([group, items]) => ({ group, items }));
+}
+
+const practiceProblems = (await getCollection('practice')).sort((a, b) => {
+  const ga = getGroup(a); const gb = getGroup(b);
+  if (ga !== gb) return ga.localeCompare(gb);
+  return getSlug(a).localeCompare(getSlug(b));
+});
 // 获取所有标签
 const tags = Array.from(new Set(practiceProblems.flatMap((item) => item.data.tags)));
 ---
@@ -39,15 +59,23 @@ const tags = Array.from(new Set(practiceProblems.flatMap((item) => item.data.tag
       <div class="sticky top-20">
         <div class="card p-5">
           <h2 class="text-sm font-semibold mb-4">题目目录</h2>
-          <ul class="space-y-2">
-            {practiceProblems.map((item) => (
-              <li>
-                <a href={to(`/practice/${item.id.replace(/\.(md|mdx)$/, '')}/`)} class="block text-sm text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors">
-                  {item.data.title}
-                </a>
-              </li>
-            ))}
-          </ul>
+          {groupEntries(practiceProblems).map(({ group, items }) => (
+            <>
+              <h3 class="text-[10px] font-bold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mt-5 mb-2 first:mt-0">{group}</h3>
+              <ul class="space-y-0 border-l border-[rgb(var(--color-border))]">
+                {items.map((item) => (
+                  <li>
+                    <a
+                      href={to(`/practice/${getSlug(item)}/`)}
+                      class="block text-[13px] py-1 pl-2.5 text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors border-l-2 border-transparent -ml-px"
+                    >
+                      {item.data.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ))}
         </div>
       </div>
     </aside>
@@ -55,10 +83,11 @@ const tags = Array.from(new Set(practiceProblems.flatMap((item) => item.data.tag
     <!-- 右侧内容：题目列表 -->
     <div class="space-y-3">
       {practiceProblems.map((problem) => (
-        <a href={to(`/practice/${problem.id.replace(/\.(md|mdx)$/, '')}/`)} class="card flex items-center justify-between gap-4 px-4 py-3 transition-colors hover:border-[rgb(var(--color-accent))]">
+        <a href={to(`/practice/${getSlug(problem)}/`)} class="card flex items-center justify-between gap-4 px-4 py-3 transition-colors hover:border-[rgb(var(--color-accent))]">
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="text-[11px] uppercase tracking-[0.24em] text-[rgb(var(--color-muted))]">{problem.data.difficulty}</span>
+              <span class="text-[10px] text-[rgb(var(--color-muted))]">{getGroup(problem)} /</span>
               <span class="text-sm font-medium text-[rgb(var(--color-fg))] truncate">{problem.data.title}</span>
             </div>
             <p class="mt-1 text-xs text-[rgb(var(--color-muted))] truncate">{problem.data.description}</p>

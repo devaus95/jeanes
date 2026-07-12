@@ -46,6 +46,16 @@ const algorithmArticlesForProblem = algorithmArticles.filter((a) =>
 ---
 
 <BlogLayout title={problem.data.title} description={problem.data.description} wide>
+  <!-- Tab 页签：吸顶 -->
+  <div class="border-b border-[rgb(var(--color-border))] flex items-center sticky top-12 z-40 bg-[rgb(var(--color-surface))]/95 backdrop-blur-sm mb-6" id="tab-bar" data-base={to('/')}>
+    <button type="button" data-tab="algorithm" class="practice-tab -mb-px px-4 py-2 text-xs font-medium border-b-2 border-transparent text-[rgb(var(--color-muted))] transition-colors hover:text-[rgb(var(--color-fg))]">
+      算法
+    </button>
+    <button type="button" data-tab="library" class="practice-tab -mb-px px-4 py-2 text-xs font-medium border-b-2 border-[rgb(var(--color-accent))] text-[rgb(var(--color-fg))] transition-colors">
+      题库
+    </button>
+  </div>
+
   <nav class="mb-6 flex flex-wrap gap-1.5 items-center text-[rgb(var(--color-muted))] text-xs">
     <a href={to("/practice?tab=library")} class="hover:text-[rgb(var(--color-fg))] transition-colors">题库</a>
     <span>/</span>
@@ -54,11 +64,8 @@ const algorithmArticlesForProblem = algorithmArticles.filter((a) =>
 
   <div class="xl:grid xl:grid-cols-[220px_minmax(0,1fr)_220px] xl:gap-8">
     <aside class="hidden xl:block">
-      <div class="sticky top-20">
-        <div class="card p-4 max-h-[calc(100vh-6rem)] overflow-y-auto">
-          <a href={to("/practice?tab=library")} class="inline-flex items-center gap-1 text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] hover:text-[rgb(var(--color-fg))] transition-colors mb-4">
-            ← 题库列表
-          </a>
+      <div class="sticky top-[calc(3rem+53px)]">
+        <div class="card p-4 max-h-[calc(100vh-8rem)] overflow-y-auto">
           {algorithmArticlesForProblem.length > 0 && (
             <>
               <h2 class="text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mb-3">相关算法</h2>
@@ -158,8 +165,8 @@ const algorithmArticlesForProblem = algorithmArticles.filter((a) =>
     </article>
 
     <aside class="hidden xl:block">
-      <nav class="sticky top-20" id="toc-nav">
-        <div class="card p-4 max-h-[calc(100vh-6rem)] overflow-y-auto">
+      <nav class="sticky top-[calc(3rem+53px)]" id="toc-nav">
+        <div class="card p-4 max-h-[calc(100vh-8rem)] overflow-y-auto">
           <h4 class="text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mb-3">本页目录</h4>
           <ul class="space-y-2">
             {tocItems.map((item) => (
@@ -188,9 +195,6 @@ const algorithmArticlesForProblem = algorithmArticles.filter((a) =>
       </li>
     </ul>
     <div slot="list">
-      <a href={to("/practice?tab=library")} class="block text-xs font-semibold text-[rgb(var(--color-muted))] mb-2 hover:text-[rgb(var(--color-fg))] transition-colors">
-        ← 题库首页
-      </a>
       {groupEntries(allProblems).map(({ group, items }) => (
         <details open class="sidebar-group">
           <summary class="text-[10px] font-bold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mt-5 mb-2 cursor-pointer select-none hover:text-[rgb(var(--color-fg))] transition-colors list-none">
@@ -222,6 +226,17 @@ const algorithmArticlesForProblem = algorithmArticles.filter((a) =>
 </BlogLayout>
 
 <script>
+  // Tab 切换：点击跳转到算法/题库首页
+  (function() {
+    const base = document.getElementById('tab-bar')?.dataset.base || '/';
+    document.querySelectorAll('.practice-tab').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        const tab = btn.dataset.tab;
+        if (tab) window.location.href = base + 'practice?tab=' + tab;
+      });
+    });
+  })();
+
   // 桌面端 TOC 平滑滚动 + 高亮
   (function() {
     const tocLinks = document.querySelectorAll('#toc-nav a[href^="#"]');

@@ -50,14 +50,21 @@ const relatedProblemsDetails = practiceProblems.filter(p =>
 ---
 
 <BlogLayout title={article.data.title} description={article.data.description} wide>
+  <!-- Tab 页签：吸顶 -->
+  <div class="border-b border-[rgb(var(--color-border))] flex items-center sticky top-12 z-40 bg-[rgb(var(--color-surface))]/95 backdrop-blur-sm mb-6" id="tab-bar" data-base={to('/')}>
+    <button type="button" data-tab="algorithm" class="practice-tab -mb-px px-4 py-2 text-xs font-medium border-b-2 border-[rgb(var(--color-accent))] text-[rgb(var(--color-fg))] transition-colors">
+      算法
+    </button>
+    <button type="button" data-tab="library" class="practice-tab -mb-px px-4 py-2 text-xs font-medium border-b-2 border-transparent text-[rgb(var(--color-muted))] transition-colors hover:text-[rgb(var(--color-fg))]">
+      题库
+    </button>
+  </div>
+
   <div class="xl:grid xl:grid-cols-[200px_minmax(0,1fr)_200px] xl:gap-8">
     <!-- 左侧：算法目录 -->
     <aside class="hidden xl:block">
-      <div class="sticky top-20">
-        <div class="card p-4 max-h-[calc(100vh-6rem)] overflow-y-auto">
-          <a href={to("/practice?tab=algorithm")} class="inline-flex items-center gap-1 text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] hover:text-[rgb(var(--color-fg))] transition-colors mb-4">
-            ← 算法首页
-          </a>
+      <div class="sticky top-[calc(3rem+53px)]">
+        <div class="card p-4 max-h-[calc(100vh-8rem)] overflow-y-auto">
           {groupEntries(allArticles).map(({ group, items }) => (
             <details open class="sidebar-group">
               <summary class="text-[10px] font-bold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mt-5 mb-2 cursor-pointer select-none hover:text-[rgb(var(--color-fg))] transition-colors list-none">
@@ -169,7 +176,7 @@ const relatedProblemsDetails = practiceProblems.filter(p =>
 
     <!-- 右侧：文章 TOC -->
     <aside class="hidden xl:block">
-      <nav class="sticky top-20" id="toc-nav">
+      <nav class="sticky top-[calc(3rem+53px)]" id="toc-nav">
         <div class="card p-4 max-h-[calc(100vh-6rem)] overflow-y-auto">
           <h4 class="text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mb-3">本页目录</h4>
           <ul class="space-y-0 border-l border-[rgb(var(--color-border))]">
@@ -199,9 +206,6 @@ const relatedProblemsDetails = practiceProblems.filter(p =>
       ))}
     </ul>
     <div slot="list">
-      <a href={to("/practice?tab=algorithm")} class="block text-xs font-semibold text-[rgb(var(--color-muted))] mb-2 hover:text-[rgb(var(--color-fg))] transition-colors">
-        ← 算法首页
-      </a>
       {groupEntries(allArticles).map(({ group, items }) => (
         <details open class="sidebar-group">
           <summary class="text-[10px] font-bold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mt-5 mb-2 cursor-pointer select-none hover:text-[rgb(var(--color-fg))] transition-colors list-none">
@@ -233,6 +237,17 @@ const relatedProblemsDetails = practiceProblems.filter(p =>
 </BlogLayout>
 
 <script>
+  // Tab 切换：点击跳转到算法/题库首页
+  (function() {
+    const base = document.getElementById('tab-bar')?.dataset.base || '/';
+    document.querySelectorAll('.practice-tab').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        const tab = btn.dataset.tab;
+        if (tab) window.location.href = base + 'practice?tab=' + tab;
+      });
+    });
+  })();
+
   // 桌面端 TOC 平滑滚动 + 高亮
   (function() {
     const desktopLinks = document.querySelectorAll('.toc-link');

@@ -72,9 +72,9 @@ const algorithmArticlesForProblem = algorithmArticles.filter((a) =>
               <ul class="space-y-2 mb-6">
                 {algorithmArticlesForProblem.map((article) => (
                   <li>
-                    <a href={to(`/practice/algorithm/${getSlug(article)}/`)} class="block text-sm text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors">
+                    <button type="button" data-algo-href={to(`/practice/algorithm/${getSlug(article)}/`)} class="algo-drawer-link block w-full text-left text-sm text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors cursor-pointer">
                       {article.data.title}
-                    </a>
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -128,9 +128,9 @@ const algorithmArticlesForProblem = algorithmArticles.filter((a) =>
           <div class="mt-4 pt-4 border-t border-[rgb(var(--color-border))]">
             <span class="text-xs text-[rgb(var(--color-muted))]">相关算法文章：</span>
             {algorithmArticlesForProblem.map((article) => (
-              <a href={to(`/practice/algorithm/${getSlug(article)}/`)} class="ml-2 text-xs text-[rgb(var(--color-fg))] hover:text-[rgb(var(--color-muted))] transition-colors underline underline-offset-2">
+              <button type="button" data-algo-href={to(`/practice/algorithm/${getSlug(article)}/`)} class="algo-drawer-link ml-2 text-xs text-[rgb(var(--color-fg))] hover:text-[rgb(var(--color-muted))] transition-colors underline underline-offset-2 cursor-pointer">
                 {article.data.title}
-              </a>
+              </button>
             ))}
           </div>
         )}
@@ -224,6 +224,78 @@ const algorithmArticlesForProblem = algorithmArticles.filter((a) =>
     </div>
   </MobileTOC>
 </BlogLayout>
+
+<script>
+  // 算法文章 Drawer
+  (function() {
+    // 创建 Drawer DOM
+    const overlay = document.createElement('div');
+    overlay.id = 'algo-drawer-overlay';
+    overlay.className = 'fixed inset-0 bg-black/50 z-[60] hidden transition-opacity duration-200';
+    overlay.innerHTML = '<div id="algo-drawer-panel" class="absolute top-0 right-0 w-full max-w-2xl h-full bg-[rgb(var(--color-surface))] shadow-2xl flex flex-col translate-x-full transition-transform duration-300">'
+      + '<div class="flex items-center justify-between px-6 py-4 border-b border-[rgb(var(--color-border))] shrink-0">'
+      + '<span class="text-[10px] font-bold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em]">相关算法</span>'
+      + '<button type="button" id="algo-drawer-close" class="p-1 text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>'
+      + '</div>'
+      + '<div id="algo-drawer-body" class="flex-1 overflow-y-auto px-6 py-6">'
+      + '<div class="flex items-center justify-center py-20 text-[rgb(var(--color-muted))] text-sm">加载中...</div>'
+      + '</div>'
+      + '</div>';
+    document.body.appendChild(overlay);
+
+    const panel = document.getElementById('algo-drawer-panel')!;
+    const body = document.getElementById('algo-drawer-body')!;
+    const closeBtn = document.getElementById('algo-drawer-close')!;
+
+    function open(url: string) {
+      overlay.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        overlay.classList.add('opacity-100');
+        panel.classList.remove('translate-x-full');
+      });
+      body.innerHTML = '<div class="flex items-center justify-center py-20 text-[rgb(var(--color-muted))] text-sm">加载中...</div>';
+      
+      fetch(url)
+        .then(r => { if (!r.ok) throw new Error('404'); return r.text(); })
+        .then(html => {
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(html, 'text/html');
+          const article = doc.querySelector('article.min-w-0');
+          if (!article) throw new Error('no article');
+          
+          // 提取标题
+          const title = doc.querySelector('title')?.textContent?.replace(/ - .*$/, '') || '';
+          
+          body.innerHTML = '<h1 class="text-xl font-bold mb-4">' + title + '</h1>' + article.innerHTML;
+        })
+        .catch(() => {
+          body.innerHTML = '<div class="flex items-center justify-center py-20 text-[rgb(var(--color-muted))] text-sm">加载失败，请重试</div>';
+        });
+    }
+
+    function close() {
+      overlay.classList.add('opacity-0');
+      panel.classList.add('translate-x-full');
+      setTimeout(() => overlay.classList.add('hidden'), 300);
+    }
+
+    closeBtn.addEventListener('click', close);
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) close();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !overlay.classList.contains('hidden')) close();
+    });
+
+    // 绑定链接
+    document.querySelectorAll('.algo-drawer-link').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const href = (this as HTMLElement).dataset.algoHref;
+        if (href) open(href);
+      });
+    });
+  })();
+</script>
 
 <script>
   // Tab 切换：点击跳转到算法/题库首页

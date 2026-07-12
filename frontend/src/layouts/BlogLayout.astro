@@ -4,6 +4,7 @@ import { SITE_TITLE } from '../consts';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import SearchModal from '../components/SearchModal.astro';
 import { Font } from 'astro:assets';
+import { to } from '../utils/base';
 
 interface Props {
   title: string;
@@ -27,9 +28,9 @@ const monacoVsPathJson = JSON.stringify(monacoVsPath);
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
-    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" type="image/svg+xml" href={to("/favicon.svg")} />
+    <link rel="icon" href={to("/favicon.ico")} />
+    <link rel="sitemap" href={to("/sitemap-index.xml")} />
     <link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href={new URL('rss.xml', Astro.site)} />
     <link rel="canonical" href={new URL(currentPath, Astro.site)} />
 
@@ -65,16 +66,16 @@ const monacoVsPathJson = JSON.stringify(monacoVsPath);
     <!-- 导航栏 -->
     <header class="sticky top-0 z-50 bg-[rgb(var(--color-surface))]/90 backdrop-blur-sm border-b border-[rgb(var(--color-border))] relative">
       <nav class:list={["mx-auto px-4 sm:px-6 h-12 flex items-center justify-between", wide ? "max-w-7xl" : "max-w-6xl"]}>
-        <a href="/" class="text-[14px] font-semibold tracking-tight text-[rgb(var(--color-fg))] shrink-0">
+        <a href={to("/")} class="text-[14px] font-semibold tracking-tight text-[rgb(var(--color-fg))] shrink-0">
           {SITE_TITLE}
         </a>
         <div class="flex items-center gap-1.5 sm:gap-4">
           <div class="hidden md:flex items-center gap-4">
-            <a href="/" class:list={["nav-link", { "active": currentPath === "/" }]}>首页</a>
-            <a href="/blog" class:list={["nav-link", { "active": currentPath.startsWith("/blog") }]}>博客</a>
-            <a href="/columns" class:list={["nav-link", { "active": currentPath.startsWith("/columns") }]}>专栏</a>
-            <a href="/practice" class:list={["nav-link", { "active": currentPath.startsWith("/practice") }]}>算法</a>
-            <a href="/about" class:list={["nav-link", { "active": currentPath === "/about" }]}>关于</a>
+            <a href={to("/")} class:list={["nav-link", { "active": currentPath === "/" }]}>首页</a>
+            <a href={to("/blog")} class:list={["nav-link", { "active": currentPath.startsWith("/blog") }]}>博客</a>
+            <a href={to("/columns")} class:list={["nav-link", { "active": currentPath.startsWith("/columns") }]}>专栏</a>
+            <a href={to("/practice")} class:list={["nav-link", { "active": currentPath.startsWith("/practice") }]}>算法</a>
+            <a href={to("/about")} class:list={["nav-link", { "active": currentPath === "/about" }]}>关于</a>
           </div>
           <SearchModal />
           <div class="hidden sm:block w-px h-4 bg-[rgb(var(--color-border))] mx-1"></div>
@@ -94,11 +95,11 @@ const monacoVsPathJson = JSON.stringify(monacoVsPath);
       <!-- 移动端下拉菜单 -->
       <div id="mobile-menu" class="hidden md:hidden border-t border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))]">
         <div class:list={["mx-auto px-4 py-2 flex flex-col", wide ? "max-w-7xl" : "max-w-6xl"]}>
-          <a href="/" class:list={["nav-link py-2 normal-case text-[13px]", { "active": currentPath === "/" }]}>首页</a>
-          <a href="/blog" class:list={["nav-link py-2 normal-case text-[13px]", { "active": currentPath.startsWith("/blog") }]}>博客</a>
-          <a href="/columns" class:list={["nav-link py-2 normal-case text-[13px]", { "active": currentPath.startsWith("/columns") }]}>专栏</a>
-          <a href="/practice" class:list={["nav-link py-2 normal-case text-[13px]", { "active": currentPath.startsWith("/practice") }]}>算法</a>
-          <a href="/about" class:list={["nav-link py-2 normal-case text-[13px]", { "active": currentPath === "/about" }]}>关于</a>
+          <a href={to("/")} class:list={["nav-link py-2 normal-case text-[13px]", { "active": currentPath === "/" }]}>首页</a>
+          <a href={to("/blog")} class:list={["nav-link py-2 normal-case text-[13px]", { "active": currentPath.startsWith("/blog") }]}>博客</a>
+          <a href={to("/columns")} class:list={["nav-link py-2 normal-case text-[13px]", { "active": currentPath.startsWith("/columns") }]}>专栏</a>
+          <a href={to("/practice")} class:list={["nav-link py-2 normal-case text-[13px]", { "active": currentPath.startsWith("/practice") }]}>算法</a>
+          <a href={to("/about")} class:list={["nav-link py-2 normal-case text-[13px]", { "active": currentPath === "/about" }]}>关于</a>
         </div>
       </div>
     </header>
@@ -112,9 +113,9 @@ const monacoVsPathJson = JSON.stringify(monacoVsPath);
         <div class="flex flex-col sm:flex-row items-center justify-between gap-1.5 text-xs text-[rgb(var(--color-muted))]">
           <p>&copy; {new Date().getFullYear()} {SITE_TITLE}</p>
           <div class="flex items-center gap-4">
-            <a href="/rss.xml" class="hover:text-[rgb(var(--color-fg))] transition-colors">RSS</a>
-            <a href="/blog" class="hover:text-[rgb(var(--color-fg))] transition-colors">博客</a>
-            <a href="/about" class="hover:text-[rgb(var(--color-fg))] transition-colors">关于</a>
+            <a href={to("/rss.xml")} class="hover:text-[rgb(var(--color-fg))] transition-colors">RSS</a>
+            <a href={to("/blog")} class="hover:text-[rgb(var(--color-fg))] transition-colors">博客</a>
+            <a href={to("/about")} class="hover:text-[rgb(var(--color-fg))] transition-colors">关于</a>
           </div>
         </div>
       </div>

@@ -6,6 +6,7 @@ import SharePost from '../../../components/SharePost.astro';
 import TwikooComments from '../../../components/TwikooComments.astro';
 import TreeNodeItem from '../../../components/TreeNodeItem.astro';
 import MobileTreeNode from '../../../components/MobileTreeNode.astro';
+import { to } from '../../../utils/base';
 import MobileTOC from '../../../components/MobileTOC.astro';
 
 export async function getStaticPaths() {
@@ -98,7 +99,7 @@ const currentSlug = chapter.id.replace(`${chapter.data.column}/`, '').replace(/\
     <!-- 左侧：专栏目录树 -->
     <aside class="hidden xl:block">
       <div class="sticky top-20">
-        <a href={`/columns/${chapter.data.column}/`} class="block text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mb-3 hover:text-[rgb(var(--color-fg))] transition-colors">
+        <a href={to(`/columns/${chapter.data.column}/`)} class="block text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mb-3 hover:text-[rgb(var(--color-fg))] transition-colors">
           {chapter.data.column}
         </a>
         <nav class="border-l border-[rgb(var(--color-border))]">
@@ -114,9 +115,9 @@ const currentSlug = chapter.id.replace(`${chapter.data.column}/`, '').replace(/\
       <header class="mb-8">
         <!-- 面包屑 -->
         <div class="flex items-center gap-1.5 text-xs text-[rgb(var(--color-muted))] mb-4 flex-wrap">
-          <a href="/columns" class="hover:text-[rgb(var(--color-fg))] transition-colors">专栏</a>
+          <a href={to("/columns")} class="hover:text-[rgb(var(--color-fg))] transition-colors">专栏</a>
           <span>/</span>
-          <a href={`/columns/${chapter.data.column}/`} class="hover:text-[rgb(var(--color-fg))] transition-colors">{chapter.data.column}</a>
+          <a href={to(`/columns/${chapter.data.column}/`)} class="hover:text-[rgb(var(--color-fg))] transition-colors">{chapter.data.column}</a>
           <span>/</span>
           <span class="text-[rgb(var(--color-fg))]">#{currentIndex + 1}</span>
         </div>
@@ -141,7 +142,7 @@ const currentSlug = chapter.id.replace(`${chapter.data.column}/`, '').replace(/\
         {chapter.data.tags && chapter.data.tags.length > 0 && (
           <div class="flex flex-wrap items-center gap-1.5 mt-3">
             {chapter.data.tags.map((tag: string) => (
-              <a href={`/columns?tag=${encodeURIComponent(tag)}`} class="inline-block px-2 py-0.5 text-[11px] rounded border border-[rgb(var(--color-border))] text-[rgb(var(--color-muted))] hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all">
+              <a href={to(`/columns?tag=${encodeURIComponent(tag)}`)} class="inline-block px-2 py-0.5 text-[11px] rounded border border-[rgb(var(--color-border))] text-[rgb(var(--color-muted))] hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all">
                 {tag}
               </a>
             ))}
@@ -156,7 +157,7 @@ const currentSlug = chapter.id.replace(`${chapter.data.column}/`, '').replace(/\
       <!-- 上下篇导航 -->
       <nav class="mt-10 grid grid-cols-2 gap-3">
         {prevChapter ? (
-          <a href={`/columns/${chapter.data.column}/${prevChapter.id.replace(`${chapter.data.column}/`, '').replace(/\.(md|mdx)$/, '')}/`} class="group border border-[rgb(var(--color-border))] hover:border-[rgb(var(--color-accent))]/30 p-3 transition-colors">
+          <a href={to(`/columns/${chapter.data.column}/${prevChapter.id.replace(`${chapter.data.column}/`, '').replace(/\.(md|mdx)$/, '')}/`)} class="group border border-[rgb(var(--color-border))] hover:border-[rgb(var(--color-accent))]/30 p-3 transition-colors">
             <span class="text-[10px] text-[rgb(var(--color-muted))] uppercase tracking-wide">← 上一章</span>
             <p class="text-[13px] font-medium text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-accent))] transition-colors mt-0.5 truncate">{prevChapter.data.title}</p>
           </a>
@@ -164,7 +165,7 @@ const currentSlug = chapter.id.replace(`${chapter.data.column}/`, '').replace(/\
           <div />
         )}
         {nextChapter && (
-          <a href={`/columns/${chapter.data.column}/${nextChapter.id.replace(`${chapter.data.column}/`, '').replace(/\.(md|mdx)$/, '')}/`} class="group border border-[rgb(var(--color-border))] hover:border-[rgb(var(--color-accent))]/30 p-3 transition-colors text-right">
+          <a href={to(`/columns/${chapter.data.column}/${nextChapter.id.replace(`${chapter.data.column}/`, '').replace(/\.(md|mdx)$/, '')}/`)} class="group border border-[rgb(var(--color-border))] hover:border-[rgb(var(--color-accent))]/30 p-3 transition-colors text-right">
             <span class="text-[10px] text-[rgb(var(--color-muted))] uppercase tracking-wide">下一章 →</span>
             <p class="text-[13px] font-medium text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-accent))] transition-colors mt-0.5 truncate">{nextChapter.data.title}</p>
           </a>
@@ -210,7 +211,7 @@ const currentSlug = chapter.id.replace(`${chapter.data.column}/`, '').replace(/\
       <p slot="article" class="text-xs text-[rgb(var(--color-muted))] py-4 text-center">暂无目录</p>
     )}
     <div slot="column">
-      <a href={`/columns/${chapter.data.column}/`} class="block text-xs font-semibold text-[rgb(var(--color-muted))] mb-2 hover:text-[rgb(var(--color-fg))] transition-colors">
+      <a href={to(`/columns/${chapter.data.column}/`)} class="block text-xs font-semibold text-[rgb(var(--color-muted))] mb-2 hover:text-[rgb(var(--color-fg))] transition-colors">
         ← {chapter.data.column} 首页
       </a>
       <ul class="space-y-0 border-l border-[rgb(var(--color-border))]">

@@ -4,6 +4,7 @@ import { practiceProblems } from '../../data/practice';
 import { algorithmArticles } from '../../data/algorithm';
 import CodeBlock from '../../components/MonacoCodeBlock.astro';
 import MobileTOC from '../../components/MobileTOC.astro';
+import { to } from '../../utils/base';
 
 export async function getStaticPaths() {
   return practiceProblems.map((item) => ({ params: { slug: item.slug } }));
@@ -29,7 +30,7 @@ const tocItems = [
 
 <BlogLayout title={problem.title} description={problem.description} wide>
   <nav class="mb-6 flex flex-wrap gap-1.5 items-center text-[rgb(var(--color-muted))] text-xs">
-    <a href="/practice?tab=library" class="hover:text-[rgb(var(--color-fg))] transition-colors">题库</a>
+    <a href={to("/practice?tab=library")} class="hover:text-[rgb(var(--color-fg))] transition-colors">题库</a>
     <span>/</span>
     <span class="text-[rgb(var(--color-fg))]">{problem.title}</span>
   </nav>
@@ -38,7 +39,7 @@ const tocItems = [
     <aside class="hidden xl:block">
       <div class="sticky top-20">
         <div class="card p-4">
-          <a href="/practice?tab=library" class="inline-flex items-center gap-1 text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] hover:text-[rgb(var(--color-fg))] transition-colors mb-4">
+          <a href={to("/practice?tab=library")} class="inline-flex items-center gap-1 text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] hover:text-[rgb(var(--color-fg))] transition-colors mb-4">
             ← 题库列表
           </a>
           {algorithmArticlesForProblem.length > 0 && (
@@ -47,7 +48,7 @@ const tocItems = [
               <ul class="space-y-2 mb-6">
                 {algorithmArticlesForProblem.map((article) => (
                   <li>
-                    <a href={`/practice/algorithm/${article.slug}/`} class="block text-sm text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors">
+                    <a href={to(`/practice/algorithm/${article.slug}/`)} class="block text-sm text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors">
                       {article.title}
                     </a>
                   </li>
@@ -59,7 +60,7 @@ const tocItems = [
           <ul class="space-y-2">
             {practiceProblems.map((item) => (
               <li>
-                <a href={`/practice/${item.slug}/`} class:list={["block text-sm transition-colors", { "text-[rgb(var(--color-fg))]": item.slug === problem.slug, "text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]": item.slug !== problem.slug }]}> 
+                <a href={to(`/practice/${item.slug}/`)} class:list={["block text-sm transition-colors", { "text-[rgb(var(--color-fg))]": item.slug === problem.slug, "text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]": item.slug !== problem.slug }]}> 
                   {item.title}
                 </a>
               </li>
@@ -86,7 +87,7 @@ const tocItems = [
           <div class="mt-4 pt-4 border-t border-[rgb(var(--color-border))]">
             <span class="text-xs text-[rgb(var(--color-muted))]">相关算法文章：</span>
             {algorithmArticlesForProblem.map((article) => (
-              <a href={`/practice/algorithm/${article.slug}/`} class="ml-2 text-xs text-[rgb(var(--color-fg))] hover:text-[rgb(var(--color-muted))] transition-colors underline underline-offset-2">
+              <a href={to(`/practice/algorithm/${article.slug}/`)} class="ml-2 text-xs text-[rgb(var(--color-fg))] hover:text-[rgb(var(--color-muted))] transition-colors underline underline-offset-2">
                 {article.title}
               </a>
             ))}
@@ -189,13 +190,13 @@ const tocItems = [
       ))}
     </ul>
     <div slot="list">
-      <a href="/practice?tab=library" class="block text-xs font-semibold text-[rgb(var(--color-muted))] mb-2 hover:text-[rgb(var(--color-fg))] transition-colors">
+      <a href={to("/practice?tab=library")} class="block text-xs font-semibold text-[rgb(var(--color-muted))] mb-2 hover:text-[rgb(var(--color-fg))] transition-colors">
         ← 题库首页
       </a>
       <ul class="space-y-0 border-l border-[rgb(var(--color-border))]">
         {practiceProblems.map((item) => (
           <li>
-            <a href={`/practice/${item.slug}/`} class:list={["block text-[13px] py-1.5 pl-2.5 transition-colors", item.slug === problem.slug ? "text-[rgb(var(--color-accent))] font-medium" : "text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]"]}>
+            <a href={to(`/practice/${item.slug}/`)} class:list={["block text-[13px] py-1.5 pl-2.5 transition-colors", item.slug === problem.slug ? "text-[rgb(var(--color-accent))] font-medium" : "text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]"]}>
               {item.title}
             </a>
           </li>

@@ -1,6 +1,7 @@
 ---
 // 标签分类组件
 import { getCollection } from 'astro:content';
+import { to } from '../utils/base';
 
 const posts = await getCollection('blog');
 const tagMap = new Map<string, number>();
@@ -26,7 +27,7 @@ const sortedTags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
       <div class="flex flex-wrap gap-1.5">
         {sortedTags.map(([tag, count]) => (
           <a
-            href={`/blog?tag=${encodeURIComponent(tag)}`}
+            href={to(`/blog?tag=${encodeURIComponent(tag)}`)}
             class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs bg-[rgb(var(--color-accent-light))] text-[rgb(var(--color-accent))] hover:bg-[rgb(var(--color-accent))] hover:text-white transition-all"
           >
             {tag}

@@ -3,6 +3,7 @@ import BlogLayout from '../../layouts/BlogLayout.astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import TwikooComments from '../../components/TwikooComments.astro';
 import SharePost from '../../components/SharePost.astro';
+import { to } from '../../utils/base';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog');
@@ -26,7 +27,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
     <!-- 正文 -->
     <article class="min-w-0">
       <header class="mb-8">
-        <a href="/blog" class="inline-flex items-center gap-1 text-xs text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors mb-4">
+        <a href={to("/blog")} class="inline-flex items-center gap-1 text-xs text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors mb-4">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
           返回博客
         </a>
@@ -50,7 +51,7 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
         {post.data.tags && post.data.tags.length > 0 && (
           <div class="flex flex-wrap items-center gap-1.5 mt-3">
             {post.data.tags.map((tag: string) => (
-              <a href={`/blog?tag=${encodeURIComponent(tag)}`} class="inline-block px-2 py-0.5 text-[11px] border border-[rgb(var(--color-border))] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] hover:border-[rgb(var(--color-fg))]/30 transition-colors">
+              <a href={to(`/blog?tag=${encodeURIComponent(tag)}`)} class="inline-block px-2 py-0.5 text-[11px] border border-[rgb(var(--color-border))] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] hover:border-[rgb(var(--color-fg))]/30 transition-colors">
                 {tag}
               </a>
             ))}

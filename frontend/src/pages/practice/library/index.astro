@@ -1,6 +1,7 @@
 ---
 import BlogLayout from '../../../layouts/BlogLayout.astro';
 import { practiceProblems } from '../../../data/practice';
+import { to } from '../../../utils/base';
 
 // 获取所有标签
 const tags = Array.from(new Set(practiceProblems.flatMap((item) => item.tags)));
@@ -8,7 +9,7 @@ const tags = Array.from(new Set(practiceProblems.flatMap((item) => item.tags)));
 
 <BlogLayout title="题库练习" description="算法题目练习与实战" wide>
   <header class="mb-6">
-    <a href="/practice" class="inline-flex items-center gap-1 text-xs text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors mb-4">
+    <a href={to("/practice")} class="inline-flex items-center gap-1 text-xs text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors mb-4">
       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
       算法首页
     </a>
@@ -40,7 +41,7 @@ const tags = Array.from(new Set(practiceProblems.flatMap((item) => item.tags)));
           <ul class="space-y-2">
             {practiceProblems.map((item) => (
               <li>
-                <a href={`/practice/${item.slug}/`} class="block text-sm text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors">
+                <a href={to(`/practice/${item.slug}/`)} class="block text-sm text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors">
                   {item.title}
                 </a>
               </li>
@@ -53,7 +54,7 @@ const tags = Array.from(new Set(practiceProblems.flatMap((item) => item.tags)));
     <!-- 右侧内容：题目列表 -->
     <div class="space-y-3">
       {practiceProblems.map((problem) => (
-        <a href={`/practice/${problem.slug}/`} class="card flex items-center justify-between gap-4 px-4 py-3 transition-colors hover:border-[rgb(var(--color-accent))]">
+        <a href={to(`/practice/${problem.slug}/`)} class="card flex items-center justify-between gap-4 px-4 py-3 transition-colors hover:border-[rgb(var(--color-accent))]">
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="text-[11px] uppercase tracking-[0.24em] text-[rgb(var(--color-muted))]">{problem.difficulty}</span>

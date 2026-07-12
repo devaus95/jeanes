@@ -1,6 +1,7 @@
 ---
 import BlogLayout from '../../layouts/BlogLayout.astro';
 import { getCollection } from 'astro:content';
+import { to } from '../../utils/base';
 
 const allPosts = (await getCollection('blog')).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
@@ -61,7 +62,7 @@ const postsData = allPosts.map((post) => ({
         const [year, month] = key.split('-');
         return (
           <a
-            href={`/blog?year=${year}&month=${month}`}
+            href={to(`/blog?year=${year}&month=${month}`)}
             class="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] border border-[rgb(var(--color-border))] text-[rgb(var(--color-muted))] hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] hover:bg-[rgb(var(--color-accent-light))] transition-all"
           >
             {year}年{monthNames[parseInt(month) - 1]}
@@ -74,7 +75,7 @@ const postsData = allPosts.map((post) => ({
         <span class="text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-wide shrink-0 mr-1">标签</span>
         {sortedTags.map(([tag, _count]) => (
           <a
-            href={`/blog?tag=${encodeURIComponent(tag)}`}
+            href={to(`/blog?tag=${encodeURIComponent(tag)}`)}
             class="inline-flex items-center gap-0.5 px-2 py-0.5 text-[11px] border border-[rgb(var(--color-border))] text-[rgb(var(--color-muted))] hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] hover:bg-[rgb(var(--color-accent-light))] transition-all"
           >
             {tag}
@@ -100,14 +101,14 @@ const postsData = allPosts.map((post) => ({
         <div class="flex flex-wrap items-center gap-1.5 px-3 pt-2">
           {post.tags.slice(0, 4).map((tag: string) => (
             <a
-              href={`/blog?tag=${encodeURIComponent(tag)}`}
+              href={to(`/blog?tag=${encodeURIComponent(tag)}`)}
               class="relative z-10 text-[10px] text-[rgb(var(--color-muted))] border border-[rgb(var(--color-border))] px-1.5 py-0.5 hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all"
             >
               {tag}
             </a>
           ))}
         </div>
-        <a href={`/blog/${post.id}/`} class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 px-3 pb-3 pt-1 min-w-0">
+        <a href={to(`/blog/${post.id}/`)} class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 px-3 pb-3 pt-1 min-w-0">
           <div class="flex-1 min-w-0">
             <h3 class="text-[14px] font-medium text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-muted))] transition-colors truncate">
               {post.title}

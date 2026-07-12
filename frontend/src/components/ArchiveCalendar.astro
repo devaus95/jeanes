@@ -1,6 +1,7 @@
 ---
 // 日历归档组件 - 按年月归档文章
 import { getCollection } from 'astro:content';
+import { to } from '../utils/base';
 
 const posts = await getCollection('blog');
 const archiveMap = new Map<string, number>();
@@ -26,7 +27,7 @@ const monthNames = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8�
           const [year, month] = key.split('-');
           return (
             <a
-              href={`/blog?year=${year}&month=${month}`}
+              href={to(`/blog?year=${year}&month=${month}`)}
               class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs border border-[rgb(var(--color-border))] hover:border-[rgb(var(--color-accent))]/30 hover:bg-[rgb(var(--color-accent-light))] transition-all"
             >
               <span class="text-[rgb(var(--color-fg))]">{year}年{monthNames[parseInt(month) - 1]}</span>

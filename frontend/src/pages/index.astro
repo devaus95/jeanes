@@ -2,6 +2,7 @@
 import BlogLayout from '../layouts/BlogLayout.astro';
 import { getCollection } from 'astro:content';
 import { SITE_TITLE } from '../consts';
+import { to } from '../utils/base';
 
 const allPosts = (await getCollection('blog')).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
@@ -50,8 +51,8 @@ const posts = featuredPosts.length > 0
       分享技术思考、项目实践与创意灵感。
     </p>
     <div class="flex items-center gap-3 mt-6">
-      <a href="/blog" class="btn-primary">浏览全部文章</a>
-      <a href="/about" class="btn-ghost">关于我</a>
+      <a href={to("/blog")} class="btn-primary">浏览全部文章</a>
+      <a href={to("/about")} class="btn-ghost">关于我</a>
     </div>
   </section>
 
@@ -78,7 +79,7 @@ const posts = featuredPosts.length > 0
             <div class="flex flex-wrap gap-1.5 p-4 pb-0">
               {post.data.tags.slice(0, 3).map((tag: string) => (
                 <a
-                  href={`/blog?tag=${encodeURIComponent(tag)}`}
+                  href={to(`/blog?tag=${encodeURIComponent(tag)}`)}
                   class="relative z-10 text-[10px] text-[rgb(var(--color-muted))] border border-[rgb(var(--color-border))] px-1.5 py-0.5 hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all"
                 >
                   {tag}
@@ -86,7 +87,7 @@ const posts = featuredPosts.length > 0
               ))}
             </div>
           )}
-          <a href={`/blog/${post.id}/`} class="block p-4 pt-2">
+          <a href={to(`/blog/${post.id}/`)} class="block p-4 pt-2">
             <h3 class="text-[15px] font-semibold text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-muted))] transition-colors leading-snug mb-1">
               {post.data.title}
             </h3>
@@ -108,7 +109,7 @@ const posts = featuredPosts.length > 0
             <div class="flex flex-wrap gap-1.5 p-4 pb-0">
               {post.data.tags.slice(0, 3).map((tag: string) => (
                 <a
-                  href={`/blog?tag=${encodeURIComponent(tag)}`}
+                  href={to(`/blog?tag=${encodeURIComponent(tag)}`)}
                   class="relative z-10 text-[10px] text-[rgb(var(--color-muted))] border border-[rgb(var(--color-border))] px-1.5 py-0.5 hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all"
                 >
                   {tag}
@@ -116,7 +117,7 @@ const posts = featuredPosts.length > 0
               ))}
             </div>
           )}
-          <a href={`/blog/${post.id}/`} class="block p-4 pt-2">
+          <a href={to(`/blog/${post.id}/`)} class="block p-4 pt-2">
             <h3 class="text-[15px] font-semibold text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-muted))] transition-colors leading-snug mb-1">
               {post.data.title}
             </h3>
@@ -161,7 +162,7 @@ const posts = featuredPosts.length > 0
     </script>
 
     <div class="mt-8 text-center">
-      <a href="/blog" class="btn-ghost">
+      <a href={to("/blog")} class="btn-ghost">
         查看全部文章
         <svg class="w-3.5 h-3.5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
       </a>
@@ -183,7 +184,7 @@ const posts = featuredPosts.length > 0
               <div class="flex flex-wrap gap-1.5 p-4 pb-0">
                 {col.tags.slice(0, 3).map((tag: string) => (
                   <a
-                    href={`/columns?tag=${encodeURIComponent(tag)}`}
+                    href={to(`/columns?tag=${encodeURIComponent(tag)}`)}
                     class="relative z-10 text-[10px] text-[rgb(var(--color-muted))] border border-[rgb(var(--color-border))] px-1.5 py-0.5 hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all"
                   >
                     {tag}
@@ -191,7 +192,7 @@ const posts = featuredPosts.length > 0
                 ))}
               </div>
             )}
-            <a href={`/columns/${col.id}/`} class="block p-4 pt-2">
+            <a href={to(`/columns/${col.id}/`)} class="block p-4 pt-2">
               <h3 class="text-[15px] font-semibold text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-muted))] transition-colors leading-snug mb-1">
                 {col.title}
               </h3>
@@ -210,7 +211,7 @@ const posts = featuredPosts.length > 0
       </div>
 
       <div class="mt-8 text-center">
-        <a href="/columns" class="btn-ghost">
+        <a href={to("/columns")} class="btn-ghost">
           查看全部专栏
           <svg class="w-3.5 h-3.5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
         </a>

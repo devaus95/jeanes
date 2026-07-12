@@ -2,6 +2,7 @@
 // 专栏列表页
 import BlogLayout from '../../layouts/BlogLayout.astro';
 import { getCollection } from 'astro:content';
+import { to } from '../../utils/base';
 
 const allColumns = await getCollection('columns');
 
@@ -60,7 +61,7 @@ const sortedTags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
         <span class="text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-wide shrink-0 mr-1">标签</span>
         {sortedTags.map(([tag, _count]) => (
           <a
-            href={`/columns?tag=${encodeURIComponent(tag)}`}
+            href={to(`/columns?tag=${encodeURIComponent(tag)}`)}
             class="inline-flex items-center gap-0.5 px-2 py-0.5 text-[11px] border border-[rgb(var(--color-border))] text-[rgb(var(--color-muted))] hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] hover:bg-[rgb(var(--color-accent-light))] transition-all"
           >
             {tag}
@@ -90,7 +91,7 @@ const sortedTags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
               <div class="flex flex-wrap gap-1.5 p-4 pb-0">
                 {col.tags.slice(0, 3).map((tag: string) => (
                   <a
-                    href={`/columns?tag=${encodeURIComponent(tag)}`}
+                    href={to(`/columns?tag=${encodeURIComponent(tag)}`)}
                     class="relative z-10 text-[10px] text-[rgb(var(--color-muted))] border border-[rgb(var(--color-border))] px-1.5 py-0.5 hover:border-[rgb(var(--color-fg))]/30 hover:text-[rgb(var(--color-fg))] transition-all"
                   >
                     {tag}
@@ -98,7 +99,7 @@ const sortedTags = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]);
                 ))}
               </div>
             )}
-            <a href={`/columns/${col.id}/`} class="block p-4 pt-2">
+            <a href={to(`/columns/${col.id}/`)} class="block p-4 pt-2">
               <h3 class="text-[15px] font-semibold text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-muted))] transition-colors leading-snug mb-1">
                 {col.title}
               </h3>

@@ -1,12 +1,12 @@
 ---
-title: "05 - 复杂度分析与算法选型指南"
+title: "复杂度分析与算法选型指南"
 description: "时间复杂度与空间复杂度速查，从数据范围反推算法选型，回溯与动态规划的适用场景抉择。"
 pubDate: 2026-07-12
 tags: [算法, 复杂度, 编程]
 relatedProblems: [two-sum-ii, unique-paths, course-schedule]
 ---
 
-# 05 - 复杂度分析与算法选型指南
+# 复杂度分析与算法选型指南
 
 ## 目录
 - [核心概念](#核心概念)

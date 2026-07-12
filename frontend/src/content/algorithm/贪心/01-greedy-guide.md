@@ -1,12 +1,12 @@
 ---
-title: "06 - 贪心算法讲解与例题"
+title: "贪心算法讲解与例题"
 description: "贪心算法原理与经典例题精讲，涵盖区间调度、跳跃游戏、股票买卖等高频题型。"
 pubDate: 2026-07-12
 tags: [算法, 贪心, 编程]
 relatedProblems: [non-overlapping-intervals, min-range-sum]
 ---
 
-# 06 - 贪心算法讲解与例题
+# 贪心算法讲解与例题
 
 ## 目录
 - [什么是贪心算法](#什么是贪心算法)

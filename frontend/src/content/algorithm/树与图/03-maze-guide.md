@@ -1,12 +1,12 @@
 ---
-title: "04 - 迷宫问题指南"
+title: "迷宫问题指南"
 description: "二维网格迷宫问题全解，包含DFS淹没法、BFS最短路径、岛屿数量与面积、传送门变体等核心技巧。"
 pubDate: 2026-07-12
 tags: [算法, 迷宫, 网格, DFS, BFS]
 relatedProblems: [number-of-islands, unique-paths]
 ---
 
-# 04 - 迷宫问题指南
+# 迷宫问题指南
 
 ## 目录
 - [核心概念](#核心概念)

@@ -55,7 +55,7 @@ const algorithmArticlesForProblem = algorithmArticles.filter((a) =>
   <div class="xl:grid xl:grid-cols-[220px_minmax(0,1fr)_220px] xl:gap-8">
     <aside class="hidden xl:block">
       <div class="sticky top-20">
-        <div class="card p-4">
+        <div class="card p-4 max-h-[calc(100vh-6rem)] overflow-y-auto">
           <a href={to("/practice?tab=library")} class="inline-flex items-center gap-1 text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] hover:text-[rgb(var(--color-fg))] transition-colors mb-4">
             ← 题库列表
           </a>
@@ -75,10 +75,11 @@ const algorithmArticlesForProblem = algorithmArticles.filter((a) =>
           )}
           <h2 class="text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mb-3">题目目录</h2>
           {groupEntries(allProblems).map(({ group, items }) => (
-            <>
-              <h3 class="text-[10px] font-bold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mt-5 mb-2 first:mt-0">
-                {group}
-              </h3>
+            <details open class="sidebar-group">
+              <summary class="text-[10px] font-bold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mt-5 mb-2 cursor-pointer select-none hover:text-[rgb(var(--color-fg))] transition-colors list-none">
+                <span class="inline-block w-3 text-[8px] mr-0.5 sidebar-arrow transition-transform duration-150">▶</span>
+                {group} ({items.length})
+              </summary>
               <ul class="space-y-0 border-l border-[rgb(var(--color-border))]">
                 {items.map((item) => (
                   <li>
@@ -97,7 +98,7 @@ const algorithmArticlesForProblem = algorithmArticles.filter((a) =>
                   </li>
                 ))}
               </ul>
-            </>
+            </details>
           ))}
         </div>
       </div>
@@ -158,7 +159,7 @@ const algorithmArticlesForProblem = algorithmArticles.filter((a) =>
 
     <aside class="hidden xl:block">
       <nav class="sticky top-20" id="toc-nav">
-        <div class="card p-4">
+        <div class="card p-4 max-h-[calc(100vh-6rem)] overflow-y-auto">
           <h4 class="text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mb-3">本页目录</h4>
           <ul class="space-y-2">
             {tocItems.map((item) => (
@@ -191,10 +192,11 @@ const algorithmArticlesForProblem = algorithmArticles.filter((a) =>
         ← 题库首页
       </a>
       {groupEntries(allProblems).map(({ group, items }) => (
-        <>
-          <h3 class="text-[10px] font-bold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mt-5 mb-2 first:mt-0">
-            {group}
-          </h3>
+        <details open class="sidebar-group">
+          <summary class="text-[10px] font-bold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mt-5 mb-2 cursor-pointer select-none hover:text-[rgb(var(--color-fg))] transition-colors list-none">
+            <span class="inline-block w-3 text-[8px] mr-0.5 sidebar-arrow transition-transform duration-150">▶</span>
+            {group} ({items.length})
+          </summary>
           <ul class="space-y-0 border-l border-[rgb(var(--color-border))]">
             {items.map((item) => (
               <li>
@@ -213,7 +215,7 @@ const algorithmArticlesForProblem = algorithmArticles.filter((a) =>
               </li>
             ))}
           </ul>
-        </>
+        </details>
       ))}
     </div>
   </MobileTOC>
@@ -256,5 +258,36 @@ const algorithmArticlesForProblem = algorithmArticles.filter((a) =>
       { rootMargin: '-80px 0px -70% 0px', threshold: 0 }
     );
     sections.forEach((s) => observer.observe(s));
+  })();
+</script>
+
+<script>
+  // 代码实现默认折叠
+  (function() {
+    const article = document.querySelector('article .space-y-4, article .space-y-6');
+    if (!article) return;
+    const h2s = article.querySelectorAll(':scope > h2, :scope > section > h2');
+    h2s.forEach(function(h2) {
+      const text = h2.textContent?.trim() || '';
+      if (text === '代码实现' || text === '代码示例' || text === '解题思路' || text.includes('代码实现') || text.includes('代码示例') || text.includes('解题思路')) {
+        // Collect all siblings until next h2
+        const wrapper = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.className = 'cursor-pointer select-none text-base font-semibold hover:text-[rgb(var(--color-accent))] transition-colors py-2';
+        summary.textContent = text.includes('代码') ? '代码示例 — 点击查看参考答案' : '解题思路 — 点击展开';
+        wrapper.appendChild(summary);
+        
+        const content = document.createElement('div');
+        content.className = 'mt-3';
+        let el = h2.nextElementSibling;
+        while (el && el.tagName !== 'H2') {
+          const next = el.nextElementSibling;
+          content.appendChild(el);
+          el = next;
+        }
+        wrapper.appendChild(content);
+        h2.parentNode!.replaceChild(wrapper, h2);
+      }
+    });
   })();
 </script>

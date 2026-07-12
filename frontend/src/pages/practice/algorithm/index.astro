@@ -58,11 +58,14 @@ const tags = Array.from(new Set(practiceProblems.flatMap((item) => item.data.tag
     <!-- 左侧边栏：算法主题 -->
     <aside class="mb-6 xl:mb-0">
       <div class="sticky top-20">
-        <div class="card p-5">
+        <div class="card p-5 max-h-[calc(100vh-6rem)] overflow-y-auto">
           <h2 class="text-sm font-semibold mb-4">算法文章</h2>
           {groupEntries(allArticles).map(({ group, items }) => (
-            <>
-              <h3 class="text-[10px] font-bold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mt-5 mb-2 first:mt-0">{group}</h3>
+            <details open class="sidebar-group">
+              <summary class="text-[10px] font-bold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mt-5 mb-2 cursor-pointer select-none hover:text-[rgb(var(--color-fg))] transition-colors list-none">
+                <span class="inline-block w-3 text-[8px] mr-0.5 sidebar-arrow transition-transform duration-150">▶</span>
+                {group} ({items.length})
+              </summary>
               <ul class="space-y-0 border-l border-[rgb(var(--color-border))]">
                 {items.map((a, i) => (
                   <li>
@@ -75,7 +78,7 @@ const tags = Array.from(new Set(practiceProblems.flatMap((item) => item.data.tag
                   </li>
                 ))}
               </ul>
-            </>
+            </details>
           ))}
         </div>
       </div>

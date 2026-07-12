@@ -204,6 +204,24 @@
 }
 
 /* Typography - 工业风 + Shiki 代码高亮 */
+
+/* 侧边栏分组折叠箭头 */
+details.sidebar-group > summary > .sidebar-arrow {
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+details.sidebar-group[open] > summary > .sidebar-arrow {
+  transform: rotate(90deg);
+}
+
+/* 文章内容 h2 重点标题用 accent 色 */
+article.prose h2,
+article .prose h2,
+.prose h2 {
+  color: rgb(var(--color-accent));
+  font-weight: 600;
+}
+
 .prose {
   --tw-prose-body: rgb(var(--color-fg));
   --tw-prose-headings: rgb(var(--color-fg));

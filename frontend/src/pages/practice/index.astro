@@ -50,7 +50,7 @@ const relatedArticlesForProblem = algorithmArticles.filter((a) =>
 
 <BlogLayout title="算法" description="算法学习与题库练习" wide>
   <!-- Tab 页签：border-b + button border-b-2，通过 -mb-px 对齐 -->
-  <div class="border-b border-[rgb(var(--color-border))] flex items-center" id="tab-bar">
+  <div class="border-b border-[rgb(var(--color-border))] flex items-center sticky top-12 z-40 bg-[rgb(var(--color-surface))]/95 backdrop-blur-sm" id="tab-bar">
     <button type="button" data-tab="algorithm" class="practice-tab -mb-px px-4 py-2 text-xs font-medium border-b-2 border-[rgb(var(--color-accent))] text-[rgb(var(--color-fg))] transition-colors">
       算法
     </button>
@@ -64,11 +64,14 @@ const relatedArticlesForProblem = algorithmArticles.filter((a) =>
     <div class="xl:grid xl:grid-cols-[200px_minmax(0,1fr)_180px] xl:gap-8">
       <aside class="hidden xl:block">
         <div class="sticky top-20">
-          <div class="card p-4">
+          <div class="card p-4 max-h-[calc(100vh-6rem)] overflow-y-auto">
             <h2 class="text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mb-3">算法目录</h2>
             {groupEntries(algorithmArticles).map(({ group, items }) => (
-              <>
-                <h3 class="text-[10px] font-bold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mt-5 mb-2 first:mt-0">{group}</h3>
+              <details open class="sidebar-group">
+                <summary class="text-[10px] font-bold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mt-5 mb-2 cursor-pointer select-none hover:text-[rgb(var(--color-fg))] transition-colors list-none">
+                  <span class="inline-block w-3 text-[8px] mr-0.5 sidebar-arrow transition-transform duration-150">▶</span>
+                  {group} ({items.length})
+                </summary>
                 <ul class="space-y-0 border-l border-[rgb(var(--color-border))]">
                   {items.map((a, i) => (
                     <li>
@@ -86,7 +89,7 @@ const relatedArticlesForProblem = algorithmArticles.filter((a) =>
                     </li>
                   ))}
                 </ul>
-              </>
+              </details>
             ))}
           </div>
         </div>
@@ -135,7 +138,7 @@ const relatedArticlesForProblem = algorithmArticles.filter((a) =>
 
       <aside class="hidden xl:block">
         <nav class="sticky top-20">
-          <div class="card p-4">
+          <div class="card p-4 max-h-[calc(100vh-6rem)] overflow-y-auto">
             <h4 class="text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mb-3">本页目录</h4>
             <ul class="space-y-0 border-l border-[rgb(var(--color-border))]">
               {articleToc.map((item) => (
@@ -153,11 +156,14 @@ const relatedArticlesForProblem = algorithmArticles.filter((a) =>
     <div class="xl:grid xl:grid-cols-[220px_minmax(0,1fr)_200px] xl:gap-8">
       <aside class="hidden xl:block">
         <div class="sticky top-20">
-          <div class="card p-4">
+          <div class="card p-4 max-h-[calc(100vh-6rem)] overflow-y-auto">
             <h2 class="text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mb-3">题目目录</h2>
             {groupEntries(practiceProblems).map(({ group, items }) => (
-              <>
-                <h3 class="text-[10px] font-bold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mt-5 mb-2 first:mt-0">{group}</h3>
+              <details open class="sidebar-group">
+                <summary class="text-[10px] font-bold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mt-5 mb-2 cursor-pointer select-none hover:text-[rgb(var(--color-fg))] transition-colors list-none">
+                  <span class="inline-block w-3 text-[8px] mr-0.5 sidebar-arrow transition-transform duration-150">▶</span>
+                  {group} ({items.length})
+                </summary>
                 <ul class="space-y-0 border-l border-[rgb(var(--color-border))]">
                   {items.map((p, i) => (
                     <li>
@@ -175,7 +181,7 @@ const relatedArticlesForProblem = algorithmArticles.filter((a) =>
                     </li>
                   ))}
                 </ul>
-              </>
+              </details>
             ))}
             {relatedArticlesForProblem.length > 0 && (
               <>
@@ -207,7 +213,9 @@ const relatedArticlesForProblem = algorithmArticles.filter((a) =>
         </header>
 
         <div class="space-y-4">
-          <FirstProblemContent />
+          <div id="problem-content-wrapper">
+            <FirstProblemContent />
+          </div>
 
           <section id="sample" class="card p-5">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -228,7 +236,7 @@ const relatedArticlesForProblem = algorithmArticles.filter((a) =>
 
       <aside class="hidden xl:block">
         <nav class="sticky top-20">
-          <div class="card p-4">
+          <div class="card p-4 max-h-[calc(100vh-6rem)] overflow-y-auto">
             <h4 class="text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mb-3">本页目录</h4>
             <ul class="space-y-0 border-l border-[rgb(var(--color-border))]">
               {problemTocItems.map((item) => (
@@ -260,8 +268,11 @@ const relatedArticlesForProblem = algorithmArticles.filter((a) =>
       <div id="m-dir-algorithm">
         <a href={to("/practice?tab=algorithm")} class="block text-xs font-semibold text-[rgb(var(--color-muted))] mb-2 hover:text-[rgb(var(--color-fg))] transition-colors">← 算法首页</a>
         {groupEntries(algorithmArticles).map(({ group, items }) => (
-          <>
-            <h4 class="text-[10px] font-bold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mt-5 mb-2 first:mt-0">{group}</h4>
+          <details open class="sidebar-group">
+            <summary class="text-[10px] font-bold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mt-5 mb-2 cursor-pointer select-none hover:text-[rgb(var(--color-fg))] transition-colors list-none">
+              <span class="inline-block w-3 text-[8px] mr-0.5 sidebar-arrow transition-transform duration-150">▶</span>
+              {group} ({items.length})
+            </summary>
             <ul class="space-y-0 border-l border-[rgb(var(--color-border))]">
               {items.map((a, i) => (
                 <li>
@@ -276,14 +287,17 @@ const relatedArticlesForProblem = algorithmArticles.filter((a) =>
                 </li>
               ))}
             </ul>
-          </>
+          </details>
         ))}
       </div>
       <div id="m-dir-library" class="hidden">
         <a href={to("/practice?tab=library")} class="block text-xs font-semibold text-[rgb(var(--color-muted))] mb-2 hover:text-[rgb(var(--color-fg))] transition-colors">← 题库首页</a>
         {groupEntries(practiceProblems).map(({ group, items }) => (
-          <>
-            <h4 class="text-[10px] font-bold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mt-5 mb-2 first:mt-0">{group}</h4>
+          <details open class="sidebar-group">
+            <summary class="text-[10px] font-bold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mt-5 mb-2 cursor-pointer select-none hover:text-[rgb(var(--color-fg))] transition-colors list-none">
+              <span class="inline-block w-3 text-[8px] mr-0.5 sidebar-arrow transition-transform duration-150">▶</span>
+              {group} ({items.length})
+            </summary>
             <ul class="space-y-0 border-l border-[rgb(var(--color-border))]">
               {items.map((p, i) => (
                 <li>
@@ -298,7 +312,7 @@ const relatedArticlesForProblem = algorithmArticles.filter((a) =>
                 </li>
               ))}
             </ul>
-          </>
+          </details>
         ))}
       </div>
     </div>
@@ -383,5 +397,36 @@ const relatedArticlesForProblem = algorithmArticles.filter((a) =>
       });
     }, { rootMargin: '-80px 0px -70% 0px', threshold: 0 });
     sections.forEach((s) => observer.observe(s));
+  })();
+</script>
+
+<script>
+  // 代码实现默认折叠
+  (function() {
+    const wrapper = document.getElementById('problem-content-wrapper');
+    if (!wrapper) return;
+    const h2s = wrapper.querySelectorAll(':scope > h2, :scope > section > h2');
+    h2s.forEach(function(h2) {
+      const text = h2.textContent?.trim() || '';
+      if (text === '代码实现' || text === '代码示例' || text === '解题思路' || text.includes('代码实现') || text.includes('代码示例') || text.includes('解题思路')) {
+        // Collect all siblings until next h2
+        const details = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.className = 'cursor-pointer select-none text-base font-semibold hover:text-[rgb(var(--color-accent))] transition-colors py-2';
+        summary.textContent = text.includes('代码') ? '代码示例 — 点击查看参考答案' : '解题思路 — 点击展开';
+        details.appendChild(summary);
+        
+        const content = document.createElement('div');
+        content.className = 'mt-3';
+        let el = h2.nextElementSibling;
+        while (el && el.tagName !== 'H2') {
+          const next = el.nextElementSibling;
+          content.appendChild(el);
+          el = next;
+        }
+        details.appendChild(content);
+        h2.parentNode!.replaceChild(details, h2);
+      }
+    });
   })();
 </script>

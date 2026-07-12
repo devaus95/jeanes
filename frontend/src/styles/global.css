@@ -357,6 +357,52 @@ html:not(.dark) .hljs-selector-class,
 html:not(.dark) .hljs-selector-attr,
 html:not(.dark) .hljs-selector-pseudo,
 html:not(.dark) .hljs-number { color: #986801; }
+
+/* ===== prose 表格分割线 ===== */
+.prose table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 1.5rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.925em;
+  line-height: 1.6;
+}
+.prose thead {
+  border-bottom: 2px solid rgb(var(--color-fg) / 0.18);
+}
+.prose thead th {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.9em;
+  color: rgb(var(--color-fg));
+  vertical-align: bottom;
+}
+.prose thead th:first-child {
+  padding-left: 0;
+}
+.prose thead th:last-child {
+  padding-right: 0;
+}
+.prose tbody tr {
+  border-bottom: 1px solid rgb(var(--color-border));
+}
+.prose tbody tr:last-child {
+  border-bottom: none;
+}
+.prose tbody td {
+  padding: 0.75rem 1rem;
+  vertical-align: top;
+}
+.prose tbody td:first-child {
+  padding-left: 0;
+}
+.prose tbody td:last-child {
+  padding-right: 0;
+}
+.prose tbody tr:nth-child(even) {
+  background-color: rgb(var(--color-accent-light) / 0.5);
+}
 html:not(.dark) .hljs-symbol,
 html:not(.dark) .hljs-bullet,
 html:not(.dark) .hljs-link,

@@ -64,5 +64,8 @@ uploads/
 # pnpm lock
 pnpm-lock.yaml
 
+# Deploy
+docs.tar.gz
+
 # Trae specs (keep this directory)
 .trae/

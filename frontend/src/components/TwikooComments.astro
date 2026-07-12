@@ -15,28 +15,35 @@ const { envId = '' } = Astro.props;
 </div>
 
 <script>
-  const envId = 'http://47.108.150.15:40063/';
-  const container = document.getElementById('twikoo-container')!;
+  // HTTPS 页面用同源代理避免 Mixed Content；HTTP/本地直连
+  const envId = window.location.protocol === 'https:'
+    ? '/twikoo/'
+    : 'http://47.108.150.15:40063/';
 
-  if (envId) {
-    // CDN 方式加载 Twikoo
+  const CDN_LIST = [
+    'https://cdn.jsdelivr.net/npm/twikoo@1.6.41/dist/twikoo.all.min.js',
+    'https://unpkg.com/twikoo@1.6.41/dist/twikoo.all.min.js',
+  ];
+
+  function loadTwikoo(cdnIndex = 0) {
+    if (cdnIndex >= CDN_LIST.length) {
+      document.getElementById('twikoo-container')!.innerHTML +=
+        '<p class="text-sm text-[rgb(var(--color-muted))] mt-2">评论加载失败，请刷新重试</p>';
+      return;
+    }
     const script = document.createElement('script');
-    script.src = 'https://cdn.jsdelivr.net/npm/twikoo@1.6.41/dist/twikoo.all.min.js';
+    script.src = CDN_LIST[cdnIndex];
     script.onload = () => {
       (window as any).twikoo.init({
-        envId: envId,
+        envId,
         el: '#tcomment',
         lang: 'zh-CN',
         path: window.location.pathname,
       });
     };
+    script.onerror = () => loadTwikoo(cdnIndex + 1);
     document.body.appendChild(script);
-  } else {
-    container.innerHTML = `
-      <div class="rounded-xl border border-[rgb(var(--color-border))] bg-[rgb(var(--color-card))] p-8 text-center text-sm text-[rgb(var(--color-muted))]">
-        <p>评论功能尚未配置</p>
-        <p class="mt-1">请在 <code class="bg-[rgb(var(--color-accent-light))] px-1.5 py-0.5 rounded text-xs">src/components/TwikooComments.astro</code> 中设置你的 Twikoo <code class="bg-[rgb(var(--color-accent-light))] px-1.5 py-0.5 rounded text-xs">envId</code></p>
-      </div>
-    `;
   }
+
+  loadTwikoo();
 </script>

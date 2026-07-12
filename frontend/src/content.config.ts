@@ -34,4 +34,28 @@ const columns = defineCollection({
 		}),
 });
 
-export const collections = { blog, columns };
+const algorithm = defineCollection({
+	loader: glob({ base: './src/content/algorithm', pattern: '**/*.{md,mdx}' }),
+	schema: z.object({
+		title: z.string(),
+		description: z.string(),
+		pubDate: z.coerce.date(),
+		tags: z.array(z.string()).optional().default([]),
+		relatedProblems: z.array(z.string()).optional().default([]),
+	}),
+});
+
+const practice = defineCollection({
+	loader: glob({ base: './src/content/practice', pattern: '**/*.{md,mdx}' }),
+	schema: z.object({
+		title: z.string(),
+		description: z.string(),
+		pubDate: z.coerce.date(),
+		tags: z.array(z.string()).optional().default([]),
+		difficulty: z.enum(['简单', '中等', '困难']),
+		sampleInput: z.string().optional().default(''),
+		sampleOutput: z.string().optional().default(''),
+	}),
+});
+
+export const collections = { blog, columns, algorithm, practice };

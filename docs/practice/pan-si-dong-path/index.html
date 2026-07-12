@@ -1,0 +1,470 @@
+<!DOCTYPE html><html lang="zh-CN" class="scroll-smooth"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="在二叉树中统计从根到叶子的合法路径，路径上不允许连续两个负值节点，求最大路径和、阈值判断和路径总数"><meta name="generator" content="Astro v7.0.7"><link rel="icon" type="image/svg+xml" href="/jeanes/favicon.svg"><link rel="icon" href="/jeanes/favicon.ico"><link rel="sitemap" href="/jeanes/sitemap-index.xml"><link rel="alternate" type="application/rss+xml" title="Jeanes Blog" href="https://devaus95.github.io/rss.xml"><link rel="canonical" href="https://devaus95.github.io/jeanes/practice/pan-si-dong-path/"><meta property="og:type" content="website"><meta property="og:url" content="https://devaus95.github.io/jeanes/practice/pan-si-dong-path/"><meta property="og:title" content="盘丝洞灵气路径"><meta property="og:description" content="在二叉树中统计从根到叶子的合法路径，路径上不允许连续两个负值节点，求最大路径和、阈值判断和路径总数"><meta name="twitter:card" content="summary_large_image"><title>盘丝洞灵气路径 — Jeanes Blog</title><!-- 防闪烁：页面渲染前立即应用暗色模式 --><script>
+      (function() {
+        const theme = localStorage.getItem('theme') || 'auto';
+        const isDark = theme === 'dark' || (theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (isDark) document.documentElement.classList.add('dark');
+      })();
+    </script><style>@font-face{font-family:Atkinson-c7f4c4e8b285552f;src:url("/jeanes/_astro/fonts/6f951d75cb4a8bfc.woff") format("woff");font-display:swap;font-weight:400;font-style:normal;}@font-face{font-family:Atkinson-c7f4c4e8b285552f;src:url("/jeanes/_astro/fonts/e1e83fd4815788cd.woff") format("woff");font-display:swap;font-weight:700;font-style:normal;}@font-face{font-family:"Atkinson-c7f4c4e8b285552f fallback: Arial";src:local("Arial");font-display:swap;font-weight:400;font-style:normal;size-adjust:99.3717%;ascent-override:80.1033%;descent-override:25.2587%;line-gap-override:0%;}@font-face{font-family:"Atkinson-c7f4c4e8b285552f fallback: Arial Bold";src:local("Arial Bold");font-display:swap;font-weight:700;font-style:normal;size-adjust:92.2954%;ascent-override:86.2448%;descent-override:27.1953%;line-gap-override:0%;}:root{--font-atkinson:Atkinson-c7f4c4e8b285552f,"Atkinson-c7f4c4e8b285552f fallback: Arial","Atkinson-c7f4c4e8b285552f fallback: Arial Bold",sans-serif;}</style><link rel="preload" href="/jeanes/_astro/fonts/6f951d75cb4a8bfc.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="/jeanes/_astro/fonts/e1e83fd4815788cd.woff" as="font" type="font/woff" crossorigin><!-- GSAP --><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script><!-- Monaco Editor AMD Loader（本地静态资源，is:inline 内联） --><script src="/jeanes/monaco-editor/min/vs/loader.js"></script><link rel="stylesheet" href="/jeanes/_astro/BlogLayout.fCXBV4y5.css"><style>@media (width>=1280px){.mobile-toc-root{display:none!important}}
+</style></head><body class="min-h-screen flex flex-col" data-monaco-vs="/jeanes/monaco-editor/min/vs"><!-- 渐变模糊背景 --><div class="bg-gradient-blur"></div><!-- 背景粒子 Canvas --><canvas id="bg-particles"></canvas><!-- 导航栏 --><header class="sticky top-0 z-50 bg-[rgb(var(--color-surface))]/90 backdrop-blur-sm border-b border-[rgb(var(--color-border))] relative"><nav class="mx-auto px-4 sm:px-6 h-12 flex items-center justify-between max-w-7xl"><a href="/jeanes/" class="text-[14px] font-semibold tracking-tight text-[rgb(var(--color-fg))] shrink-0">Jeanes Blog</a><div class="flex items-center gap-1.5 sm:gap-4"><div class="hidden md:flex items-center gap-4"><a href="/jeanes/" class="nav-link">首页</a><a href="/jeanes/blog" class="nav-link">博客</a><a href="/jeanes/columns" class="nav-link">专栏</a><a href="/jeanes/practice" class="nav-link">算法</a><a href="/jeanes/about" class="nav-link">关于</a></div><!-- 搜索按钮 --><button id="search-trigger" class="p-2 rounded-lg text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] hover:bg-[rgb(var(--color-accent-light))] transition-all duration-200" aria-label="搜索文章" title="搜索 (Ctrl+K)"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg></button><!-- 搜索弹窗 --><dialog id="search-modal" class="fixed inset-0 z-[100] m-0 h-full w-full max-w-none bg-transparent p-0 backdrop:bg-black/50 open:flex items-start justify-center pt-[20vh]"><div class="w-full max-w-xl mx-4 bg-[rgb(var(--color-card))] rounded-2xl border border-[rgb(var(--color-border))] shadow-2xl overflow-hidden animate-[fadeIn_0.15s_ease-out]"><!-- 搜索输入框 --><div class="flex items-center gap-3 px-5 py-4 border-b border-[rgb(var(--color-border))]"><svg class="w-5 h-5 text-[rgb(var(--color-muted))] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg><input id="search-input" type="text" placeholder="搜索文章..." class="flex-1 bg-transparent text-[rgb(var(--color-fg))] placeholder:text-[rgb(var(--color-muted))] outline-none text-[15px]" autocomplete="off"><kbd class="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-[rgb(var(--color-surface))] border border-[rgb(var(--color-border))] text-[11px] text-[rgb(var(--color-muted))] font-sans">ESC</kbd></div><!-- 搜索结果 --><div id="search-results" class="max-h-[320px] overflow-y-auto"><div class="px-5 py-8 text-center text-sm text-[rgb(var(--color-muted))]">输入关键词开始搜索</div></div><!-- 底部提示 --><div class="px-5 py-2.5 border-t border-[rgb(var(--color-border))] flex items-center gap-4 text-[11px] text-[rgb(var(--color-muted))]"><span class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 rounded bg-[rgb(var(--color-surface))] border border-[rgb(var(--color-border))]">↑↓</kbd> 导航</span><span class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 rounded bg-[rgb(var(--color-surface))] border border-[rgb(var(--color-border))]">Enter</kbd> 打开</span></div></div></dialog><script type="module" src="/jeanes/_astro/SearchModal.astro_astro_type_script_index_0_lang.C6kUehBp.js"></script><div class="hidden sm:block w-px h-4 bg-[rgb(var(--color-border))] mx-1"></div><button id="theme-toggle" class="p-2 rounded-lg text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] hover:bg-[rgb(var(--color-accent-light))] transition-all duration-200" aria-label="切换主题" title="亮色模式"><!-- 太阳 --><svg id="icon-sun" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg><!-- 月亮 --><svg id="icon-moon" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path></svg><!-- 自动（显示器） --><svg id="icon-auto" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg></button><script type="module">var e=document.getElementById(`theme-toggle`),t=document.documentElement,n=document.getElementById(`icon-sun`),r=document.getElementById(`icon-moon`),i=document.getElementById(`icon-auto`),a=[`auto`,`light`,`dark`],o=[`跟随系统`,`亮色模式`,`暗色模式`],s=e=>{n.classList.toggle(`hidden`,e!==`light`),r.classList.toggle(`hidden`,e!==`dark`),i.classList.toggle(`hidden`,e!==`auto`)};function c(){return window.matchMedia(`(prefers-color-scheme: dark)`).matches}function l(n){let r=n===`dark`||n===`auto`&&c();t.classList.toggle(`dark`,r),s(n),e.setAttribute(`title`,o[a.indexOf(n)]),localStorage.setItem(`theme`,n)}l(localStorage.getItem(`theme`)||`auto`),window.matchMedia(`(prefers-color-scheme: dark)`).addEventListener(`change`,e=>{localStorage.getItem(`theme`)===`auto`&&t.classList.toggle(`dark`,e.matches)}),e?.addEventListener(`click`,()=>{let e=localStorage.getItem(`theme`)||`auto`;l(a[(a.indexOf(e)+1)%a.length])});</script><!-- 移动端汉堡菜单 --><button id="mobile-menu-btn" class="md:hidden p-1 text-[rgb(var(--color-fg))] hover:text-[rgb(var(--color-muted))] transition-colors" aria-label="菜单"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg></button></div></nav><!-- 移动端下拉菜单 --><div id="mobile-menu" class="hidden md:hidden border-t border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))]"><div class="mx-auto px-4 py-2 flex flex-col max-w-7xl"><a href="/jeanes/" class="nav-link py-2 normal-case text-[13px]">首页</a><a href="/jeanes/blog" class="nav-link py-2 normal-case text-[13px]">博客</a><a href="/jeanes/columns" class="nav-link py-2 normal-case text-[13px]">专栏</a><a href="/jeanes/practice" class="nav-link py-2 normal-case text-[13px]">算法</a><a href="/jeanes/about" class="nav-link py-2 normal-case text-[13px]">关于</a></div></div></header><main class="flex-1 mx-auto w-full px-4 sm:px-6 py-6 md:py-10 relative z-[1] max-w-7xl"><nav class="mb-6 flex flex-wrap gap-1.5 items-center text-[rgb(var(--color-muted))] text-xs"><a href="/jeanes/practice?tab=library" class="hover:text-[rgb(var(--color-fg))] transition-colors">题库</a><span>/</span><span class="text-[rgb(var(--color-fg))]">盘丝洞灵气路径</span></nav><div class="xl:grid xl:grid-cols-[220px_minmax(0,1fr)_220px] xl:gap-8"><aside class="hidden xl:block"><div class="sticky top-20"><div class="card p-4"><a href="/jeanes/practice?tab=library" class="inline-flex items-center gap-1 text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] hover:text-[rgb(var(--color-fg))] transition-colors mb-4">← 题库列表</a><h2 class="text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mb-3">题目目录</h2><ul class="space-y-2"><li><a href="/jeanes/practice/alice-doll-magic/" class="block text-sm transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">爱丽丝的人偶符法</a></li><li><a href="/jeanes/practice/climbing-stairs/" class="block text-sm transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">爬楼梯</a></li><li><a href="/jeanes/practice/coin-change/" class="block text-sm transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">零钱兑换</a></li><li><a href="/jeanes/practice/course-schedule/" class="block text-sm transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">课程表</a></li><li><a href="/jeanes/practice/dependency-detection/" class="block text-sm transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">依赖关系检测与版本更新</a></li><li><a href="/jeanes/practice/level-order/" class="block text-sm transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">二叉树的层序遍历</a></li><li><a href="/jeanes/practice/magic-network/" class="block text-sm transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">魔导传输网络</a></li><li><a href="/jeanes/practice/marisas-grimoire/" class="block text-sm transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">魔理沙的魔导书挑战</a></li><li><a href="/jeanes/practice/max-depth/" class="block text-sm transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">二叉树的最大深度</a></li><li><a href="/jeanes/practice/min-range-sum/" class="block text-sm transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">最小化两组极差之和</a></li><li><a href="/jeanes/practice/min-turn-count/" class="block text-sm transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">最少转向次数</a></li><li><a href="/jeanes/practice/non-overlapping-intervals/" class="block text-sm transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">统计不重叠区间数量</a></li><li><a href="/jeanes/practice/number-of-islands/" class="block text-sm transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">岛屿数量</a></li><li><a href="/jeanes/practice/pan-si-dong-path/" class="block text-sm transition-colors text-[rgb(var(--color-fg))]">盘丝洞灵气路径</a></li><li><a href="/jeanes/practice/permutations/" class="block text-sm transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">全排列</a></li><li><a href="/jeanes/practice/preorder-traversal/" class="block text-sm transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">二叉树的前序遍历</a></li><li><a href="/jeanes/practice/purchase-plan/" class="block text-sm transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">采购方案（背包计数）</a></li><li><a href="/jeanes/practice/symmetric-tree/" class="block text-sm transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">对称二叉树</a></li><li><a href="/jeanes/practice/two-sum-ii/" class="block text-sm transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">两数之和 II - 输入有序数组</a></li><li><a href="/jeanes/practice/unique-paths/" class="block text-sm transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">不同路径</a></li><li><a href="/jeanes/practice/version-sort/" class="block text-sm transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">版本号排序</a></li></ul></div></div></aside><article class="min-w-0 space-y-6"><header class="card p-6"><div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div><p class="text-xs uppercase tracking-[0.24em] text-[rgb(var(--color-muted))]">中等</p><h1 class="text-3xl font-bold mt-3">盘丝洞灵气路径</h1></div><div class="flex flex-wrap gap-2"><span class="border border-[rgb(var(--color-border))] px-3 py-1 text-[11px] text-[rgb(var(--color-muted))]">二叉树</span><span class="border border-[rgb(var(--color-border))] px-3 py-1 text-[11px] text-[rgb(var(--color-muted))]">DFS</span><span class="border border-[rgb(var(--color-border))] px-3 py-1 text-[11px] text-[rgb(var(--color-muted))]">路径</span></div></div></header><div class="space-y-4"><h2 id="题目描述">题目描述</h2>
+<p>整座洞穴呈二叉树结构，每个结点是一间石室，石室中藏有灵气结晶（整数，可正可负，零值视为非负）。</p>
+<p>天命人从根石室出发，寻找通往叶子石室的路径收集灵气。但盘丝洞有毒瘴禁制：<strong>路径上不允许出现连续两个或以上灵气值为负的石室</strong>。</p>
+<p>叶子石室的定义：左右子结点均为空的结点。</p>
+<p>请实现一个函数，在一遍遍历中同时计算以下三个指标：</p>
+<ol>
+<li>合法路径的最大灵气和</li>
+<li>是否存在合法路径和 ≥ 给定阈值</li>
+<li>合法路径的总数</li>
+</ol>
+<p><strong>数据范围：</strong></p>
+<ul>
+<li>节点数 0 ≤ n ≤ 10⁵</li>
+<li>节点值 -100 ≤ val ≤ 100</li>
+<li>树深度 ≤ 10⁴</li>
+<li>阈值 -10⁹ ≤ threshold ≤ 10⁹</li>
+<li>空树（n=0）返回 [-2147483648, 0, 0]</li>
+</ul>
+<h2 id="示例">示例</h2>
+<p><strong>输入：</strong> <code>{10,-5,20,#,8,-6,15},40</code></p>
+<p>二叉树结构：</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="plaintext"><code><span class="line"><span>        10</span></span>
+<span class="line"><span>       /  \</span></span>
+<span class="line"><span>     -5   20</span></span>
+<span class="line"><span>       \  / \</span></span>
+<span class="line"><span>       8 -6 15</span></span></code></pre>
+<p><strong>输出：</strong> <code>[45,1,3]</code></p>
+<p><strong>说明：</strong> 从根到叶子共 3 条路径：</p>
+<ul>
+<li>10 → -5 → 8，和 = 13，负节点不连续，合法</li>
+<li>10 → 20 → -6，和 = 24，负节点不连续，合法</li>
+<li>10 → 20 → 15，和 = 45，无负节点，合法</li>
+</ul>
+<p>最大合法路径和 = 45，存在路径和 ≥ 40 → 1，合法路径数 = 3。</p>
+<h2 id="解题思路">解题思路</h2>
+<p><strong>核心思路：DFS 递归，维护连续负节点计数</strong></p>
+<p>从根开始 DFS，递归传递三个状态：</p>
+<ul>
+<li><code>curSum</code>：当前路径累加和</li>
+<li><code>negCount</code>：当前路径连续负节点的个数</li>
+</ul>
+<p>递归规则：</p>
+<ol>
+<li>累加当前节点的值</li>
+<li>若当前节点值为负，<code>negCount++</code>；否则 <code>negCount = 0</code></li>
+<li>若 <code>negCount &gt;= 2</code>，立即剪枝（禁制触发，此路径非法）</li>
+<li>若到达叶子节点（无左右子节点），统计结果</li>
+<li>否则继续向左右子节点递归</li>
+</ol>
+<p><strong>迭代解法（栈模拟DFS）：</strong> 用显式栈替代递归，避免深层递归导致的栈溢出问题。栈中每个元素保存 <code>[node, curSum, negCount]</code>。</p>
+<h2 id="代码实现">代码实现</h2>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="javascript"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">function</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> pathCal</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">root</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">threshold</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">root) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">-</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">2147483648</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">];</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    let</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> maxVal </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> -</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">Infinity</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    let</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> pathCount </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    let</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> hasGe </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    function</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> dfs</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">node</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">curSum</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">negCount</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        curSum </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">+=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> node.val;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (node.val </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            negCount</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">++</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">else</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            negCount </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">        // 禁制触发：连续两个负节点，剪枝</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (negCount </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">>=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 2</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">        // 到达叶子节点，统计结果</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">node.left </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">&#x26;&#x26;</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> !</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">node.right) {</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            pathCount</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">++</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">            if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (curSum </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> maxVal) maxVal </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> curSum;</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">            if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (curSum </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">>=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> threshold) hasGe </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">            return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (node.left) </span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">dfs</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.left, curSum, negCount);</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (node.right) </span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">dfs</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.right, curSum, negCount);</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">    dfs</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(root, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">);</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [maxVal </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">===</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> -</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">Infinity</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> ?</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> -</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">2147483648</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> :</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> maxVal, hasGe, pathCount];</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">/**</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"> * 迭代版（栈模拟DFS），避免深层递归栈溢出</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"> */</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">function</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> pathCalStack</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">root</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">threshold</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">root) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">-</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">2147483648</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">];</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    let</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> maxVal </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> -</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">Infinity</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    let</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> pathCount </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    let</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> hasGe </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> stack</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [[root, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">]];</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    while</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (stack.</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">length</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        const</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">node</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">parentSum</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">parentNeg</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> stack.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">pop</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">();</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> curSum</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> parentSum </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">+</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> node.val;</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> negCount</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> node.val </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> ?</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> parentNeg </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">+</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> :</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (negCount </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">>=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 2</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">continue</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">node.left </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">&#x26;&#x26;</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> !</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">node.right) {</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            pathCount</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">++</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">            if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (curSum </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> maxVal) maxVal </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> curSum;</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">            if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (curSum </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">>=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> threshold) hasGe </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">            continue</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (node.right) stack.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">([node.right, curSum, negCount]);</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (node.left) stack.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">([node.left, curSum, negCount]);</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [maxVal </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">===</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> -</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">Infinity</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> ?</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> -</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">2147483648</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> :</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> maxVal, hasGe, pathCount];</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre>
+<h2 id="复杂度分析">复杂度分析</h2>
+<ul>
+<li><strong>时间复杂度：</strong> O(n)，每个节点最多访问一次，剪枝操作可减少无效路径的探索。</li>
+<li><strong>空间复杂度：</strong> O(h)，其中 h 为树的高度。递归版为调用栈深度，迭代版为显式栈大小。h ≤ 10⁴。</li>
+</ul>
+<section id="sample" class="card p-5"><div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"><div><h2 class="text-base font-semibold mb-2">示例输入 / 输出</h2><p class="text-sm leading-7 text-[rgb(var(--color-muted))]">下面给出一组输入输出示例，便于对照题意与结果。</p></div><div class="flex flex-wrap gap-2 text-[11px] text-[rgb(var(--color-muted))]"><span class="border border-[rgb(var(--color-border))] px-2 py-1">编号 pan-si-dong-path</span><span class="border border-[rgb(var(--color-border))] px-2 py-1">难度 中等</span></div></div><div class="mt-4 grid gap-4 sm:grid-cols-2"><div class="border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-4"><p class="text-[rgb(var(--color-muted))] text-xs uppercase tracking-[0.24em] mb-2">输入</p><pre class="whitespace-pre-wrap text-sm text-[rgb(var(--color-fg))]">{10,-5,20,#,8,-6,15},40</pre></div><div class="border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-4"><p class="text-[rgb(var(--color-muted))] text-xs uppercase tracking-[0.24em] mb-2">输出</p><pre class="whitespace-pre-wrap text-sm text-[rgb(var(--color-fg))]">[45,1,3]</pre></div></div></section></div></article><aside class="hidden xl:block"><nav class="sticky top-20" id="toc-nav"><div class="card p-4"><h4 class="text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mb-3">本页目录</h4><ul class="space-y-2"><li><a href="#题目描述" class="block text-sm text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors">题目描述</a></li><li><a href="#示例" class="block text-sm text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors">示例</a></li><li><a href="#解题思路" class="block text-sm text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors">解题思路</a></li><li><a href="#代码实现" class="block text-sm text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors">代码实现</a></li><li><a href="#复杂度分析" class="block text-sm text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors">复杂度分析</a></li><li><a href="#sample" class="block text-sm text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors">示例输入 / 输出</a></li></ul></div></nav></aside></div><div class="mobile-toc-root"><div id="toc-overlay" class="
+    fixed inset-0 z-[9999] opacity-0 pointer-events-none
+    transition-opacity duration-200
+  " style="background: rgba(0,0,0,0.4)" aria-hidden="true"></div><div id="toc-drawer" class="
+    fixed inset-x-0 bottom-0 z-[10000]
+    bg-[rgb(var(--color-card))] shadow-2xl
+    translate-y-full transition-transform duration-200 ease-out
+    min-h-[30vh] max-h-[65vh] overflow-y-auto
+    border-t border-[rgb(var(--color-border))]
+  "><div class="sticky top-0 bg-[rgb(var(--color-card))] flex border-b border-[rgb(var(--color-border))]"><button id="toc-tab-article" class="toc-tab-btn flex-1 py-2.5 text-xs font-semibold border-b-2 transition-colors text-[rgb(var(--color-fg))] border-[rgb(var(--color-accent))]">本页目录</button><button id="toc-tab-list" class="toc-tab-btn flex-1 py-2.5 text-xs font-semibold border-b-2 transition-colors text-[rgb(var(--color-muted))] border-transparent">题目目录</button><button id="toc-close" class="px-3 py-2.5 text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors" aria-label="关闭目录"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button></div><div id="toc-panel-article" class="px-4 py-3"><ul class="space-y-0 border-l border-[rgb(var(--color-border))]"><li><a href="#题目描述" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc="题目描述">题目描述</a></li><li><a href="#示例" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc="示例">示例</a></li><li><a href="#解题思路" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc="解题思路">解题思路</a></li><li><a href="#代码实现" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc="代码实现">代码实现</a></li><li><a href="#复杂度分析" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc="复杂度分析">复杂度分析</a></li><li><a href="#sample" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc="sample">示例输入 / 输出</a></li></ul></div><div id="toc-panel-list" class="px-4 py-3 hidden"><div><a href="/jeanes/practice?tab=library" class="block text-xs font-semibold text-[rgb(var(--color-muted))] mb-2 hover:text-[rgb(var(--color-fg))] transition-colors">← 题库首页</a><ul class="space-y-0 border-l border-[rgb(var(--color-border))]"><li><a href="/jeanes/practice/alice-doll-magic/" class="block text-[13px] py-1.5 pl-2.5 transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">爱丽丝的人偶符法</a></li><li><a href="/jeanes/practice/climbing-stairs/" class="block text-[13px] py-1.5 pl-2.5 transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">爬楼梯</a></li><li><a href="/jeanes/practice/coin-change/" class="block text-[13px] py-1.5 pl-2.5 transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">零钱兑换</a></li><li><a href="/jeanes/practice/course-schedule/" class="block text-[13px] py-1.5 pl-2.5 transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">课程表</a></li><li><a href="/jeanes/practice/dependency-detection/" class="block text-[13px] py-1.5 pl-2.5 transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">依赖关系检测与版本更新</a></li><li><a href="/jeanes/practice/level-order/" class="block text-[13px] py-1.5 pl-2.5 transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">二叉树的层序遍历</a></li><li><a href="/jeanes/practice/magic-network/" class="block text-[13px] py-1.5 pl-2.5 transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">魔导传输网络</a></li><li><a href="/jeanes/practice/marisas-grimoire/" class="block text-[13px] py-1.5 pl-2.5 transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">魔理沙的魔导书挑战</a></li><li><a href="/jeanes/practice/max-depth/" class="block text-[13px] py-1.5 pl-2.5 transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">二叉树的最大深度</a></li><li><a href="/jeanes/practice/min-range-sum/" class="block text-[13px] py-1.5 pl-2.5 transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">最小化两组极差之和</a></li><li><a href="/jeanes/practice/min-turn-count/" class="block text-[13px] py-1.5 pl-2.5 transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">最少转向次数</a></li><li><a href="/jeanes/practice/non-overlapping-intervals/" class="block text-[13px] py-1.5 pl-2.5 transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">统计不重叠区间数量</a></li><li><a href="/jeanes/practice/number-of-islands/" class="block text-[13px] py-1.5 pl-2.5 transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">岛屿数量</a></li><li><a href="/jeanes/practice/pan-si-dong-path/" class="block text-[13px] py-1.5 pl-2.5 transition-colors text-[rgb(var(--color-accent))] font-medium">盘丝洞灵气路径</a></li><li><a href="/jeanes/practice/permutations/" class="block text-[13px] py-1.5 pl-2.5 transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">全排列</a></li><li><a href="/jeanes/practice/preorder-traversal/" class="block text-[13px] py-1.5 pl-2.5 transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">二叉树的前序遍历</a></li><li><a href="/jeanes/practice/purchase-plan/" class="block text-[13px] py-1.5 pl-2.5 transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">采购方案（背包计数）</a></li><li><a href="/jeanes/practice/symmetric-tree/" class="block text-[13px] py-1.5 pl-2.5 transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">对称二叉树</a></li><li><a href="/jeanes/practice/two-sum-ii/" class="block text-[13px] py-1.5 pl-2.5 transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">两数之和 II - 输入有序数组</a></li><li><a href="/jeanes/practice/unique-paths/" class="block text-[13px] py-1.5 pl-2.5 transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">不同路径</a></li><li><a href="/jeanes/practice/version-sort/" class="block text-[13px] py-1.5 pl-2.5 transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">版本号排序</a></li></ul></div></div></div><button id="toc-fab" class="
+    fixed right-4 bottom-20 z-[9998]
+    w-10 h-10 border border-[rgb(var(--color-border))]
+    bg-[rgb(var(--color-card))]
+    flex items-center justify-center
+    transition-all duration-200 active:scale-95
+  " aria-label="打开目录"><svg class="w-4 h-4 text-[rgb(var(--color-fg))]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path></svg></button></div><script type="module">(function(){let e=document.getElementById(`toc-fab`),t=document.getElementById(`toc-drawer`),n=document.getElementById(`toc-overlay`),r=document.getElementById(`toc-close`);if(!e||!t||!n)return;let i=Array.from(document.querySelectorAll(`.toc-tab-btn`)),a=document.querySelector(`body > header`);function o(){return a?a.offsetHeight:56}function s(e){if(!e)return;let t=document.getElementById(e);if(!t)return;let n=t.getBoundingClientRect().top+window.scrollY-o()-16;window.scrollTo({top:n,behavior:`smooth`})}function c(e){i.forEach((t,n)=>{let r=n===e;r?(t.classList.add(`text-[rgb(var(--color-fg))]`,`border-[rgb(var(--color-accent))]`),t.classList.remove(`text-[rgb(var(--color-muted))]`,`border-transparent`)):(t.classList.remove(`text-[rgb(var(--color-fg))]`,`border-[rgb(var(--color-accent))]`),t.classList.add(`text-[rgb(var(--color-muted))]`,`border-transparent`));let i=t.id.replace(`toc-tab-`,``),a=document.getElementById(`toc-panel-${i}`);a&&a.classList.toggle(`hidden`,!r)})}i.forEach((e,t)=>{e.addEventListener(`click`,()=>c(t))});function l(){t.classList.remove(`translate-y-full`),n.classList.remove(`opacity-0`,`pointer-events-none`),n.classList.add(`opacity-100`),e.classList.add(`opacity-0`,`pointer-events-none`),document.body.style.overflow=`hidden`}function u(){t.classList.add(`translate-y-full`),n.classList.add(`opacity-0`,`pointer-events-none`),n.classList.remove(`opacity-100`),e.classList.remove(`opacity-0`,`pointer-events-none`),document.body.style.overflow=``}e.addEventListener(`click`,l),n.addEventListener(`click`,u),r?.addEventListener(`click`,u),t.querySelectorAll(`a[data-toc]`).forEach(e=>{e.addEventListener(`click`,t=>{t.preventDefault();let n=e.getAttribute(`data-toc`)||e.getAttribute(`href`)?.replace(`#`,``)||null;u(),setTimeout(()=>s(n),250)})})})();</script></main><footer class="border-t border-[rgb(var(--color-border))] bg-[rgb(var(--color-card))] relative z-[1]"><div class="mx-auto px-4 sm:px-6 py-4 max-w-7xl"><div class="flex flex-col sm:flex-row items-center justify-between gap-1.5 text-xs text-[rgb(var(--color-muted))]"><p>&copy; 2026 Jeanes Blog</p><div class="flex items-center gap-4"><a href="/jeanes/rss.xml" class="hover:text-[rgb(var(--color-fg))] transition-colors">RSS</a><a href="/jeanes/blog" class="hover:text-[rgb(var(--color-fg))] transition-colors">博客</a><a href="/jeanes/about" class="hover:text-[rgb(var(--color-fg))] transition-colors">关于</a></div></div></div></footer></body><script>
+    // 鼠标点击波纹效果
+    (function() {
+      document.addEventListener('click', function(e) {
+        if (e.target.closest('button') || e.target.closest('a') || e.target.closest('input') || e.target.closest('textarea')) return;
+
+        const ripple = document.createElement('div');
+        ripple.className = 'click-ripple';
+        const size = 80;
+        ripple.style.width = size + 'px';
+        ripple.style.height = size + 'px';
+        ripple.style.left = e.clientX + 'px';
+        ripple.style.top = e.clientY + 'px';
+        document.body.appendChild(ripple);
+
+        ripple.addEventListener('animationend', function() {
+          ripple.remove();
+        });
+      });
+    })();
+  </script><script>
+    // Canvas 粒子背景
+    (function() {
+      const canvas = document.getElementById('bg-particles');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      let w, h;
+      let mouseX = -999, mouseY = -999;
+      let mouseActive = false;
+
+      function isDark() {
+        return document.documentElement.classList.contains('dark');
+      }
+
+      function getPalette() {
+        if (isDark()) {
+          return [
+            { r: 190, g: 190, b: 200 },
+            { r: 160, g: 165, b: 180 },
+            { r: 210, g: 210, b: 220 },
+            { r: 150, g: 155, b: 170 },
+            { r: 180, g: 180, b: 195 },
+          ];
+        } else {
+          return [
+            { r: 170, g: 170, b: 175 },
+            { r: 190, g: 190, b: 195 },
+            { r: 155, g: 155, b: 160 },
+            { r: 180, g: 182, b: 188 },
+            { r: 165, g: 168, b: 173 },
+          ];
+        }
+      }
+
+      function resize() {
+        w = window.innerWidth;
+        h = Math.min(window.innerHeight * 0.45, 600);
+        canvas.width = w * (window.devicePixelRatio || 1);
+        canvas.height = h * (window.devicePixelRatio || 1);
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.scale(window.devicePixelRatio || 1, window.devicePixelRatio || 1);
+      }
+
+      function createParticle() {
+        const palette = getPalette();
+        const color = palette[Math.floor(Math.random() * palette.length)];
+        return {
+          x: Math.random() * w,
+          y: Math.random() * h,
+          baseX: 0, baseY: 0,
+          r: Math.random() * 28 + 8,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: (Math.random() - 0.5) * 0.3,
+          color: color,
+          alpha: isDark() ? Math.random() * 0.18 + 0.10 : Math.random() * 0.16 + 0.08,
+          phaseX: Math.random() * Math.PI * 2,
+          phaseY: Math.random() * Math.PI * 2,
+          freqX: Math.random() * 0.0015 + 0.0006,
+          freqY: Math.random() * 0.0015 + 0.0006,
+          ampX: Math.random() * 0.45 + 0.12,
+          ampY: Math.random() * 0.45 + 0.12,
+          maxDist: Math.random() * 80 + 60,
+        };
+      }
+
+      function initParticles() {
+        resize();
+        const count = Math.max(Math.floor((w * h) / 11000), 35);
+        particles = [];
+        for (let i = 0; i < count; i++) {
+          const p = createParticle();
+          p.baseX = p.x;
+          p.baseY = p.y;
+          particles.push(p);
+        }
+      }
+
+      let time = 0;
+      gsap.ticker.add(() => {
+        time += gsap.ticker.deltaRatio(60);
+
+        ctx.clearRect(0, 0, w, h);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+
+          const dx = Math.sin(time * p.freqX + p.phaseX) * p.ampX;
+          const dy = Math.cos(time * p.freqY + p.phaseY) * p.ampY;
+
+          p.x += p.vx + dx * 0.25;
+          p.y += p.vy + dy * 0.25;
+
+          if (mouseActive) {
+            const mx = mouseX - p.x;
+            const my = mouseY - p.y;
+            const dist = Math.sqrt(mx * mx + my * my);
+            const influenceR = 180;
+            if (dist < influenceR) {
+              const force = (1 - dist / influenceR) * 1.5;
+              const angle = Math.atan2(my, mx);
+              p.x += Math.cos(angle) * force;
+              p.y += Math.sin(angle) * force;
+            }
+          }
+
+          const margin = p.r;
+          if (p.x < -margin) p.x = w + margin;
+          if (p.x > w + margin) p.x = -margin;
+          if (p.y < -margin) p.y = h + margin;
+          if (p.y > h - margin) {
+            p.y = h - margin;
+            p.vy *= -0.5;
+          }
+
+          const fadeZone = h * 0.18;
+          const fadeStart = h - fadeZone;
+          const fadeRatio = p.y > fadeStart ? Math.max(0, 1 - (p.y - fadeStart) / fadeZone) : 1;
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const q = particles[j];
+            const dx2 = p.x - q.x;
+            const dy2 = p.y - q.y;
+            const dist = Math.sqrt(dx2 * dx2 + dy2 * dy2);
+            const maxDist = p.maxDist;
+            if (dist < maxDist) {
+              const qFadeStart = h - fadeZone;
+              const qFadeRatio = q.y > qFadeStart ? Math.max(0, 1 - (q.y - qFadeStart) / fadeZone) : 1;
+              const combinedFade = Math.min(fadeRatio, qFadeRatio);
+              const lineAlpha = (1 - dist / maxDist) * 0.10 * combinedFade;
+              const { r, g, b } = p.color;
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.strokeStyle = `rgba(${r},${g},${b},${lineAlpha})`;
+              ctx.lineWidth = 0.7;
+              ctx.stroke();
+            }
+          }
+        }
+
+        for (const p of particles) {
+          const fadeZone = h * 0.18;
+          const fadeStart = h - fadeZone;
+          const fadeRatio = p.y > fadeStart ? Math.max(0, 1 - (p.y - fadeStart) / fadeZone) : 1;
+
+          const gradient = ctx.createRadialGradient(p.x, p.y, p.r * 0.08, p.x, p.y, p.r);
+          const { r, g, b } = p.color;
+          const a = p.alpha * fadeRatio;
+          gradient.addColorStop(0, `rgba(${r},${g},${b},${a * 1.8})`);
+          gradient.addColorStop(0.35, `rgba(${r},${g},${b},${a * 1.2})`);
+          gradient.addColorStop(0.7, `rgba(${r},${g},${b},${a * 0.4})`);
+          gradient.addColorStop(1, `rgba(${r},${g},${b},0)`);
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = gradient;
+          ctx.fill();
+        }
+      });
+
+      function onThemeChange() {
+        const palette = getPalette();
+        for (const p of particles) {
+          p.color = palette[Math.floor(Math.random() * palette.length)];
+          p.alpha = isDark()
+            ? Math.random() * 0.20 + 0.10
+            : Math.random() * 0.18 + 0.08;
+        }
+      }
+
+      const observer = new MutationObserver(function(mutations) {
+        for (const m of mutations) {
+          if (m.attributeName === 'class') {
+            onThemeChange();
+            break;
+          }
+        }
+      });
+      observer.observe(document.documentElement, { attributes: true });
+
+      document.addEventListener('mousemove', function(e) {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        if (e.clientY < window.innerHeight * 0.45) {
+          mouseActive = true;
+        } else {
+          mouseActive = false;
+        }
+      });
+      document.addEventListener('mouseleave', function() {
+        mouseActive = false;
+      });
+
+      window.addEventListener('resize', initParticles);
+
+      initParticles();
+    })();
+  </script><script>
+    // 移动端汉堡菜单
+    (function() {
+      const btn = document.getElementById('mobile-menu-btn');
+      const menu = document.getElementById('mobile-menu');
+      if (!btn || !menu) return;
+      btn.addEventListener('click', () => {
+        menu.classList.toggle('hidden');
+      });
+      menu.querySelectorAll('a').forEach((a) => {
+        a.addEventListener('click', () => menu.classList.add('hidden'));
+      });
+    })();
+  </script><script>
+    // Monaco Editor 初始化（AMD loader，本地资源，轮询等待 loader 就绪）
+    (function() {
+      var __monacoVs = document.body.getAttribute('data-monaco-vs') || '/monaco-editor/min/vs';
+      var blocks = document.querySelectorAll('.monaco-code-block');
+      if (!blocks.length) return;
+
+      var MAX_WAIT = 10000;
+      var INTERVAL = 80;
+      var waited = 0;
+
+      function tryInit() {
+        if (typeof require === 'undefined') {
+          waited += INTERVAL;
+          if (waited < MAX_WAIT) { setTimeout(tryInit, INTERVAL); }
+          return;
+        }
+
+        require.config({
+          paths: { vs: __monacoVs }
+        });
+
+        require(['vs/editor/editor.main'], function() {
+          function getTheme() {
+            return document.documentElement.classList.contains('dark') ? 'vs-dark' : 'vs';
+          }
+
+          blocks.forEach(function(block) {
+            if (block._monacoDone) return;
+            block._monacoDone = true;
+
+            var lang = block.getAttribute('data-lang') || 'plaintext';
+            var codeEl = block.querySelector('code');
+            var rawCode = codeEl ? codeEl.textContent || '' : '';
+            var lineCount = rawCode.split('\n').length;
+            var editorHeight = Math.max(lineCount * 22 + 24, 80);
+
+            var editorDiv = document.createElement('div');
+            editorDiv.style.width = '100%';
+            editorDiv.style.height = editorHeight + 'px';
+            block.innerHTML = '';
+            block.appendChild(editorDiv);
+
+            var editor = monaco.editor.create(editorDiv, {
+              value: rawCode,
+              language: lang,
+              theme: getTheme(),
+              readOnly: true,
+              minimap: { enabled: false },
+              lineNumbers: 'on',
+              scrollBeyondLastLine: false,
+              automaticLayout: true,
+              fontSize: 13,
+              lineHeight: 22,
+              padding: { top: 12, bottom: 12 },
+              folding: true,
+              renderLineHighlight: 'none',
+              contextmenu: false,
+              glyphMargin: false,
+              overviewRulerLanes: 0,
+              hideCursorInOverviewRuler: true,
+              overviewRulerBorder: false,
+              scrollbar: {
+                vertical: 'auto',
+                horizontal: 'auto',
+                useShadows: false,
+                verticalScrollbarSize: 8,
+                horizontalScrollbarSize: 8,
+              },
+            });
+
+            block._monacoEditor = editor;
+          });
+
+          // 主题切换
+          new MutationObserver(function(mutations) {
+            for (var i = 0; i < mutations.length; i++) {
+              if (mutations[i].attributeName === 'class') {
+                var theme = getTheme();
+                document.querySelectorAll('.monaco-code-block').forEach(function(b) {
+                  if (b._monacoEditor) b._monacoEditor.updateOptions({ theme: theme });
+                });
+                break;
+              }
+            }
+          }).observe(document.documentElement, { attributes: true });
+        });
+      }
+
+      tryInit();
+    })();
+  </script></html><script type="module">(function(){let e=document.querySelectorAll(`#toc-nav a[href^="#"]`),t=document.querySelector(`body > header`);function n(){return t?t.offsetHeight:56}function r(e){if(!e)return;let t=e.replace(`#`,``),r=document.getElementById(t);if(!r)return;let i=r.getBoundingClientRect().top+window.scrollY-n()-16;window.scrollTo({top:i,behavior:`smooth`})}e.forEach(e=>{e.addEventListener(`click`,t=>{t.preventDefault(),r(e.getAttribute(`href`))})});let i=Array.from(document.querySelectorAll(`section[id]`)),a=new IntersectionObserver(e=>{e.forEach(e=>{let t=document.querySelector(`a[href="#${e.target.id}"]`);t&&(e.isIntersecting?t.classList.add(`!text-[rgb(var(--color-accent))]`):t.classList.remove(`!text-[rgb(var(--color-accent))]`))})},{rootMargin:`-80px 0px -70% 0px`,threshold:0});i.forEach(e=>a.observe(e))})();</script>

@@ -1,29 +1,26 @@
 ---
 import BlogLayout from '../../layouts/BlogLayout.astro';
-import { algorithmArticles } from '../../data/algorithm';
-import { practiceProblems } from '../../data/practice';
-import CodeBlock from '../../components/MonacoCodeBlock.astro';
+import { getCollection, render } from 'astro:content';
 import SharePost from '../../components/SharePost.astro';
 import MobileTOC from '../../components/MobileTOC.astro';
 import { to } from '../../utils/base';
 
+const algorithmArticles = await getCollection('algorithm');
+const practiceProblems = await getCollection('practice');
+
 const firstArticle = algorithmArticles[0];
-const articleToc = firstArticle.sections.map((s) => ({ id: s.id, title: s.title }));
-const relatedProblems = firstArticle.relatedProblems
-  .map((ps) => practiceProblems.find((p) => p.slug === ps))
-  .filter(Boolean);
+const { Content: FirstArticleContent, headings: articleHeadings } = await render(firstArticle);
+const articleToc = articleHeadings.filter(h => h.depth === 2 || h.depth === 3);
+const relatedProblems = practiceProblems.filter(p =>
+  firstArticle.data.relatedProblems?.includes(p.id.replace(/\.(md|mdx)$/, ''))
+);
 
 const firstProblem = practiceProblems[0];
-const codeExamples = firstProblem.codeExamples ?? [];
-const problemSections = firstProblem.sections ?? [{ id: 'description', title: '题目描述', content: firstProblem.content }];
-const problemTocItems = [
-  ...problemSections.map((s) => ({ id: s.id, title: s.title })),
-  { id: 'sample', title: '示例输入 / 输出' },
-  ...(codeExamples.length ? [{ id: 'code-example', title: '代码示例' }] : []),
-];
+const { Content: FirstProblemContent, headings: problemHeadings } = await render(firstProblem);
+const problemTocItems = problemHeadings.filter(h => h.depth === 2 || h.depth === 3);
 
 const relatedArticlesForProblem = algorithmArticles.filter((a) =>
-  a.relatedProblems.includes(firstProblem.slug)
+  a.data.relatedProblems?.includes(firstProblem.id.replace(/\.(md|mdx)$/, ''))
 );
 ---
 
@@ -48,8 +45,8 @@ const relatedArticlesForProblem = algorithmArticles.filter((a) =>
             <ul class="space-y-2">
               {algorithmArticles.map((a) => (
                 <li>
-                  <a href={to(`/practice/algorithm/${a.slug}/`)} class:list={["block text-sm transition-colors", a.slug === firstArticle.slug ? "text-[rgb(var(--color-accent))] font-medium" : "text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]"]}>
-                    {a.title}
+                  <a href={to(`/practice/algorithm/${a.id.replace(/\.(md|mdx)$/, '')}/`)} class:list={["block text-sm transition-colors", a.id === firstArticle.id ? "text-[rgb(var(--color-accent))] font-medium" : "text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]"]}>
+                    {a.data.title}
                   </a>
                 </li>
               ))}
@@ -61,25 +58,20 @@ const relatedArticlesForProblem = algorithmArticles.filter((a) =>
       <article class="min-w-0">
         <header class="mb-8">
           <p class="text-xs uppercase tracking-[0.24em] text-[rgb(var(--color-muted))] mb-2">算法</p>
-          <h1 class="text-2xl md:text-3xl font-bold tracking-tight leading-tight mb-2">{firstArticle.title}</h1>
+          <h1 class="text-2xl md:text-3xl font-bold tracking-tight leading-tight mb-2">{firstArticle.data.title}</h1>
           <div class="flex items-center gap-2 text-xs text-[rgb(var(--color-muted))] flex-wrap">
-            <time datetime={firstArticle.pubDate}>{new Date(firstArticle.pubDate).toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' })}</time>
-            <div class="ml-auto"><SharePost title={firstArticle.title} url={new URL(Astro.url.pathname, Astro.site).href} inline /></div>
+            <time datetime={firstArticle.data.pubDate.toISOString()}>{firstArticle.data.pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' })}</time>
+            <div class="ml-auto"><SharePost title={firstArticle.data.title} url={new URL(Astro.url.pathname, Astro.site).href} inline /></div>
           </div>
-          {firstArticle.tags.length > 0 && (
+          {firstArticle.data.tags.length > 0 && (
             <div class="flex flex-wrap items-center gap-1.5 mt-3">
-              {firstArticle.tags.map((tag: string) => (<span class="inline-block px-2 py-0.5 text-[11px] border border-[rgb(var(--color-border))] text-[rgb(var(--color-muted))]">{tag}</span>))}
+              {firstArticle.data.tags.map((tag: string) => (<span class="inline-block px-2 py-0.5 text-[11px] border border-[rgb(var(--color-border))] text-[rgb(var(--color-muted))]">{tag}</span>))}
             </div>
           )}
         </header>
 
         <div class="space-y-6">
-          {firstArticle.sections.map((section) => (
-            <section id={section.id} class="card p-5">
-              <h2 class="text-base font-semibold mb-3">{section.title}</h2>
-              <div class="text-sm leading-7 text-[rgb(var(--color-muted))] whitespace-pre-line">{section.content}</div>
-            </section>
-          ))}
+          <FirstArticleContent />
         </div>
 
         {relatedProblems.length > 0 && (
@@ -88,8 +80,8 @@ const relatedArticlesForProblem = algorithmArticles.filter((a) =>
             <p class="text-sm text-[rgb(var(--color-muted))] mb-4">以下题目与本文知识点相关，可以跳转到题库练习：</p>
             <div class="space-y-2">
               {relatedProblems.map((problem) => (
-                <a href={to(`/practice/${problem.slug}/`)} class="flex items-center justify-between gap-3 px-3 py-2 border border-[rgb(var(--color-border))] hover:border-[rgb(var(--color-accent))] transition-colors">
-                  <div class="min-w-0"><div class="flex items-center gap-2 flex-wrap"><span class="text-[11px] uppercase tracking-[0.24em] text-[rgb(var(--color-muted))]">{problem.difficulty}</span><span class="text-sm font-medium text-[rgb(var(--color-fg))] truncate">{problem.title}</span></div><p class="mt-0.5 text-xs text-[rgb(var(--color-muted))] truncate">{problem.description}</p></div>
+                <a href={to(`/practice/${problem.id.replace(/\.(md|mdx)$/, '')}/`)} class="flex items-center justify-between gap-3 px-3 py-2 border border-[rgb(var(--color-border))] hover:border-[rgb(var(--color-accent))] transition-colors">
+                  <div class="min-w-0"><div class="flex items-center gap-2 flex-wrap"><span class="text-[11px] uppercase tracking-[0.24em] text-[rgb(var(--color-muted))]">{problem.data.difficulty}</span><span class="text-sm font-medium text-[rgb(var(--color-fg))] truncate">{problem.data.title}</span></div><p class="mt-0.5 text-xs text-[rgb(var(--color-muted))] truncate">{problem.data.description}</p></div>
                   <span class="shrink-0 text-[11px] text-[rgb(var(--color-muted))]">→</span>
                 </a>
               ))}
@@ -99,7 +91,7 @@ const relatedArticlesForProblem = algorithmArticles.filter((a) =>
 
         {algorithmArticles.length > 1 && (
           <nav class="mt-10 text-right">
-            <a href={to(`/practice/algorithm/${algorithmArticles[1].slug}/`)} class="inline-flex items-center gap-1 text-xs text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors">下一篇 → {algorithmArticles[1].title}</a>
+            <a href={to(`/practice/algorithm/${algorithmArticles[1].id.replace(/\.(md|mdx)$/, '')}/`)} class="inline-flex items-center gap-1 text-xs text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors">下一篇 → {algorithmArticles[1].data.title}</a>
           </nav>
         )}
       </article>
@@ -110,7 +102,7 @@ const relatedArticlesForProblem = algorithmArticles.filter((a) =>
             <h4 class="text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mb-3">本页目录</h4>
             <ul class="space-y-0 border-l border-[rgb(var(--color-border))]">
               {articleToc.map((item) => (
-                <li><a href={`#${item.id}`} class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-2.5 border-l-2 border-transparent -ml-px" data-toc={item.id}>{item.title}</a></li>
+                <li><a href={`#${item.slug}`} class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-2.5 border-l-2 border-transparent -ml-px" data-toc={item.slug}>{item.text}</a></li>
               ))}
             </ul>
           </div>
@@ -128,14 +120,14 @@ const relatedArticlesForProblem = algorithmArticles.filter((a) =>
             <h2 class="text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mb-3">题目目录</h2>
             <ul class="space-y-2">
               {practiceProblems.map((item) => (
-                <li><a href={to(`/practice/${item.slug}/`)} class:list={["block text-sm transition-colors", { "text-[rgb(var(--color-accent))] font-medium": item.slug === firstProblem.slug, "text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]": item.slug !== firstProblem.slug }]}>{item.title}</a></li>
+                <li><a href={to(`/practice/${item.id.replace(/\.(md|mdx)$/, '')}/`)} class:list={["block text-sm transition-colors", { "text-[rgb(var(--color-accent))] font-medium": item.id === firstProblem.id, "text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]": item.id !== firstProblem.id }]}>{item.data.title}</a></li>
               ))}
             </ul>
             {relatedArticlesForProblem.length > 0 && (
               <>
                 <h2 class="text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mt-6 mb-3">相关算法</h2>
                 <ul class="space-y-2">
-                  {relatedArticlesForProblem.map((article) => (<li><a href={to(`/practice/algorithm/${article.slug}/`)} class="block text-sm text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors">{article.title}</a></li>))}
+                  {relatedArticlesForProblem.map((article) => (<li><a href={to(`/practice/algorithm/${article.id.replace(/\.(md|mdx)$/, '')}/`)} class="block text-sm text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors">{article.data.title}</a></li>))}
                 </ul>
               </>
             )}
@@ -146,68 +138,31 @@ const relatedArticlesForProblem = algorithmArticles.filter((a) =>
       <article class="min-w-0 space-y-6">
         <header class="card p-6">
           <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div><p class="text-xs uppercase tracking-[0.24em] text-[rgb(var(--color-muted))]">{firstProblem.difficulty}</p><h1 class="text-3xl font-bold mt-3">{firstProblem.title}</h1></div>
-            <div class="flex flex-wrap gap-2">{firstProblem.tags.map((tag) => (<span class="border border-[rgb(var(--color-border))] px-3 py-1 text-[11px] text-[rgb(var(--color-muted))]">{tag}</span>))}</div>
+            <div><p class="text-xs uppercase tracking-[0.24em] text-[rgb(var(--color-muted))]">{firstProblem.data.difficulty}</p><h1 class="text-3xl font-bold mt-3">{firstProblem.data.title}</h1></div>
+            <div class="flex flex-wrap gap-2">{firstProblem.data.tags.map((tag) => (<span class="border border-[rgb(var(--color-border))] px-3 py-1 text-[11px] text-[rgb(var(--color-muted))]">{tag}</span>))}</div>
           </div>
           {relatedArticlesForProblem.length > 0 && (
-            <div class="mt-4 pt-4 border-t border-[rgb(var(--color-border))]"><span class="text-xs text-[rgb(var(--color-muted))]">相关算法文章：</span>{relatedArticlesForProblem.map((article) => (<a href={to(`/practice/algorithm/${article.slug}/`)} class="ml-2 text-xs text-[rgb(var(--color-fg))] hover:text-[rgb(var(--color-muted))] transition-colors underline underline-offset-2">{article.title}</a>))}</div>
+            <div class="mt-4 pt-4 border-t border-[rgb(var(--color-border))]"><span class="text-xs text-[rgb(var(--color-muted))]">相关算法文章：</span>{relatedArticlesForProblem.map((article) => (<a href={to(`/practice/algorithm/${article.id.replace(/\.(md|mdx)$/, '')}/`)} class="ml-2 text-xs text-[rgb(var(--color-fg))] hover:text-[rgb(var(--color-muted))] transition-colors underline underline-offset-2">{article.data.title}</a>))}</div>
           )}
         </header>
 
         <div class="space-y-4">
-          {problemSections.map((section) => (
-            <section id={section.id} class="card p-5"><h2 class="text-base font-semibold mb-3">{section.title}</h2><p class="text-sm leading-7 text-[rgb(var(--color-muted))]">{section.content}</p></section>
-          ))}
+          <FirstProblemContent />
 
           <section id="sample" class="card p-5">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div><h2 class="text-base font-semibold mb-2">示例输入 / 输出</h2><p class="text-sm leading-7 text-[rgb(var(--color-muted))]">下面给出一组输入输出示例，便于对照题意与结果。</p></div>
-              <div class="flex flex-wrap gap-2 text-[11px] text-[rgb(var(--color-muted))]"><span class="border border-[rgb(var(--color-border))] px-2 py-1">编号 {firstProblem.id}</span><span class="border border-[rgb(var(--color-border))] px-2 py-1">难度 {firstProblem.difficulty}</span></div>
+              <div class="flex flex-wrap gap-2 text-[11px] text-[rgb(var(--color-muted))]"><span class="border border-[rgb(var(--color-border))] px-2 py-1">编号 {firstProblem.id.replace(/\.(md|mdx)$/, '')}</span><span class="border border-[rgb(var(--color-border))] px-2 py-1">难度 {firstProblem.data.difficulty}</span></div>
             </div>
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
-              <div class="border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-4"><p class="text-[rgb(var(--color-muted))] text-xs uppercase tracking-[0.24em] mb-2">输入</p><pre class="whitespace-pre-wrap text-sm text-[rgb(var(--color-fg))]">{firstProblem.sampleInput}</pre></div>
-              <div class="border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-4"><p class="text-[rgb(var(--color-muted))] text-xs uppercase tracking-[0.24em] mb-2">输出</p><pre class="whitespace-pre-wrap text-sm text-[rgb(var(--color-fg))]">{firstProblem.sampleOutput}</pre></div>
+              <div class="border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-4"><p class="text-[rgb(var(--color-muted))] text-xs uppercase tracking-[0.24em] mb-2">输入</p><pre class="whitespace-pre-wrap text-sm text-[rgb(var(--color-fg))]">{firstProblem.data.sampleInput}</pre></div>
+              <div class="border border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))] p-4"><p class="text-[rgb(var(--color-muted))] text-xs uppercase tracking-[0.24em] mb-2">输出</p><pre class="whitespace-pre-wrap text-sm text-[rgb(var(--color-fg))]">{firstProblem.data.sampleOutput}</pre></div>
             </div>
           </section>
-
-          {firstProblem.codeExamples && firstProblem.codeExamples.length > 0 && (
-            <section id="code-example" class="card p-5">
-              <details class="group">
-                <summary class="flex items-center gap-2 cursor-pointer list-none select-none">
-                  <h2 class="text-base font-semibold inline">代码示例</h2>
-                  <span class="text-[11px] text-[rgb(var(--color-muted))] group-open:hidden">— 点击查看参考答案</span>
-                  <span class="text-[11px] text-[rgb(var(--color-muted))] hidden group-open:inline">— 点击收起</span>
-                </summary>
-                <div class="mt-4">
-                  <div class="flex flex-wrap gap-1.5">
-                    {firstProblem.codeExamples.map((example, index) => (
-                      <button
-                        type="button"
-                        class:list={[
-                          "px-2.5 py-1 text-[11px] border transition-colors",
-                          index === 0
-                            ? "border-[rgb(var(--color-accent))] bg-[rgb(var(--color-accent-light))] text-[rgb(var(--color-accent))]"
-                            : "border-[rgb(var(--color-border))] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]",
-                        ]}
-                        data-code-tab={example.language.toLowerCase()}
-                      >{example.language}</button>
-                    ))}
-                  </div>
-                  <div class="mt-4 space-y-3">
-                    {codeExamples.map((example, index) => (
-                      <div class:list={[{ hidden: index !== 0 }]} data-code-panel={example.language.toLowerCase()}>
-                        <CodeBlock code={example.code} lang={example.language} />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </details>
-            </section>
-          )}
         </div>
 
         {practiceProblems.length > 1 && (
-          <nav class="mt-10 text-right"><a href={to(`/practice/${practiceProblems[1].slug}/`)} class="inline-flex items-center gap-1 text-xs text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors">下一题 → {practiceProblems[1].title}</a></nav>
+          <nav class="mt-10 text-right"><a href={to(`/practice/${practiceProblems[1].id.replace(/\.(md|mdx)$/, '')}/`)} class="inline-flex items-center gap-1 text-xs text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors">下一题 → {practiceProblems[1].data.title}</a></nav>
         )}
       </article>
 
@@ -217,8 +172,9 @@ const relatedArticlesForProblem = algorithmArticles.filter((a) =>
             <h4 class="text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mb-3">本页目录</h4>
             <ul class="space-y-0 border-l border-[rgb(var(--color-border))]">
               {problemTocItems.map((item) => (
-                <li><a href={`#${item.id}`} class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-2.5 border-l-2 border-transparent -ml-px" data-toc={item.id}>{item.title}</a></li>
+                <li><a href={`#${item.slug}`} class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-2.5 border-l-2 border-transparent -ml-px" data-toc={item.slug}>{item.text}</a></li>
               ))}
+              <li><a href="#sample" class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-2.5 border-l-2 border-transparent -ml-px" data-toc="sample">示例输入 / 输出</a></li>
             </ul>
           </div>
         </nav>
@@ -230,13 +186,14 @@ const relatedArticlesForProblem = algorithmArticles.filter((a) =>
     <div slot="doc">
       <ul id="m-toc-algorithm" class="space-y-0 border-l border-[rgb(var(--color-border))]">
         {articleToc.map((item) => (
-          <li><a href={`#${item.id}`} class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc={item.id}>{item.title}</a></li>
+          <li><a href={`#${item.slug}`} class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc={item.slug}>{item.text}</a></li>
         ))}
       </ul>
       <ul id="m-toc-library" class="hidden space-y-0 border-l border-[rgb(var(--color-border))]">
         {problemTocItems.map((item) => (
-          <li><a href={`#${item.id}`} class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc={item.id}>{item.title}</a></li>
+          <li><a href={`#${item.slug}`} class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc={item.slug}>{item.text}</a></li>
         ))}
+        <li><a href="#sample" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc="sample">示例输入 / 输出</a></li>
       </ul>
     </div>
     <div slot="dir">
@@ -244,7 +201,7 @@ const relatedArticlesForProblem = algorithmArticles.filter((a) =>
         <a href={to("/practice?tab=algorithm")} class="block text-xs font-semibold text-[rgb(var(--color-muted))] mb-2 hover:text-[rgb(var(--color-fg))] transition-colors">← 算法首页</a>
         <ul class="space-y-0 border-l border-[rgb(var(--color-border))]">
           {algorithmArticles.map((a) => (
-            <li><a href={to(`/practice/algorithm/${a.slug}/`)} class="block text-[13px] py-1.5 pl-2.5 text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors">{a.title}</a></li>
+            <li><a href={to(`/practice/algorithm/${a.id.replace(/\.(md|mdx)$/, '')}/`)} class="block text-[13px] py-1.5 pl-2.5 text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors">{a.data.title}</a></li>
           ))}
         </ul>
       </div>
@@ -252,7 +209,7 @@ const relatedArticlesForProblem = algorithmArticles.filter((a) =>
         <a href={to("/practice?tab=library")} class="block text-xs font-semibold text-[rgb(var(--color-muted))] mb-2 hover:text-[rgb(var(--color-fg))] transition-colors">← 题库首页</a>
         <ul class="space-y-0 border-l border-[rgb(var(--color-border))]">
           {practiceProblems.map((item) => (
-            <li><a href={to(`/practice/${item.slug}/`)} class="block text-[13px] py-1.5 pl-2.5 text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors">{item.title}</a></li>
+            <li><a href={to(`/practice/${item.id.replace(/\.(md|mdx)$/, '')}/`)} class="block text-[13px] py-1.5 pl-2.5 text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors">{item.data.title}</a></li>
           ))}
         </ul>
       </div>
@@ -303,33 +260,6 @@ const relatedArticlesForProblem = algorithmArticles.filter((a) =>
 
     const params = new URLSearchParams(window.location.search);
     setActiveTab(params.get('tab') === 'library' ? 'library' : 'algorithm');
-  })();
-
-  // 代码语言 Tab 切换
-  (function() {
-    const tabButtons = Array.from(document.querySelectorAll('[data-code-tab]'));
-    const panels = Array.from(document.querySelectorAll('[data-code-panel]'));
-    if (!tabButtons.length || !panels.length) return;
-
-    const activeCls = ['border-[rgb(var(--color-accent))]', 'bg-[rgb(var(--color-accent-light))]', 'text-[rgb(var(--color-accent))]'];
-    const inactiveCls = ['border-[rgb(var(--color-border))]', 'text-[rgb(var(--color-muted))]'];
-
-    function activateTab(targetButton: Element) {
-      tabButtons.forEach((item) => {
-        const isActive = item === targetButton;
-        item.setAttribute('aria-pressed', String(isActive));
-        if (isActive) {
-          item.classList.add(...activeCls);
-          item.classList.remove(...inactiveCls);
-        } else {
-          item.classList.remove(...activeCls);
-          item.classList.add(...inactiveCls);
-        }
-      });
-      panels.forEach((panel) => { panel.classList.toggle('hidden', panel.getAttribute('data-code-panel') !== targetButton.getAttribute('data-code-tab')); });
-    }
-    tabButtons.forEach((button) => { button.addEventListener('click', () => activateTab(button)); });
-    activateTab(tabButtons[0]);
   })();
 
   // 桌面端 TOC 平滑滚动 + 高亮

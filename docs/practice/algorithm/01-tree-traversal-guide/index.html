@@ -1,0 +1,1053 @@
+<!DOCTYPE html><html lang="zh-CN" class="scroll-smooth"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="二叉树的DFS深度优先与BFS广度优先遍历算法详解，包含前中后序遍历、层序遍历、深度高度计算、路径问题及对称性判断。"><meta name="generator" content="Astro v7.0.7"><link rel="icon" type="image/svg+xml" href="/jeanes/favicon.svg"><link rel="icon" href="/jeanes/favicon.ico"><link rel="sitemap" href="/jeanes/sitemap-index.xml"><link rel="alternate" type="application/rss+xml" title="Jeanes Blog" href="https://devaus95.github.io/rss.xml"><link rel="canonical" href="https://devaus95.github.io/jeanes/practice/algorithm/01-tree-traversal-guide/"><meta property="og:type" content="website"><meta property="og:url" content="https://devaus95.github.io/jeanes/practice/algorithm/01-tree-traversal-guide/"><meta property="og:title" content="树遍历专题（DFS/BFS 入门）"><meta property="og:description" content="二叉树的DFS深度优先与BFS广度优先遍历算法详解，包含前中后序遍历、层序遍历、深度高度计算、路径问题及对称性判断。"><meta name="twitter:card" content="summary_large_image"><title>树遍历专题（DFS/BFS 入门） — Jeanes Blog</title><!-- 防闪烁：页面渲染前立即应用暗色模式 --><script>
+      (function() {
+        const theme = localStorage.getItem('theme') || 'auto';
+        const isDark = theme === 'dark' || (theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (isDark) document.documentElement.classList.add('dark');
+      })();
+    </script><style>@font-face{font-family:Atkinson-c7f4c4e8b285552f;src:url("/jeanes/_astro/fonts/6f951d75cb4a8bfc.woff") format("woff");font-display:swap;font-weight:400;font-style:normal;}@font-face{font-family:Atkinson-c7f4c4e8b285552f;src:url("/jeanes/_astro/fonts/e1e83fd4815788cd.woff") format("woff");font-display:swap;font-weight:700;font-style:normal;}@font-face{font-family:"Atkinson-c7f4c4e8b285552f fallback: Arial";src:local("Arial");font-display:swap;font-weight:400;font-style:normal;size-adjust:99.3717%;ascent-override:80.1033%;descent-override:25.2587%;line-gap-override:0%;}@font-face{font-family:"Atkinson-c7f4c4e8b285552f fallback: Arial Bold";src:local("Arial Bold");font-display:swap;font-weight:700;font-style:normal;size-adjust:92.2954%;ascent-override:86.2448%;descent-override:27.1953%;line-gap-override:0%;}:root{--font-atkinson:Atkinson-c7f4c4e8b285552f,"Atkinson-c7f4c4e8b285552f fallback: Arial","Atkinson-c7f4c4e8b285552f fallback: Arial Bold",sans-serif;}</style><link rel="preload" href="/jeanes/_astro/fonts/6f951d75cb4a8bfc.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="/jeanes/_astro/fonts/e1e83fd4815788cd.woff" as="font" type="font/woff" crossorigin><!-- GSAP --><script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script><!-- Monaco Editor AMD Loader（本地静态资源，is:inline 内联） --><script src="/jeanes/monaco-editor/min/vs/loader.js"></script><link rel="stylesheet" href="/jeanes/_astro/BlogLayout.fCXBV4y5.css"><style>@media (width>=1280px){.mobile-toc-root{display:none!important}}
+</style></head><body class="min-h-screen flex flex-col" data-monaco-vs="/jeanes/monaco-editor/min/vs"><!-- 渐变模糊背景 --><div class="bg-gradient-blur"></div><!-- 背景粒子 Canvas --><canvas id="bg-particles"></canvas><!-- 导航栏 --><header class="sticky top-0 z-50 bg-[rgb(var(--color-surface))]/90 backdrop-blur-sm border-b border-[rgb(var(--color-border))] relative"><nav class="mx-auto px-4 sm:px-6 h-12 flex items-center justify-between max-w-7xl"><a href="/jeanes/" class="text-[14px] font-semibold tracking-tight text-[rgb(var(--color-fg))] shrink-0">Jeanes Blog</a><div class="flex items-center gap-1.5 sm:gap-4"><div class="hidden md:flex items-center gap-4"><a href="/jeanes/" class="nav-link">首页</a><a href="/jeanes/blog" class="nav-link">博客</a><a href="/jeanes/columns" class="nav-link">专栏</a><a href="/jeanes/practice" class="nav-link">算法</a><a href="/jeanes/about" class="nav-link">关于</a></div><!-- 搜索按钮 --><button id="search-trigger" class="p-2 rounded-lg text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] hover:bg-[rgb(var(--color-accent-light))] transition-all duration-200" aria-label="搜索文章" title="搜索 (Ctrl+K)"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg></button><!-- 搜索弹窗 --><dialog id="search-modal" class="fixed inset-0 z-[100] m-0 h-full w-full max-w-none bg-transparent p-0 backdrop:bg-black/50 open:flex items-start justify-center pt-[20vh]"><div class="w-full max-w-xl mx-4 bg-[rgb(var(--color-card))] rounded-2xl border border-[rgb(var(--color-border))] shadow-2xl overflow-hidden animate-[fadeIn_0.15s_ease-out]"><!-- 搜索输入框 --><div class="flex items-center gap-3 px-5 py-4 border-b border-[rgb(var(--color-border))]"><svg class="w-5 h-5 text-[rgb(var(--color-muted))] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg><input id="search-input" type="text" placeholder="搜索文章..." class="flex-1 bg-transparent text-[rgb(var(--color-fg))] placeholder:text-[rgb(var(--color-muted))] outline-none text-[15px]" autocomplete="off"><kbd class="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-[rgb(var(--color-surface))] border border-[rgb(var(--color-border))] text-[11px] text-[rgb(var(--color-muted))] font-sans">ESC</kbd></div><!-- 搜索结果 --><div id="search-results" class="max-h-[320px] overflow-y-auto"><div class="px-5 py-8 text-center text-sm text-[rgb(var(--color-muted))]">输入关键词开始搜索</div></div><!-- 底部提示 --><div class="px-5 py-2.5 border-t border-[rgb(var(--color-border))] flex items-center gap-4 text-[11px] text-[rgb(var(--color-muted))]"><span class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 rounded bg-[rgb(var(--color-surface))] border border-[rgb(var(--color-border))]">↑↓</kbd> 导航</span><span class="flex items-center gap-1"><kbd class="px-1.5 py-0.5 rounded bg-[rgb(var(--color-surface))] border border-[rgb(var(--color-border))]">Enter</kbd> 打开</span></div></div></dialog><script type="module" src="/jeanes/_astro/SearchModal.astro_astro_type_script_index_0_lang.C6kUehBp.js"></script><div class="hidden sm:block w-px h-4 bg-[rgb(var(--color-border))] mx-1"></div><button id="theme-toggle" class="p-2 rounded-lg text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] hover:bg-[rgb(var(--color-accent-light))] transition-all duration-200" aria-label="切换主题" title="亮色模式"><!-- 太阳 --><svg id="icon-sun" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg><!-- 月亮 --><svg id="icon-moon" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path></svg><!-- 自动（显示器） --><svg id="icon-auto" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg></button><script type="module">var e=document.getElementById(`theme-toggle`),t=document.documentElement,n=document.getElementById(`icon-sun`),r=document.getElementById(`icon-moon`),i=document.getElementById(`icon-auto`),a=[`auto`,`light`,`dark`],o=[`跟随系统`,`亮色模式`,`暗色模式`],s=e=>{n.classList.toggle(`hidden`,e!==`light`),r.classList.toggle(`hidden`,e!==`dark`),i.classList.toggle(`hidden`,e!==`auto`)};function c(){return window.matchMedia(`(prefers-color-scheme: dark)`).matches}function l(n){let r=n===`dark`||n===`auto`&&c();t.classList.toggle(`dark`,r),s(n),e.setAttribute(`title`,o[a.indexOf(n)]),localStorage.setItem(`theme`,n)}l(localStorage.getItem(`theme`)||`auto`),window.matchMedia(`(prefers-color-scheme: dark)`).addEventListener(`change`,e=>{localStorage.getItem(`theme`)===`auto`&&t.classList.toggle(`dark`,e.matches)}),e?.addEventListener(`click`,()=>{let e=localStorage.getItem(`theme`)||`auto`;l(a[(a.indexOf(e)+1)%a.length])});</script><!-- 移动端汉堡菜单 --><button id="mobile-menu-btn" class="md:hidden p-1 text-[rgb(var(--color-fg))] hover:text-[rgb(var(--color-muted))] transition-colors" aria-label="菜单"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg></button></div></nav><!-- 移动端下拉菜单 --><div id="mobile-menu" class="hidden md:hidden border-t border-[rgb(var(--color-border))] bg-[rgb(var(--color-surface))]"><div class="mx-auto px-4 py-2 flex flex-col max-w-7xl"><a href="/jeanes/" class="nav-link py-2 normal-case text-[13px]">首页</a><a href="/jeanes/blog" class="nav-link py-2 normal-case text-[13px]">博客</a><a href="/jeanes/columns" class="nav-link py-2 normal-case text-[13px]">专栏</a><a href="/jeanes/practice" class="nav-link py-2 normal-case text-[13px]">算法</a><a href="/jeanes/about" class="nav-link py-2 normal-case text-[13px]">关于</a></div></div></header><main class="flex-1 mx-auto w-full px-4 sm:px-6 py-6 md:py-10 relative z-[1] max-w-7xl"><div class="xl:grid xl:grid-cols-[200px_minmax(0,1fr)_200px] xl:gap-8"><!-- 左侧：算法目录 --><aside class="hidden xl:block"><div class="sticky top-20"><div class="card p-4"><a href="/jeanes/practice?tab=algorithm" class="inline-flex items-center gap-1 text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] hover:text-[rgb(var(--color-fg))] transition-colors mb-4">← 算法首页</a><h2 class="text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mb-3">算法文章</h2><ul class="space-y-2"><li><a href="/jeanes/practice/algorithm/01-tree-traversal-guide/" class="block text-sm transition-colors text-[rgb(var(--color-accent))] font-medium">树遍历专题（DFS/BFS 入门）</a></li><li><a href="/jeanes/practice/algorithm/02-dfs-bfs-guide/" class="block text-sm transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">DFS / BFS 进阶（图搜索 + 回溯 + 扩散）</a></li><li><a href="/jeanes/practice/algorithm/03-dynamic-programming-guide/" class="block text-sm transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">动态规划专题</a></li><li><a href="/jeanes/practice/algorithm/04-maze-guide/" class="block text-sm transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">04 - 迷宫问题指南</a></li><li><a href="/jeanes/practice/algorithm/05-complexity-analysis-guide/" class="block text-sm transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">05 - 复杂度分析与算法选型指南</a></li><li><a href="/jeanes/practice/algorithm/06-greedy-guide/" class="block text-sm transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">06 - 贪心算法讲解与例题</a></li></ul></div></div></aside><!-- 中间：文章正文 --><article class="min-w-0"><!-- 面包屑 --><nav class="mb-6 flex flex-wrap gap-1.5 items-center text-xs text-[rgb(var(--color-muted))]"><a href="/jeanes/practice?tab=algorithm" class="hover:text-[rgb(var(--color-fg))] transition-colors">算法</a><span>/</span><span class="text-[rgb(var(--color-fg))]">树遍历专题（DFS/BFS 入门）</span></nav><header class="mb-8"><h1 class="text-2xl md:text-3xl font-bold tracking-tight leading-tight mb-2">树遍历专题（DFS/BFS 入门）</h1><div class="flex items-center gap-2 text-xs text-[rgb(var(--color-muted))] flex-wrap"><time datetime="2026-07-12T00:00:00.000Z">2026/07/12</time><div class="ml-auto"><div class="inline-flex items-center gap-1.5" data-share-inline><span class="text-[rgb(var(--color-muted))]">分享：</span><a href="https://twitter.com/intent/tweet?text=%E6%A0%91%E9%81%8D%E5%8E%86%E4%B8%93%E9%A2%98%EF%BC%88DFS%2FBFS%20%E5%85%A5%E9%97%A8%EF%BC%89&amp;url=https%3A%2F%2Fdevaus95.github.io%2Fjeanes%2Fpractice%2Falgorithm%2F01-tree-traversal-guide%2F" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center w-7 h-7 rounded-md text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] hover:bg-[rgb(var(--color-accent-light))] transition-colors " title="Twitter / X" aria-label="Twitter / X"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a href="https://service.weibo.com/share/share.php?title=%E6%A0%91%E9%81%8D%E5%8E%86%E4%B8%93%E9%A2%98%EF%BC%88DFS%2FBFS%20%E5%85%A5%E9%97%A8%EF%BC%89&amp;url=https%3A%2F%2Fdevaus95.github.io%2Fjeanes%2Fpractice%2Falgorithm%2F01-tree-traversal-guide%2F" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center w-7 h-7 rounded-md text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] hover:bg-[rgb(var(--color-accent-light))] transition-colors " title="微博" aria-label="微博"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M10.098 20.323c-3.977.391-7.414-1.406-7.672-4.02-.259-2.609 2.759-5.047 6.74-5.441 3.979-.394 7.413 1.404 7.671 4.018.259 2.6-2.759 5.049-6.739 5.443zm-1.96-5.217c-.505.165-1.027.282-1.556.35-.81.104-1.57-.052-1.697-.35-.125-.3.406-.622 1.216-.728.81-.107 1.57.05 1.696.35.127.297-.406.622-1.215.727zm.578-1.19c-1.757.449-3.064 1.242-2.919 1.771.145.527 1.847.59 3.602.142 1.758-.45 3.064-1.243 2.919-1.771-.145-.527-1.847-.59-3.602-.142zm3.12-1.27c-.316-.896-1.889-.572-3.515.257-1.627.83-2.689 2.037-2.373 2.933.315.897 1.889.573 3.515-.256 1.627-.83 2.69-2.038 2.373-2.933z"/></svg></a><a href="#" class="inline-flex items-center justify-center w-7 h-7 rounded-md text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] hover:bg-[rgb(var(--color-accent-light))] transition-colors copy-link" data-copy="https://devaus95.github.io/jeanes/practice/algorithm/01-tree-traversal-guide/" title="复制链接" aria-label="复制链接"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg></a></div><script type="module">document.querySelectorAll(`.copy-link`).forEach(e=>{e.addEventListener(`click`,async t=>{t.preventDefault();let n=e.dataset.copy;if(n)try{await navigator.clipboard.writeText(n);let t=e.querySelector(`span`),r=t?.textContent;t&&(t.textContent=`已复制!`),setTimeout(()=>{t&&r&&(t.textContent=r)},1500)}catch{let e=document.createElement(`input`);e.value=n,document.body.appendChild(e),e.select(),document.execCommand(`copy`),document.body.removeChild(e)}})});</script></div></div><div class="flex flex-wrap items-center gap-1.5 mt-3"><span class="inline-block px-2 py-0.5 text-[11px] border border-[rgb(var(--color-border))] text-[rgb(var(--color-muted))]">算法</span><span class="inline-block px-2 py-0.5 text-[11px] border border-[rgb(var(--color-border))] text-[rgb(var(--color-muted))]">树</span><span class="inline-block px-2 py-0.5 text-[11px] border border-[rgb(var(--color-border))] text-[rgb(var(--color-muted))]">DFS</span><span class="inline-block px-2 py-0.5 text-[11px] border border-[rgb(var(--color-border))] text-[rgb(var(--color-muted))]">BFS</span><span class="inline-block px-2 py-0.5 text-[11px] border border-[rgb(var(--color-border))] text-[rgb(var(--color-muted))]">二叉树</span></div></header><!-- 文章内容 --><div class="space-y-6"><h1 id="树遍历专题dfsbfs-入门">树遍历专题（DFS/BFS 入门）</h1>
+<blockquote>
+<p>📖 <strong>学习路径：</strong> 01 树遍历 → 02 DFS/BFS 进阶 → 03 动态规划</p>
+</blockquote>
+<h2 id="一核心概念">一、核心概念</h2>
+<h3 id="1-dfs-vs-bfs">1. DFS vs BFS</h3>
+<table>
+<thead>
+<tr>
+<th>特性</th>
+<th>DFS（深度优先）</th>
+<th>BFS（广度优先）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数据结构</td>
+<td>栈（递归调用栈 / 显式栈）</td>
+<td>队列</td>
+</tr>
+<tr>
+<td>遍历方式</td>
+<td>一条路走到底，再回溯</td>
+<td>一层一层向外扩展</td>
+</tr>
+<tr>
+<td>空间</td>
+<td>O(h)，h 为树高</td>
+<td>O(w)，w 为最大宽度</td>
+</tr>
+<tr>
+<td>时间</td>
+<td>O(n)</td>
+<td>O(n)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2-快速决策">2. 快速决策</h3>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="plaintext"><code><span class="line"><span>需要最短路径/层级信息？</span></span>
+<span class="line"><span>  ├── 是 → BFS（层序遍历、最小深度、右视图）</span></span>
+<span class="line"><span>  └── 否 → 需要记录完整路径？</span></span>
+<span class="line"><span>           ├── 是 → DFS + 回溯（路径总和 II）</span></span>
+<span class="line"><span>           └── 否 → DFS 递归（最大深度、路径总和、平衡树）</span></span></code></pre>
+<h3 id="3-本专题统一代码风格">3. 本专题统一代码风格</h3>
+<blockquote>
+<p><strong>约定：</strong> 以下所有代码使用相同的写法模式，方便对照理解。</p>
+<ul>
+<li>类型注解完整（<code>TreeNode[]</code>、<code>number[][]</code> 等）</li>
+<li>条件判断用 <code>while (queue.length &gt; 0)</code> 而非 <code>while (queue.length)</code></li>
+<li>结果变量统一命名为 <code>result</code></li>
+<li>DFS 内部函数统一命名为 <code>dfs</code></li>
+<li>队列/栈变量统一命名：<code>queue</code> / <code>stack</code></li>
+</ul>
+</blockquote>
+<hr>
+<h2 id="二代码框架本专题通用模板">二、代码框架（本专题通用模板）</h2>
+<h3 id="框架一dfs-递归树遍历核心模板">框架一：DFS 递归（树遍历核心模板）</h3>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="typescript"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> dfsRecursive</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">root</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> null</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> result</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [];</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> dfs</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">node</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> null</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">node) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;          </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// ① 终止条件：空节点</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">        // ② 处理当前节点（位置决定遍历顺序）</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">        dfs</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.left);              </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// ③ 递归左子树</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">        dfs</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.right);             </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// ④ 递归右子树</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    };</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">    dfs</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(root);</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> result;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">};</span></span></code></pre>
+<blockquote>
+<p>💡 改变 <code>result.push(node.val)</code> 的位置 = 前序/中序/后序</p>
+</blockquote>
+<h3 id="框架二bfs-层序遍历按层处理">框架二：BFS 层序遍历（按层处理）</h3>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="typescript"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> bfsLevelOrder</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">root</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> null</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[][] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">root) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [];</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> result</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[][] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [];</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> queue</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [root];          </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// ① 初始化队列</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    while</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (queue.</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">length</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> ></span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {                 </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// ② 队列不空就继续</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> levelSize</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> queue.</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">length</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;         </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// ③ 记录当前层大小</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> level</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [];</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        for</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">let</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> i </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">; i </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> levelSize; i</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">++</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {   </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// ④ 处理当前层</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">            const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> node</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> queue.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">shift</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">()</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            level.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.val);</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">            if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (node.left) queue.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.left);</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">            if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (node.right) queue.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.right);</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        result.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(level);                     </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// ⑤ 收集当前层结果</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> result;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">};</span></span></code></pre>
+<hr>
+<h2 id="三典型例题由简到难">三、典型例题（由简到难）</h2>
+<h3 id="-基础遍历">🟢 基础遍历</h3>
+<h4 id="1-二叉树的前中后序遍历leetcode-14494145">1. 二叉树的前/中/后序遍历（LeetCode 144/94/145）</h4>
+<blockquote>
+<p><strong>问题：</strong> 给定二叉树的根节点，按前序（根→左→右）、中序（左→根→右）、后序（左→右→根）返回遍历结果。</p>
+</blockquote>
+<p><strong>思路：</strong> 三种遍历的区别仅在于 <code>result.push(node.val)</code> 的位置。</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="plaintext"><code><span class="line"><span>前序：访问 → 左递归 → 右递归    【根左右】</span></span>
+<span class="line"><span>中序：左递归 → 访问 → 右递归    【左根右】</span></span>
+<span class="line"><span>后序：左递归 → 右递归 → 访问    【左右根】</span></span></code></pre>
+<p><strong>递归版（统一模板）：</strong></p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="typescript"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// ========== 前序：根 → 左 → 右 ==========</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> preorderRecursive</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">root</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> null</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> result</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [];</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> dfs</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">node</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> null</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">node) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        result.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.val);  </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// ← 访问在递归前</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">        dfs</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.left);</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">        dfs</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.right);</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    };</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">    dfs</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(root);</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> result;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// ========== 中序：左 → 根 → 右 ==========</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> inorderRecursive</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">root</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> null</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> result</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [];</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> dfs</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">node</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> null</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">node) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">        dfs</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.left);</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        result.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.val);  </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// ← 访问在左右递归之间</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">        dfs</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.right);</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    };</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">    dfs</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(root);</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> result;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// ========== 后序：左 → 右 → 根 ==========</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> postorderRecursive</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">root</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> null</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> result</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [];</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> dfs</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">node</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> null</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">node) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">        dfs</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.left);</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">        dfs</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.right);</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        result.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.val);  </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// ← 访问在递归后</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    };</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">    dfs</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(root);</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> result;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">};</span></span></code></pre>
+<p><strong>迭代版（显式栈）：</strong></p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="typescript"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// ========== 前序迭代：栈 → 弹出访问 → 先压右再压左 ==========</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> preorderIterative</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">root</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> null</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">root) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [];</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> result</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [];</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> stack</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [root];</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    while</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (stack.</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">length</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> ></span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> node</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> stack.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">pop</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">()</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        result.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.val);</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (node.right) stack.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.right);  </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 先压右</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (node.left) stack.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.left);    </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 后压左（先出栈）</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> result;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// ========== 中序迭代：一路向左 → 弹出访问 → 转向右 ==========</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> inorderIterative</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">root</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> null</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> result</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [];</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> stack</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [];</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    let</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> cur </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> root;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    while</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (cur </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">||</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> stack.</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">length</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> ></span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        while</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (cur) {                    </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 一路向左压栈</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            stack.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(cur);</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            cur </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> cur.left;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        }</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        cur </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> stack.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">pop</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">()</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;              </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 弹出访问</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        result.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(cur.val);</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        cur </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> cur.right;                 </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 转向右子树</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> result;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// ========== 后序迭代：前序"根右左"的反转 = "左右根" ==========</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> postorderIterative</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">root</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> null</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">root) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [];</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> result</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [];</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> stack</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [root];</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    while</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (stack.</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">length</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> ></span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> node</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> stack.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">pop</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">()</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        result.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.val);</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (node.left) stack.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.left);    </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 先压左</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (node.right) stack.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.right);  </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 后压右</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> result.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">reverse</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">();  </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 反转即得后序</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">};</span></span></code></pre>
+<p><strong>记忆技巧：</strong></p>
+<table>
+<thead>
+<tr>
+<th>遍历</th>
+<th>递归写法</th>
+<th>迭代技巧</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>前序</td>
+<td>push → left → right</td>
+<td>栈，先压右再压左</td>
+</tr>
+<tr>
+<td>中序</td>
+<td>left → push → right</td>
+<td>一路向左，弹出访问</td>
+</tr>
+<tr>
+<td>后序</td>
+<td>left → right → push</td>
+<td>前序“根右左”的反转</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h4 id="2-二叉树的层序遍历leetcode-102">2. 二叉树的层序遍历（LeetCode 102）</h4>
+<blockquote>
+<p><strong>问题：</strong> 按从上到下、从左到右的顺序，逐层返回节点值。</p>
+</blockquote>
+<p><strong>思路：</strong> BFS 模板直接套用，<code>levelSize</code> 控制每层处理数量。</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="typescript"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> levelOrder</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">root</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> null</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[][] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">root) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [];</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> result</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[][] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [];</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> queue</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [root];</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    while</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (queue.</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">length</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> ></span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> levelSize</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> queue.</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">length</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;     </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// ① 当前层的节点数</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> level</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [];</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        for</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">let</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> i </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">; i </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> levelSize; i</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">++</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {  </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// ② 只处理当前层</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">            const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> node</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> queue.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">shift</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">()</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            level.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.val);</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">            if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (node.left) queue.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.left);</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">            if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (node.right) queue.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.right);</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        }</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        result.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(level);                 </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// ③ 收集当前层</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> result;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">};</span></span></code></pre>
+<p><strong>执行过程：</strong></p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="plaintext"><code><span class="line"><span>     3</span></span>
+<span class="line"><span>   /   \</span></span>
+<span class="line"><span>  9    20</span></span>
+<span class="line"><span>      /  \</span></span>
+<span class="line"><span>     15   7</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>第1轮：levelSize=1, 处理[3], 入队[9,20]  → result=[[3]]</span></span>
+<span class="line"><span>第2轮：levelSize=2, 处理[9,20], 入队[15,7] → result=[[3],[9,20]]</span></span>
+<span class="line"><span>第3轮：levelSize=2, 处理[15,7], 入队[]     → result=[[3],[9,20],[15,7]]</span></span></code></pre>
+<hr>
+<h3 id="-深度高度相关">🟡 深度/高度相关</h3>
+<h4 id="3-二叉树的最大深度leetcode-104">3. 二叉树的最大深度（LeetCode 104）</h4>
+<blockquote>
+<p><strong>问题：</strong> 求二叉树的最大深度（根节点到最远叶子节点的路径上的节点数）。</p>
+</blockquote>
+<p><strong>思路：</strong></p>
+<ul>
+<li>DFS：当前深度 = max(左子树深度, 右子树深度) + 1</li>
+<li>BFS：每处理一层，深度 +1</li>
+</ul>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="typescript"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// ====== DFS 版：自底向上 ======</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> maxDepthDFS</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">root</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> null</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">root) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> Math.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">max</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">maxDepthDFS</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(root.left), </span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">maxDepthDFS</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(root.right)) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">+</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// ====== BFS 版：自顶向下（按层计数） ======</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> maxDepthBFS</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">root</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> null</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">root) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> queue</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [root];</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    let</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> depth </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    while</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (queue.</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">length</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> ></span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> levelSize</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> queue.</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">length</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        for</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">let</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> i </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">; i </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> levelSize; i</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">++</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">            const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> node</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> queue.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">shift</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">()</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">            if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (node.left) queue.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.left);</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">            if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (node.right) queue.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.right);</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        }</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        depth</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">++</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;  </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 每处理完一层，深度 +1</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> depth;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">};</span></span></code></pre>
+<p><strong>执行过程（DFS 版）：</strong></p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="plaintext"><code><span class="line"><span>     3</span></span>
+<span class="line"><span>   /   \</span></span>
+<span class="line"><span>  9    20</span></span>
+<span class="line"><span>      /  \</span></span>
+<span class="line"><span>     15   7</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>maxDepth(3)</span></span>
+<span class="line"><span>  → max( maxDepth(9), maxDepth(20) ) + 1</span></span>
+<span class="line"><span>  → max( 1, max(maxDepth(15), maxDepth(7)) + 1 ) + 1</span></span>
+<span class="line"><span>  → max( 1, max(1, 1) + 1 ) + 1</span></span>
+<span class="line"><span>  → max( 1, 2 ) + 1</span></span>
+<span class="line"><span>  → 3</span></span></code></pre>
+<hr>
+<h4 id="4-二叉树的最小深度leetcode-111">4. 二叉树的最小深度（LeetCode 111）</h4>
+<blockquote>
+<p><strong>问题：</strong> 求二叉树的最小深度（根节点到最近叶子节点的路径上的节点数）。</p>
+</blockquote>
+<p><strong>思路：</strong> BFS 天然优势——第一个遇到的叶子节点所在层就是最小深度。</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="typescript"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> minDepth</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">root</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> null</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">root) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> queue</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [root];</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    let</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> depth </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    while</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (queue.</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">length</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> ></span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> levelSize</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> queue.</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">length</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        depth</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">++</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        for</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">let</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> i </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">; i </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> levelSize; i</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">++</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">            const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> node</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> queue.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">shift</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">()</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">            // 叶子节点：左右都为空，直接返回当前深度</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">            if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">node.left </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">&#x26;&#x26;</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> !</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">node.right) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> depth;</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">            if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (node.left) queue.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.left);</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">            if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (node.right) queue.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.right);</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        }</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> depth;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">};</span></span></code></pre>
+<blockquote>
+<p>💡 BFS 天然适合求最小深度：第一个叶子节点所在的深度就是答案。DFS 也可以做，但需要额外处理“只有单侧子树”的情况。</p>
+</blockquote>
+<hr>
+<h4 id="5-平衡二叉树leetcode-110">5. 平衡二叉树（LeetCode 110）</h4>
+<blockquote>
+<p><strong>问题：</strong> 判断二叉树是否是平衡二叉树（任意节点的左右子树高度差不超过 1）。</p>
+</blockquote>
+<p><strong>思路：</strong> 自底向上递归，用 <code>-1</code> 标记不平衡状态，避免重复计算高度。</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="typescript"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> isBalanced</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">root</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> null</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> boolean</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">    // 返回高度，如果不平衡则返回 -1</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> getHeight</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">node</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> null</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">node) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> leftH</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> getHeight</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.left);</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> rightH</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> getHeight</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.right);</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">        // 子树不平衡，或当前节点高度差 > 1 → 返回 -1</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (leftH </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">===</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> -</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> ||</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> rightH </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">===</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> -</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">1</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> ||</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> Math.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">abs</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(leftH </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">-</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> rightH) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">></span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">            return</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> -</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        }</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> Math.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">max</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(leftH, rightH) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">+</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    };</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    return</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> getHeight</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(root) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!==</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> -</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">};</span></span></code></pre>
+<p><strong>执行过程：</strong></p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="plaintext"><code><span class="line"><span>     1</span></span>
+<span class="line"><span>   /   \</span></span>
+<span class="line"><span>  2     2      ← 节点2：左右高度差=0，返回1</span></span>
+<span class="line"><span> / \   / \</span></span>
+<span class="line"><span>3   3 3   3    ← 节点3：叶子，返回1</span></span>
+<span class="line"><span>           \</span></span>
+<span class="line"><span>            4   ← 节点4：叶子，返回1</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>getHeight(3-最右): left=0, right=1, |0-1|=1≤1 → 返回2</span></span>
+<span class="line"><span>getHeight(2-右):   left=2, right=2, |2-2|=0≤1 → 返回3</span></span>
+<span class="line"><span>getHeight(1):      left=3, right=3, |3-3|=0≤1 → 返回4</span></span>
+<span class="line"><span>isBalanced = true ✅</span></span></code></pre>
+<hr>
+<h3 id="-路径视图相关">🟠 路径/视图相关</h3>
+<h4 id="6-路径总和leetcode-112">6. 路径总和（LeetCode 112）</h4>
+<blockquote>
+<p><strong>问题：</strong> 判断二叉树中是否存在根→叶路径，其节点值之和等于 <code>targetSum</code>。</p>
+</blockquote>
+<p><strong>思路：</strong> DFS 递归，每深入一层减去当前节点值，到叶子时检查剩余值是否为 0。</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="typescript"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> hasPathSum</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">root</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> null</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">targetSum</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> boolean</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">root) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> false</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">    // 到达叶子节点：检查当前值是否等于剩余目标值</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">root.left </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">&#x26;&#x26;</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> !</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">root.right) {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> root.val </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">===</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> targetSum;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">    // 递归检查左右子树，目标值减去当前节点值</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    return</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> hasPathSum</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(root.left, targetSum </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">-</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> root.val)</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        ||</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> hasPathSum</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(root.right, targetSum </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">-</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> root.val);</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">};</span></span></code></pre>
+<p><strong>执行过程（targetSum = 22）：</strong></p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="plaintext"><code><span class="line"><span>       5</span></span>
+<span class="line"><span>     /   \</span></span>
+<span class="line"><span>    4     8</span></span>
+<span class="line"><span>   /    /  \</span></span>
+<span class="line"><span>  11   13   4</span></span>
+<span class="line"><span> /  \        \</span></span>
+<span class="line"><span>7    2        1</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>hasPathSum(5, 22)</span></span>
+<span class="line"><span>  → hasPathSum(4, 17)                    ← 22-5=17</span></span>
+<span class="line"><span>    → hasPathSum(11, 13)                 ← 17-4=13</span></span>
+<span class="line"><span>      → hasPathSum(7, 2)                 ← 13-11=2 → 7≠2 → false</span></span>
+<span class="line"><span>      → hasPathSum(2, 2)                 ← 2==2 → true ✅</span></span></code></pre>
+<hr>
+<h4 id="7-路径总和-iileetcode-113">7. 路径总和 II（LeetCode 113）</h4>
+<blockquote>
+<p><strong>问题：</strong> 找出所有根→叶路径，使得路径上节点值之和等于 <code>targetSum</code>，返回具体路径。</p>
+</blockquote>
+<p><strong>思路：</strong> DFS + 回溯。因为 <code>path</code> 数组是引用类型，多分支共享，必须 <code>push → 递归 → pop</code>。</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="typescript"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> pathSum</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">root</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> null</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">targetSum</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[][] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> result</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[][] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [];</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> path</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [];</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> dfs</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">node</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> null</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">remaining</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">node) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        path.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.val);  </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// ① 选择当前节点</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">        // ② 叶子节点 + 值匹配 → 收集路径（深拷贝）</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">node.left </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">&#x26;&#x26;</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> !</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">node.right </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">&#x26;&#x26;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> remaining </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">===</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> node.val) {</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            result.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">([</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">...</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">path]);</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">        dfs</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.left, remaining </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">-</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> node.val);   </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// ③ 递归子节点</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">        dfs</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.right, remaining </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">-</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> node.val);</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        path.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">pop</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">();  </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// ④ 回溯：撤销当前选择，回到上一层的状态</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    };</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">    dfs</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(root, targetSum);</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> result;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">};</span></span></code></pre>
+<p><strong>为什么需要回溯？</strong> 因为 <code>path</code> 是引用类型，递归调用中所有分支共享同一个数组。</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="plaintext"><code><span class="line"><span>       5</span></span>
+<span class="line"><span>     /   \</span></span>
+<span class="line"><span>    4     8</span></span>
+<span class="line"><span>   /    /  \</span></span>
+<span class="line"><span>  11   13   4</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>targetSum=22 的调用过程：</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>path=[5]</span></span>
+<span class="line"><span>  → path=[5,4]</span></span>
+<span class="line"><span>    → path=[5,4,11]</span></span>
+<span class="line"><span>      → path=[5,4,11,7] → 7≠11 → pop(7)</span></span>
+<span class="line"><span>      → path=[5,4,11,2] → 2==11 → 收集 [5,4,11,2] ✅ → pop(2)</span></span>
+<span class="line"><span>    → pop(11)  ← 回到 [5,4]</span></span>
+<span class="line"><span>  → pop(4)    ← 回到 [5]</span></span>
+<span class="line"><span>  → path=[5,8]</span></span>
+<span class="line"><span>    → path=[5,8,13] → 13≠9 → pop(13)</span></span>
+<span class="line"><span>    → path=[5,8,4]  → 需要继续...</span></span></code></pre>
+<hr>
+<h4 id="8-二叉树的右视图leetcode-199">8. 二叉树的右视图（LeetCode 199）</h4>
+<blockquote>
+<p><strong>问题：</strong> 从二叉树的右侧看，返回能看到的节点值（每层最右边的节点）。</p>
+</blockquote>
+<p><strong>思路：</strong> BFS 层序遍历，每层的最后一个节点就是右视图看到的节点。</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="typescript"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> rightSideView</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">root</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> null</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">root) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [];</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> result</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [];</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> queue</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [root];</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    while</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (queue.</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">length</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> ></span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> levelSize</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> queue.</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">length</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        for</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">let</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> i </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">; i </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">&#x3C;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> levelSize; i</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">++</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">            const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> node</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> queue.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">shift</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">()</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">            // 每层最后一个节点 = 右视图看到的节点</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">            if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (i </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">===</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> levelSize </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">-</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">                result.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.val);</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            }</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">            if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (node.left) queue.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.left);</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">            if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (node.right) queue.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.right);</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        }</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> result;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">};</span></span></code></pre>
+<p><strong>执行过程：</strong></p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="plaintext"><code><span class="line"><span>     1          ← 看到 1</span></span>
+<span class="line"><span>   /   \</span></span>
+<span class="line"><span>  2     3       ← 看到 3</span></span>
+<span class="line"><span>   \     \</span></span>
+<span class="line"><span>    5     4     ← 看到 4</span></span>
+<span class="line"><span>   /</span></span>
+<span class="line"><span>  6             ← 看到 6</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>result = [1, 3, 4, 6]</span></span></code></pre>
+<hr>
+<h3 id="-多叉树扩展">🔴 多叉树扩展</h3>
+<h4 id="9-n-叉树的前后序遍历leetcode-589590">9. N 叉树的前/后序遍历（LeetCode 589/590）</h4>
+<blockquote>
+<p><strong>问题：</strong> 给定 N 叉树的根节点，返回前序/后序遍历结果。</p>
+</blockquote>
+<p><strong>与二叉树的区别：</strong> 二叉树用 <code>node.left</code> / <code>node.right</code>，N 叉树用 <code>for (child of node.children)</code>。</p>
+<p><strong>节点定义：</strong></p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="typescript"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">class</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> Node</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">    val</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">    children</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> Node</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[];</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    constructor</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">val</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">        this</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">.val </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> val;</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">        this</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">.children </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [];</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre>
+<p><strong>前序和后序：</strong></p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="typescript"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// ========== 前序：先访问根，再遍历子节点 ==========</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> preorderNary</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">root</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> Node</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> null</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> result</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [];</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> dfs</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">node</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> Node</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> null</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">node) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        result.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.val);                 </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 访问当前</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        for</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> child</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> of</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> node.children) {   </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 遍历子节点</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">            dfs</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(child);</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        }</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    };</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">    dfs</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(root);</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> result;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// ========== 后序：先遍历子节点，再访问根 ==========</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> postorderNary</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">root</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> Node</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> null</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> result</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">[] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [];</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> dfs</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">node</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> Node</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> null</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">node) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        for</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> child</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> of</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> node.children) {   </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 先遍历子节点</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">            dfs</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(child);</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        }</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        result.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">push</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(node.val);                 </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 再访问当前</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    };</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">    dfs</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(root);</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> result;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">};</span></span></code></pre>
+<hr>
+<h4 id="10-n-叉树的最大深度leetcode-559">10. N 叉树的最大深度（LeetCode 559）</h4>
+<blockquote>
+<p><strong>问题：</strong> 求 N 叉树的最大深度。</p>
+</blockquote>
+<p><strong>思路：</strong> 当前深度 = max(所有子节点的深度) + 1。</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="typescript"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> maxDepthNary</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">root</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> Node</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> null</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> number</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">root) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    let</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> maxChildDepth </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    for</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> child</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> of</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> root.children) {</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        maxChildDepth </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> Math.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">max</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(maxChildDepth, </span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">maxDepthNary</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(child));</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    }</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> maxChildDepth </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">+</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">};</span></span></code></pre>
+<p><strong>二叉树 vs N叉树 最大深度对比：</strong></p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="typescript"><code><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 二叉树：直接取左右子树</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> Math.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">max</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">dfs</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(root.left), </span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">dfs</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(root.right)) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">+</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// N叉树：遍历所有子节点取最大</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">let</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> max </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">for</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> child</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> of</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> root.children) {</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    max </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> Math.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">max</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(max, </span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">dfs</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(child));</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> max </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">+</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span></code></pre>
+<hr>
+<h3 id="-对称结构相关">🟣 对称/结构相关</h3>
+<h4 id="11-对称二叉树leetcode-101">11. 对称二叉树（LeetCode 101）</h4>
+<blockquote>
+<p><strong>问题：</strong> 判断二叉树是否关于中心轴对称。</p>
+</blockquote>
+<p><strong>思路：</strong> 双指针递归——同时比较左子树的左节点与右子树的右节点、左子树的右节点与右子树的左节点。</p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="typescript"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> isSymmetric</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">root</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> null</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> boolean</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">root) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> true</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">    // 比较两棵子树是否镜像对称</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    const</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> isMirror</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">p</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> null</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">q</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> TreeNode</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> |</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> null</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> boolean</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> =></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">p </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">&#x26;&#x26;</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> !</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">q) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> true</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;        </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 都为空 → 对称</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">p </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">||</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> !</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">q) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> false</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;       </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 一个为空 → 不对称</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (p.val </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!==</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> q.val) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> false</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">; </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">// 值不同 → 不对称</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">        // 递归比较：p的左 vs q的右   AND   p的右 vs q的左</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">        return</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> isMirror</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(p.left, q.right) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">&#x26;&#x26;</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> isMirror</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(p.right, q.left);</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    };</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">    return</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0"> isMirror</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(root.left, root.right);</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">};</span></span></code></pre>
+<p><strong>执行过程：</strong></p>
+<pre class="astro-code astro-code-themes github-light github-dark" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="plaintext"><code><span class="line"><span>      1</span></span>
+<span class="line"><span>    /   \</span></span>
+<span class="line"><span>   2     2       ← isMirror(2, 2): 值相同</span></span>
+<span class="line"><span>  / \   / \</span></span>
+<span class="line"><span> 3   4 4   3     ← isMirror(3,3): 值相同 ✅</span></span>
+<span class="line"><span>                     isMirror(4,4): 值相同 ✅</span></span>
+<span class="line"><span>                 ✅ 对称</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>      1</span></span>
+<span class="line"><span>    /   \</span></span>
+<span class="line"><span>   2     2       ← isMirror(2, 2): 值相同</span></span>
+<span class="line"><span>    \     \</span></span>
+<span class="line"><span>     3     3     ← isMirror(3, null): 一个空 → ❌ 不对称</span></span></code></pre>
+<hr>
+<h2 id="四本专题总结">四、本专题总结</h2>
+<h3 id="题目速查表">题目速查表</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>题目</th>
+<th>方法</th>
+<th>关键技巧</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>前/中/后序遍历</td>
+<td>DFS递归 + 迭代栈</td>
+<td><code>push</code> 位置决定遍历顺序</td>
+</tr>
+<tr>
+<td>2</td>
+<td>层序遍历</td>
+<td>BFS队列</td>
+<td><code>levelSize</code> 按层控制</td>
+</tr>
+<tr>
+<td>3</td>
+<td>最大深度</td>
+<td>DFS/BFS</td>
+<td>DFS: <code>max(左,右)+1</code>；BFS: 每层 depth++</td>
+</tr>
+<tr>
+<td>4</td>
+<td>最小深度</td>
+<td>BFS</td>
+<td>首次遇到叶子即返回</td>
+</tr>
+<tr>
+<td>5</td>
+<td>平衡二叉树</td>
+<td>DFS递归</td>
+<td><code>-1</code> 标记不平衡，自底向上</td>
+</tr>
+<tr>
+<td>6</td>
+<td>路径总和</td>
+<td>DFS递归</td>
+<td>减法传递剩余值</td>
+</tr>
+<tr>
+<td>7</td>
+<td>路径总和 II</td>
+<td>DFS + 回溯</td>
+<td><code>push → 递归 → pop</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>右视图</td>
+<td>BFS</td>
+<td><code>i === levelSize - 1</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td>N叉树遍历</td>
+<td>DFS递归</td>
+<td><code>for (child of children)</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td>N叉树最大深度</td>
+<td>DFS递归</td>
+<td>遍历子节点取最大</td>
+</tr>
+<tr>
+<td>11</td>
+<td>对称二叉树</td>
+<td>DFS双指针</td>
+<td><code>isMirror(左.左, 右.右) &amp;&amp; isMirror(左.右, 右.左)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="统一代码模板回顾">统一代码模板回顾</h3>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>模板</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>树遍历（需全部结果）</td>
+<td>DFS 递归：<code>dfs(node.left); dfs(node.right)</code></td>
+</tr>
+<tr>
+<td>按层处理</td>
+<td>BFS 队列 + <code>levelSize</code></td>
+</tr>
+<tr>
+<td>求最短/最小</td>
+<td>BFS：首次满足条件即返回</td>
+</tr>
+<tr>
+<td>记录路径</td>
+<td>DFS + 回溯：<code>push → 递归 → pop</code></td>
+</tr>
+<tr>
+<td>自底向上求值</td>
+<td>DFS：<code>return f(左) 运算 f(右) + 1</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="记忆口诀">记忆口诀</h3>
+<ul>
+<li>求最短，用 BFS</li>
+<li>找路径，用 DFS</li>
+<li>要分层，BFS 稳</li>
+<li>N叉树，循环子</li>
+<li>回溯记路径，push 再 pop</li>
+<li>自底向上，递归返回值</li>
+</ul>
+</div><!-- 关联题库题目 --><section class="mt-8 card p-5"><h2 class="text-base font-semibold mb-3">关联题库</h2><p class="text-sm text-[rgb(var(--color-muted))] mb-4">以下题目与本文知识点相关，可以跳转到题库练习：</p><div class="space-y-2"><a href="/jeanes/practice/level-order/" class="flex items-center justify-between gap-3 px-3 py-2 border border-[rgb(var(--color-border))] hover:border-[rgb(var(--color-accent))] transition-colors"><div class="min-w-0"><div class="flex items-center gap-2 flex-wrap"><span class="text-[11px] uppercase tracking-[0.24em] text-[rgb(var(--color-muted))]">简单</span><span class="text-sm font-medium text-[rgb(var(--color-fg))] truncate">二叉树的层序遍历</span></div><p class="mt-0.5 text-xs text-[rgb(var(--color-muted))] truncate">给定二叉树的根节点，返回其节点值的层序遍历结果（逐层从左到右）。</p></div><span class="shrink-0 text-[11px] text-[rgb(var(--color-muted))]">→</span></a><a href="/jeanes/practice/max-depth/" class="flex items-center justify-between gap-3 px-3 py-2 border border-[rgb(var(--color-border))] hover:border-[rgb(var(--color-accent))] transition-colors"><div class="min-w-0"><div class="flex items-center gap-2 flex-wrap"><span class="text-[11px] uppercase tracking-[0.24em] text-[rgb(var(--color-muted))]">简单</span><span class="text-sm font-medium text-[rgb(var(--color-fg))] truncate">二叉树的最大深度</span></div><p class="mt-0.5 text-xs text-[rgb(var(--color-muted))] truncate">给定二叉树根节点，返回其最大深度，即从根节点到最远叶子节点的最长路径上的节点数。</p></div><span class="shrink-0 text-[11px] text-[rgb(var(--color-muted))]">→</span></a><a href="/jeanes/practice/preorder-traversal/" class="flex items-center justify-between gap-3 px-3 py-2 border border-[rgb(var(--color-border))] hover:border-[rgb(var(--color-accent))] transition-colors"><div class="min-w-0"><div class="flex items-center gap-2 flex-wrap"><span class="text-[11px] uppercase tracking-[0.24em] text-[rgb(var(--color-muted))]">简单</span><span class="text-sm font-medium text-[rgb(var(--color-fg))] truncate">二叉树的前序遍历</span></div><p class="mt-0.5 text-xs text-[rgb(var(--color-muted))] truncate">给定二叉树的根节点，返回其节点值的前序遍历结果（根 → 左 → 右）。</p></div><span class="shrink-0 text-[11px] text-[rgb(var(--color-muted))]">→</span></a><a href="/jeanes/practice/symmetric-tree/" class="flex items-center justify-between gap-3 px-3 py-2 border border-[rgb(var(--color-border))] hover:border-[rgb(var(--color-accent))] transition-colors"><div class="min-w-0"><div class="flex items-center gap-2 flex-wrap"><span class="text-[11px] uppercase tracking-[0.24em] text-[rgb(var(--color-muted))]">简单</span><span class="text-sm font-medium text-[rgb(var(--color-fg))] truncate">对称二叉树</span></div><p class="mt-0.5 text-xs text-[rgb(var(--color-muted))] truncate">给定二叉树的根节点，检查它是否是轴对称的。</p></div><span class="shrink-0 text-[11px] text-[rgb(var(--color-muted))]">→</span></a></div></section><!-- 上下篇导航 --><nav class="mt-10 grid grid-cols-2 gap-3"><div></div><a href="/jeanes/practice/algorithm/02-dfs-bfs-guide/" class="group border border-[rgb(var(--color-border))] hover:border-[rgb(var(--color-accent))]/30 p-3 transition-colors text-right"><span class="text-[10px] text-[rgb(var(--color-muted))] uppercase tracking-wide">下一篇 →</span><p class="text-[13px] font-medium text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-accent))] transition-colors mt-0.5 truncate">DFS / BFS 进阶（图搜索 + 回溯 + 扩散）</p></a></nav></article><!-- 右侧：文章 TOC --><aside class="hidden xl:block"><nav class="sticky top-20" id="toc-nav"><div class="card p-4"><h4 class="text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mb-3">本页目录</h4><ul class="space-y-0 border-l border-[rgb(var(--color-border))]"><li><a href="#一核心概念" class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-2.5 border-l-2 border-transparent -ml-px" data-toc="一核心概念">一、核心概念</a></li><li><a href="#1-dfs-vs-bfs" class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-2.5 border-l-2 border-transparent -ml-px" data-toc="1-dfs-vs-bfs">1. DFS vs BFS</a></li><li><a href="#2-快速决策" class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-2.5 border-l-2 border-transparent -ml-px" data-toc="2-快速决策">2. 快速决策</a></li><li><a href="#3-本专题统一代码风格" class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-2.5 border-l-2 border-transparent -ml-px" data-toc="3-本专题统一代码风格">3. 本专题统一代码风格</a></li><li><a href="#二代码框架本专题通用模板" class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-2.5 border-l-2 border-transparent -ml-px" data-toc="二代码框架本专题通用模板">二、代码框架（本专题通用模板）</a></li><li><a href="#框架一dfs-递归树遍历核心模板" class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-2.5 border-l-2 border-transparent -ml-px" data-toc="框架一dfs-递归树遍历核心模板">框架一：DFS 递归（树遍历核心模板）</a></li><li><a href="#框架二bfs-层序遍历按层处理" class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-2.5 border-l-2 border-transparent -ml-px" data-toc="框架二bfs-层序遍历按层处理">框架二：BFS 层序遍历（按层处理）</a></li><li><a href="#三典型例题由简到难" class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-2.5 border-l-2 border-transparent -ml-px" data-toc="三典型例题由简到难">三、典型例题（由简到难）</a></li><li><a href="#-基础遍历" class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-2.5 border-l-2 border-transparent -ml-px" data-toc="-基础遍历">🟢 基础遍历</a></li><li><a href="#-深度高度相关" class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-2.5 border-l-2 border-transparent -ml-px" data-toc="-深度高度相关">🟡 深度/高度相关</a></li><li><a href="#-路径视图相关" class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-2.5 border-l-2 border-transparent -ml-px" data-toc="-路径视图相关">🟠 路径/视图相关</a></li><li><a href="#-多叉树扩展" class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-2.5 border-l-2 border-transparent -ml-px" data-toc="-多叉树扩展">🔴 多叉树扩展</a></li><li><a href="#-对称结构相关" class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-2.5 border-l-2 border-transparent -ml-px" data-toc="-对称结构相关">🟣 对称/结构相关</a></li><li><a href="#四本专题总结" class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-2.5 border-l-2 border-transparent -ml-px" data-toc="四本专题总结">四、本专题总结</a></li><li><a href="#题目速查表" class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-2.5 border-l-2 border-transparent -ml-px" data-toc="题目速查表">题目速查表</a></li><li><a href="#统一代码模板回顾" class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-2.5 border-l-2 border-transparent -ml-px" data-toc="统一代码模板回顾">统一代码模板回顾</a></li><li><a href="#记忆口诀" class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-2.5 border-l-2 border-transparent -ml-px" data-toc="记忆口诀">记忆口诀</a></li></ul></div></nav></aside></div><div class="mobile-toc-root"><div id="toc-overlay" class="
+    fixed inset-0 z-[9999] opacity-0 pointer-events-none
+    transition-opacity duration-200
+  " style="background: rgba(0,0,0,0.4)" aria-hidden="true"></div><div id="toc-drawer" class="
+    fixed inset-x-0 bottom-0 z-[10000]
+    bg-[rgb(var(--color-card))] shadow-2xl
+    translate-y-full transition-transform duration-200 ease-out
+    min-h-[30vh] max-h-[65vh] overflow-y-auto
+    border-t border-[rgb(var(--color-border))]
+  "><div class="sticky top-0 bg-[rgb(var(--color-card))] flex border-b border-[rgb(var(--color-border))]"><button id="toc-tab-article" class="toc-tab-btn flex-1 py-2.5 text-xs font-semibold border-b-2 transition-colors text-[rgb(var(--color-fg))] border-[rgb(var(--color-accent))]">本页目录</button><button id="toc-tab-list" class="toc-tab-btn flex-1 py-2.5 text-xs font-semibold border-b-2 transition-colors text-[rgb(var(--color-muted))] border-transparent">算法目录</button><button id="toc-close" class="px-3 py-2.5 text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors" aria-label="关闭目录"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button></div><div id="toc-panel-article" class="px-4 py-3"><ul class="space-y-0 border-l border-[rgb(var(--color-border))]"><li><a href="#一核心概念" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc="一核心概念">一、核心概念</a></li><li><a href="#1-dfs-vs-bfs" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc="1-dfs-vs-bfs">1. DFS vs BFS</a></li><li><a href="#2-快速决策" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc="2-快速决策">2. 快速决策</a></li><li><a href="#3-本专题统一代码风格" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc="3-本专题统一代码风格">3. 本专题统一代码风格</a></li><li><a href="#二代码框架本专题通用模板" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc="二代码框架本专题通用模板">二、代码框架（本专题通用模板）</a></li><li><a href="#框架一dfs-递归树遍历核心模板" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc="框架一dfs-递归树遍历核心模板">框架一：DFS 递归（树遍历核心模板）</a></li><li><a href="#框架二bfs-层序遍历按层处理" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc="框架二bfs-层序遍历按层处理">框架二：BFS 层序遍历（按层处理）</a></li><li><a href="#三典型例题由简到难" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc="三典型例题由简到难">三、典型例题（由简到难）</a></li><li><a href="#-基础遍历" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc="-基础遍历">🟢 基础遍历</a></li><li><a href="#-深度高度相关" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc="-深度高度相关">🟡 深度/高度相关</a></li><li><a href="#-路径视图相关" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc="-路径视图相关">🟠 路径/视图相关</a></li><li><a href="#-多叉树扩展" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc="-多叉树扩展">🔴 多叉树扩展</a></li><li><a href="#-对称结构相关" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc="-对称结构相关">🟣 对称/结构相关</a></li><li><a href="#四本专题总结" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc="四本专题总结">四、本专题总结</a></li><li><a href="#题目速查表" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc="题目速查表">题目速查表</a></li><li><a href="#统一代码模板回顾" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc="统一代码模板回顾">统一代码模板回顾</a></li><li><a href="#记忆口诀" class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc="记忆口诀">记忆口诀</a></li></ul></div><div id="toc-panel-list" class="px-4 py-3 hidden"><div><a href="/jeanes/practice?tab=algorithm" class="block text-xs font-semibold text-[rgb(var(--color-muted))] mb-2 hover:text-[rgb(var(--color-fg))] transition-colors">← 算法首页</a><ul class="space-y-0 border-l border-[rgb(var(--color-border))]"><li><a href="/jeanes/practice/algorithm/01-tree-traversal-guide/" class="block text-[13px] py-1.5 pl-2.5 transition-colors text-[rgb(var(--color-accent))] font-medium">树遍历专题（DFS/BFS 入门）</a></li><li><a href="/jeanes/practice/algorithm/02-dfs-bfs-guide/" class="block text-[13px] py-1.5 pl-2.5 transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">DFS / BFS 进阶（图搜索 + 回溯 + 扩散）</a></li><li><a href="/jeanes/practice/algorithm/03-dynamic-programming-guide/" class="block text-[13px] py-1.5 pl-2.5 transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">动态规划专题</a></li><li><a href="/jeanes/practice/algorithm/04-maze-guide/" class="block text-[13px] py-1.5 pl-2.5 transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">04 - 迷宫问题指南</a></li><li><a href="/jeanes/practice/algorithm/05-complexity-analysis-guide/" class="block text-[13px] py-1.5 pl-2.5 transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">05 - 复杂度分析与算法选型指南</a></li><li><a href="/jeanes/practice/algorithm/06-greedy-guide/" class="block text-[13px] py-1.5 pl-2.5 transition-colors text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]">06 - 贪心算法讲解与例题</a></li></ul></div></div></div><button id="toc-fab" class="
+    fixed right-4 bottom-20 z-[9998]
+    w-10 h-10 border border-[rgb(var(--color-border))]
+    bg-[rgb(var(--color-card))]
+    flex items-center justify-center
+    transition-all duration-200 active:scale-95
+  " aria-label="打开目录"><svg class="w-4 h-4 text-[rgb(var(--color-fg))]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path></svg></button></div><script type="module">(function(){let e=document.getElementById(`toc-fab`),t=document.getElementById(`toc-drawer`),n=document.getElementById(`toc-overlay`),r=document.getElementById(`toc-close`);if(!e||!t||!n)return;let i=Array.from(document.querySelectorAll(`.toc-tab-btn`)),a=document.querySelector(`body > header`);function o(){return a?a.offsetHeight:56}function s(e){if(!e)return;let t=document.getElementById(e);if(!t)return;let n=t.getBoundingClientRect().top+window.scrollY-o()-16;window.scrollTo({top:n,behavior:`smooth`})}function c(e){i.forEach((t,n)=>{let r=n===e;r?(t.classList.add(`text-[rgb(var(--color-fg))]`,`border-[rgb(var(--color-accent))]`),t.classList.remove(`text-[rgb(var(--color-muted))]`,`border-transparent`)):(t.classList.remove(`text-[rgb(var(--color-fg))]`,`border-[rgb(var(--color-accent))]`),t.classList.add(`text-[rgb(var(--color-muted))]`,`border-transparent`));let i=t.id.replace(`toc-tab-`,``),a=document.getElementById(`toc-panel-${i}`);a&&a.classList.toggle(`hidden`,!r)})}i.forEach((e,t)=>{e.addEventListener(`click`,()=>c(t))});function l(){t.classList.remove(`translate-y-full`),n.classList.remove(`opacity-0`,`pointer-events-none`),n.classList.add(`opacity-100`),e.classList.add(`opacity-0`,`pointer-events-none`),document.body.style.overflow=`hidden`}function u(){t.classList.add(`translate-y-full`),n.classList.add(`opacity-0`,`pointer-events-none`),n.classList.remove(`opacity-100`),e.classList.remove(`opacity-0`,`pointer-events-none`),document.body.style.overflow=``}e.addEventListener(`click`,l),n.addEventListener(`click`,u),r?.addEventListener(`click`,u),t.querySelectorAll(`a[data-toc]`).forEach(e=>{e.addEventListener(`click`,t=>{t.preventDefault();let n=e.getAttribute(`data-toc`)||e.getAttribute(`href`)?.replace(`#`,``)||null;u(),setTimeout(()=>s(n),250)})})})();</script></main><footer class="border-t border-[rgb(var(--color-border))] bg-[rgb(var(--color-card))] relative z-[1]"><div class="mx-auto px-4 sm:px-6 py-4 max-w-7xl"><div class="flex flex-col sm:flex-row items-center justify-between gap-1.5 text-xs text-[rgb(var(--color-muted))]"><p>&copy; 2026 Jeanes Blog</p><div class="flex items-center gap-4"><a href="/jeanes/rss.xml" class="hover:text-[rgb(var(--color-fg))] transition-colors">RSS</a><a href="/jeanes/blog" class="hover:text-[rgb(var(--color-fg))] transition-colors">博客</a><a href="/jeanes/about" class="hover:text-[rgb(var(--color-fg))] transition-colors">关于</a></div></div></div></footer></body><script>
+    // 鼠标点击波纹效果
+    (function() {
+      document.addEventListener('click', function(e) {
+        if (e.target.closest('button') || e.target.closest('a') || e.target.closest('input') || e.target.closest('textarea')) return;
+
+        const ripple = document.createElement('div');
+        ripple.className = 'click-ripple';
+        const size = 80;
+        ripple.style.width = size + 'px';
+        ripple.style.height = size + 'px';
+        ripple.style.left = e.clientX + 'px';
+        ripple.style.top = e.clientY + 'px';
+        document.body.appendChild(ripple);
+
+        ripple.addEventListener('animationend', function() {
+          ripple.remove();
+        });
+      });
+    })();
+  </script><script>
+    // Canvas 粒子背景
+    (function() {
+      const canvas = document.getElementById('bg-particles');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      let w, h;
+      let mouseX = -999, mouseY = -999;
+      let mouseActive = false;
+
+      function isDark() {
+        return document.documentElement.classList.contains('dark');
+      }
+
+      function getPalette() {
+        if (isDark()) {
+          return [
+            { r: 190, g: 190, b: 200 },
+            { r: 160, g: 165, b: 180 },
+            { r: 210, g: 210, b: 220 },
+            { r: 150, g: 155, b: 170 },
+            { r: 180, g: 180, b: 195 },
+          ];
+        } else {
+          return [
+            { r: 170, g: 170, b: 175 },
+            { r: 190, g: 190, b: 195 },
+            { r: 155, g: 155, b: 160 },
+            { r: 180, g: 182, b: 188 },
+            { r: 165, g: 168, b: 173 },
+          ];
+        }
+      }
+
+      function resize() {
+        w = window.innerWidth;
+        h = Math.min(window.innerHeight * 0.45, 600);
+        canvas.width = w * (window.devicePixelRatio || 1);
+        canvas.height = h * (window.devicePixelRatio || 1);
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.scale(window.devicePixelRatio || 1, window.devicePixelRatio || 1);
+      }
+
+      function createParticle() {
+        const palette = getPalette();
+        const color = palette[Math.floor(Math.random() * palette.length)];
+        return {
+          x: Math.random() * w,
+          y: Math.random() * h,
+          baseX: 0, baseY: 0,
+          r: Math.random() * 28 + 8,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: (Math.random() - 0.5) * 0.3,
+          color: color,
+          alpha: isDark() ? Math.random() * 0.18 + 0.10 : Math.random() * 0.16 + 0.08,
+          phaseX: Math.random() * Math.PI * 2,
+          phaseY: Math.random() * Math.PI * 2,
+          freqX: Math.random() * 0.0015 + 0.0006,
+          freqY: Math.random() * 0.0015 + 0.0006,
+          ampX: Math.random() * 0.45 + 0.12,
+          ampY: Math.random() * 0.45 + 0.12,
+          maxDist: Math.random() * 80 + 60,
+        };
+      }
+
+      function initParticles() {
+        resize();
+        const count = Math.max(Math.floor((w * h) / 11000), 35);
+        particles = [];
+        for (let i = 0; i < count; i++) {
+          const p = createParticle();
+          p.baseX = p.x;
+          p.baseY = p.y;
+          particles.push(p);
+        }
+      }
+
+      let time = 0;
+      gsap.ticker.add(() => {
+        time += gsap.ticker.deltaRatio(60);
+
+        ctx.clearRect(0, 0, w, h);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+
+          const dx = Math.sin(time * p.freqX + p.phaseX) * p.ampX;
+          const dy = Math.cos(time * p.freqY + p.phaseY) * p.ampY;
+
+          p.x += p.vx + dx * 0.25;
+          p.y += p.vy + dy * 0.25;
+
+          if (mouseActive) {
+            const mx = mouseX - p.x;
+            const my = mouseY - p.y;
+            const dist = Math.sqrt(mx * mx + my * my);
+            const influenceR = 180;
+            if (dist < influenceR) {
+              const force = (1 - dist / influenceR) * 1.5;
+              const angle = Math.atan2(my, mx);
+              p.x += Math.cos(angle) * force;
+              p.y += Math.sin(angle) * force;
+            }
+          }
+
+          const margin = p.r;
+          if (p.x < -margin) p.x = w + margin;
+          if (p.x > w + margin) p.x = -margin;
+          if (p.y < -margin) p.y = h + margin;
+          if (p.y > h - margin) {
+            p.y = h - margin;
+            p.vy *= -0.5;
+          }
+
+          const fadeZone = h * 0.18;
+          const fadeStart = h - fadeZone;
+          const fadeRatio = p.y > fadeStart ? Math.max(0, 1 - (p.y - fadeStart) / fadeZone) : 1;
+
+          for (let j = i + 1; j < particles.length; j++) {
+            const q = particles[j];
+            const dx2 = p.x - q.x;
+            const dy2 = p.y - q.y;
+            const dist = Math.sqrt(dx2 * dx2 + dy2 * dy2);
+            const maxDist = p.maxDist;
+            if (dist < maxDist) {
+              const qFadeStart = h - fadeZone;
+              const qFadeRatio = q.y > qFadeStart ? Math.max(0, 1 - (q.y - qFadeStart) / fadeZone) : 1;
+              const combinedFade = Math.min(fadeRatio, qFadeRatio);
+              const lineAlpha = (1 - dist / maxDist) * 0.10 * combinedFade;
+              const { r, g, b } = p.color;
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.strokeStyle = `rgba(${r},${g},${b},${lineAlpha})`;
+              ctx.lineWidth = 0.7;
+              ctx.stroke();
+            }
+          }
+        }
+
+        for (const p of particles) {
+          const fadeZone = h * 0.18;
+          const fadeStart = h - fadeZone;
+          const fadeRatio = p.y > fadeStart ? Math.max(0, 1 - (p.y - fadeStart) / fadeZone) : 1;
+
+          const gradient = ctx.createRadialGradient(p.x, p.y, p.r * 0.08, p.x, p.y, p.r);
+          const { r, g, b } = p.color;
+          const a = p.alpha * fadeRatio;
+          gradient.addColorStop(0, `rgba(${r},${g},${b},${a * 1.8})`);
+          gradient.addColorStop(0.35, `rgba(${r},${g},${b},${a * 1.2})`);
+          gradient.addColorStop(0.7, `rgba(${r},${g},${b},${a * 0.4})`);
+          gradient.addColorStop(1, `rgba(${r},${g},${b},0)`);
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = gradient;
+          ctx.fill();
+        }
+      });
+
+      function onThemeChange() {
+        const palette = getPalette();
+        for (const p of particles) {
+          p.color = palette[Math.floor(Math.random() * palette.length)];
+          p.alpha = isDark()
+            ? Math.random() * 0.20 + 0.10
+            : Math.random() * 0.18 + 0.08;
+        }
+      }
+
+      const observer = new MutationObserver(function(mutations) {
+        for (const m of mutations) {
+          if (m.attributeName === 'class') {
+            onThemeChange();
+            break;
+          }
+        }
+      });
+      observer.observe(document.documentElement, { attributes: true });
+
+      document.addEventListener('mousemove', function(e) {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+        if (e.clientY < window.innerHeight * 0.45) {
+          mouseActive = true;
+        } else {
+          mouseActive = false;
+        }
+      });
+      document.addEventListener('mouseleave', function() {
+        mouseActive = false;
+      });
+
+      window.addEventListener('resize', initParticles);
+
+      initParticles();
+    })();
+  </script><script>
+    // 移动端汉堡菜单
+    (function() {
+      const btn = document.getElementById('mobile-menu-btn');
+      const menu = document.getElementById('mobile-menu');
+      if (!btn || !menu) return;
+      btn.addEventListener('click', () => {
+        menu.classList.toggle('hidden');
+      });
+      menu.querySelectorAll('a').forEach((a) => {
+        a.addEventListener('click', () => menu.classList.add('hidden'));
+      });
+    })();
+  </script><script>
+    // Monaco Editor 初始化（AMD loader，本地资源，轮询等待 loader 就绪）
+    (function() {
+      var __monacoVs = document.body.getAttribute('data-monaco-vs') || '/monaco-editor/min/vs';
+      var blocks = document.querySelectorAll('.monaco-code-block');
+      if (!blocks.length) return;
+
+      var MAX_WAIT = 10000;
+      var INTERVAL = 80;
+      var waited = 0;
+
+      function tryInit() {
+        if (typeof require === 'undefined') {
+          waited += INTERVAL;
+          if (waited < MAX_WAIT) { setTimeout(tryInit, INTERVAL); }
+          return;
+        }
+
+        require.config({
+          paths: { vs: __monacoVs }
+        });
+
+        require(['vs/editor/editor.main'], function() {
+          function getTheme() {
+            return document.documentElement.classList.contains('dark') ? 'vs-dark' : 'vs';
+          }
+
+          blocks.forEach(function(block) {
+            if (block._monacoDone) return;
+            block._monacoDone = true;
+
+            var lang = block.getAttribute('data-lang') || 'plaintext';
+            var codeEl = block.querySelector('code');
+            var rawCode = codeEl ? codeEl.textContent || '' : '';
+            var lineCount = rawCode.split('\n').length;
+            var editorHeight = Math.max(lineCount * 22 + 24, 80);
+
+            var editorDiv = document.createElement('div');
+            editorDiv.style.width = '100%';
+            editorDiv.style.height = editorHeight + 'px';
+            block.innerHTML = '';
+            block.appendChild(editorDiv);
+
+            var editor = monaco.editor.create(editorDiv, {
+              value: rawCode,
+              language: lang,
+              theme: getTheme(),
+              readOnly: true,
+              minimap: { enabled: false },
+              lineNumbers: 'on',
+              scrollBeyondLastLine: false,
+              automaticLayout: true,
+              fontSize: 13,
+              lineHeight: 22,
+              padding: { top: 12, bottom: 12 },
+              folding: true,
+              renderLineHighlight: 'none',
+              contextmenu: false,
+              glyphMargin: false,
+              overviewRulerLanes: 0,
+              hideCursorInOverviewRuler: true,
+              overviewRulerBorder: false,
+              scrollbar: {
+                vertical: 'auto',
+                horizontal: 'auto',
+                useShadows: false,
+                verticalScrollbarSize: 8,
+                horizontalScrollbarSize: 8,
+              },
+            });
+
+            block._monacoEditor = editor;
+          });
+
+          // 主题切换
+          new MutationObserver(function(mutations) {
+            for (var i = 0; i < mutations.length; i++) {
+              if (mutations[i].attributeName === 'class') {
+                var theme = getTheme();
+                document.querySelectorAll('.monaco-code-block').forEach(function(b) {
+                  if (b._monacoEditor) b._monacoEditor.updateOptions({ theme: theme });
+                });
+                break;
+              }
+            }
+          }).observe(document.documentElement, { attributes: true });
+        });
+      }
+
+      tryInit();
+    })();
+  </script></html><script type="module">(function(){let e=document.querySelectorAll(`.toc-link`),t=document.querySelector(`body > header`);function n(){return t?t.offsetHeight:56}function r(e){if(!e)return;let t=document.getElementById(e);if(!t)return;let r=t.getBoundingClientRect().top+window.scrollY-n()-16;window.scrollTo({top:r,behavior:`smooth`})}e.forEach(e=>{e.addEventListener(`click`,t=>{t.preventDefault(),r(e.getAttribute(`data-toc`))})});let i=Array.from(document.querySelectorAll(`section[id]`)),a=new IntersectionObserver(e=>{e.forEach(e=>{let t=document.querySelector(`.toc-link[data-toc="${e.target.id}"], [data-toc="${e.target.id}"]`);t&&(e.isIntersecting?t.classList.add(`!text-[rgb(var(--color-accent))]`,`!border-[rgb(var(--color-accent))]`):t.classList.remove(`!text-[rgb(var(--color-accent))]`,`!border-[rgb(var(--color-accent))]`))})},{rootMargin:`-80px 0px -70% 0px`,threshold:0});i.forEach(e=>a.observe(e))})();</script>

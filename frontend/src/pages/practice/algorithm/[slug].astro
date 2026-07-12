@@ -1,35 +1,35 @@
 ---
 import BlogLayout from '../../../layouts/BlogLayout.astro';
-import { algorithmArticles, type AlgorithmArticle } from '../../../data/algorithm';
-import { practiceProblems } from '../../../data/practice';
+import { getCollection, render } from 'astro:content';
 import SharePost from '../../../components/SharePost.astro';
 import MobileTOC from '../../../components/MobileTOC.astro';
 import { to } from '../../../utils/base';
 
 export async function getStaticPaths() {
+  const algorithmArticles = await getCollection('algorithm');
   return algorithmArticles.map((article) => ({
-    params: { slug: article.slug },
+    params: { slug: article.id.replace(/\.(md|mdx)$/, '') },
+    props: { article }
   }));
 }
 
-const { slug } = Astro.params as { slug: string };
-const article = algorithmArticles.find((a) => a.slug === slug);
-if (!article) {
-  return Astro.redirect('/practice?tab=algorithm');
-}
+const { article } = Astro.props;
+const { Content, headings } = await render(article);
+const tocItems = headings.filter(h => h.depth === 2 || h.depth === 3);
 
-const tocItems = article.sections.map((s) => ({ id: s.id, title: s.title }));
-const currentIndex = algorithmArticles.findIndex((a) => a.slug === slug);
-const prevArticle = currentIndex > 0 ? algorithmArticles[currentIndex - 1] : null;
-const nextArticle = currentIndex < algorithmArticles.length - 1 ? algorithmArticles[currentIndex + 1] : null;
+const slug = Astro.params.slug as string;
+const allArticles = await getCollection('algorithm');
+const currentIndex = allArticles.findIndex((a) => a.id.replace(/\.(md|mdx)$/, '') === slug);
+const prevArticle = currentIndex > 0 ? allArticles[currentIndex - 1] : null;
+const nextArticle = currentIndex < allArticles.length - 1 ? allArticles[currentIndex + 1] : null;
 
-// 关联的题库题目
-const relatedProblemsDetails = article.relatedProblems
-  .map((ps) => practiceProblems.find((p) => p.slug === ps))
-  .filter(Boolean);
+const practiceProblems = await getCollection('practice');
+const relatedProblemsDetails = practiceProblems.filter(p =>
+  article.data.relatedProblems?.includes(p.id.replace(/\.(md|mdx)$/, ''))
+);
 ---
 
-<BlogLayout title={article.title} description={article.description} wide>
+<BlogLayout title={article.data.title} description={article.data.description} wide>
   <div class="xl:grid xl:grid-cols-[200px_minmax(0,1fr)_200px] xl:gap-8">
     <!-- 左侧：算法目录 -->
     <aside class="hidden xl:block">
@@ -40,18 +40,18 @@ const relatedProblemsDetails = article.relatedProblems
           </a>
           <h2 class="text-[11px] font-semibold text-[rgb(var(--color-muted))] uppercase tracking-[0.12em] mb-3">算法文章</h2>
           <ul class="space-y-2">
-            {algorithmArticles.map((a) => (
+            {allArticles.map((a) => (
               <li>
                 <a
-                  href={to(`/practice/algorithm/${a.slug}/`)}
+                  href={to(`/practice/algorithm/${a.id.replace(/\.(md|mdx)$/, '')}/`)}
                   class:list={[
                     "block text-sm transition-colors",
-                    a.slug === slug
+                    a.id.replace(/\.(md|mdx)$/, '') === slug
                       ? "text-[rgb(var(--color-accent))] font-medium"
                       : "text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]"
                   ]}
                 >
-                  {a.title}
+                  {a.data.title}
                 </a>
               </li>
             ))}
@@ -66,22 +66,22 @@ const relatedProblemsDetails = article.relatedProblems
       <nav class="mb-6 flex flex-wrap gap-1.5 items-center text-xs text-[rgb(var(--color-muted))]">
         <a href={to("/practice?tab=algorithm")} class="hover:text-[rgb(var(--color-fg))] transition-colors">算法</a>
         <span>/</span>
-        <span class="text-[rgb(var(--color-fg))]">{article.title}</span>
+        <span class="text-[rgb(var(--color-fg))]">{article.data.title}</span>
       </nav>
 
       <header class="mb-8">
-        <h1 class="text-2xl md:text-3xl font-bold tracking-tight leading-tight mb-2">{article.title}</h1>
+        <h1 class="text-2xl md:text-3xl font-bold tracking-tight leading-tight mb-2">{article.data.title}</h1>
         <div class="flex items-center gap-2 text-xs text-[rgb(var(--color-muted))] flex-wrap">
-          <time datetime={article.pubDate}>
-            {new Date(article.pubDate).toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' })}
+          <time datetime={article.data.pubDate.toISOString()}>
+            {article.data.pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' })}
           </time>
           <div class="ml-auto">
-            <SharePost title={article.title} url={new URL(Astro.url.pathname, Astro.site).href} inline />
+            <SharePost title={article.data.title} url={new URL(Astro.url.pathname, Astro.site).href} inline />
           </div>
         </div>
-        {article.tags.length > 0 && (
+        {article.data.tags.length > 0 && (
           <div class="flex flex-wrap items-center gap-1.5 mt-3">
-            {article.tags.map((tag: string) => (
+            {article.data.tags.map((tag: string) => (
               <span class="inline-block px-2 py-0.5 text-[11px] border border-[rgb(var(--color-border))] text-[rgb(var(--color-muted))]">
                 {tag}
               </span>
@@ -90,14 +90,9 @@ const relatedProblemsDetails = article.relatedProblems
         )}
       </header>
 
-      <!-- 文章节 -->
+      <!-- 文章内容 -->
       <div class="space-y-6">
-        {article.sections.map((section) => (
-          <section id={section.id} class="card p-5">
-            <h2 class="text-base font-semibold mb-3">{section.title}</h2>
-            <div class="text-sm leading-7 text-[rgb(var(--color-muted))] whitespace-pre-line">{section.content}</div>
-          </section>
-        ))}
+        <Content />
       </div>
 
       <!-- 关联题库题目 -->
@@ -108,15 +103,15 @@ const relatedProblemsDetails = article.relatedProblems
           <div class="space-y-2">
             {relatedProblemsDetails.map((problem) => (
               <a
-                href={to(`/practice/${problem.slug}/`)}
+                href={to(`/practice/${problem.id.replace(/\.(md|mdx)$/, '')}/`)}
                 class="flex items-center justify-between gap-3 px-3 py-2 border border-[rgb(var(--color-border))] hover:border-[rgb(var(--color-accent))] transition-colors"
               >
                 <div class="min-w-0">
                   <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-[11px] uppercase tracking-[0.24em] text-[rgb(var(--color-muted))]">{problem.difficulty}</span>
-                    <span class="text-sm font-medium text-[rgb(var(--color-fg))] truncate">{problem.title}</span>
+                    <span class="text-[11px] uppercase tracking-[0.24em] text-[rgb(var(--color-muted))]">{problem.data.difficulty}</span>
+                    <span class="text-sm font-medium text-[rgb(var(--color-fg))] truncate">{problem.data.title}</span>
                   </div>
-                  <p class="mt-0.5 text-xs text-[rgb(var(--color-muted))] truncate">{problem.description}</p>
+                  <p class="mt-0.5 text-xs text-[rgb(var(--color-muted))] truncate">{problem.data.description}</p>
                 </div>
                 <span class="shrink-0 text-[11px] text-[rgb(var(--color-muted))]">→</span>
               </a>
@@ -128,17 +123,17 @@ const relatedProblemsDetails = article.relatedProblems
       <!-- 上下篇导航 -->
       <nav class="mt-10 grid grid-cols-2 gap-3">
         {prevArticle ? (
-          <a href={to(`/practice/algorithm/${prevArticle.slug}/`)} class="group border border-[rgb(var(--color-border))] hover:border-[rgb(var(--color-accent))]/30 p-3 transition-colors">
+          <a href={to(`/practice/algorithm/${prevArticle.id.replace(/\.(md|mdx)$/, '')}/`)} class="group border border-[rgb(var(--color-border))] hover:border-[rgb(var(--color-accent))]/30 p-3 transition-colors">
             <span class="text-[10px] text-[rgb(var(--color-muted))] uppercase tracking-wide">← 上一篇</span>
-            <p class="text-[13px] font-medium text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-accent))] transition-colors mt-0.5 truncate">{prevArticle.title}</p>
+            <p class="text-[13px] font-medium text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-accent))] transition-colors mt-0.5 truncate">{prevArticle.data.title}</p>
           </a>
         ) : (
           <div />
         )}
         {nextArticle && (
-          <a href={to(`/practice/algorithm/${nextArticle.slug}/`)} class="group border border-[rgb(var(--color-border))] hover:border-[rgb(var(--color-accent))]/30 p-3 transition-colors text-right">
+          <a href={to(`/practice/algorithm/${nextArticle.id.replace(/\.(md|mdx)$/, '')}/`)} class="group border border-[rgb(var(--color-border))] hover:border-[rgb(var(--color-accent))]/30 p-3 transition-colors text-right">
             <span class="text-[10px] text-[rgb(var(--color-muted))] uppercase tracking-wide">下一篇 →</span>
-            <p class="text-[13px] font-medium text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-accent))] transition-colors mt-0.5 truncate">{nextArticle.title}</p>
+            <p class="text-[13px] font-medium text-[rgb(var(--color-fg))] group-hover:text-[rgb(var(--color-accent))] transition-colors mt-0.5 truncate">{nextArticle.data.title}</p>
           </a>
         )}
       </nav>
@@ -153,11 +148,11 @@ const relatedProblemsDetails = article.relatedProblems
             {tocItems.map((item) => (
               <li>
                 <a
-                  href={`#${item.id}`}
+                  href={`#${item.slug}`}
                   class="toc-link block text-[12px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-0.5 leading-snug pl-2.5 border-l-2 border-transparent -ml-px"
-                  data-toc={item.id}
+                  data-toc={item.slug}
                 >
-                  {item.title}
+                  {item.text}
                 </a>
               </li>
             ))}
@@ -171,7 +166,7 @@ const relatedProblemsDetails = article.relatedProblems
     <ul slot="article" class="space-y-0 border-l border-[rgb(var(--color-border))]">
       {tocItems.map((item) => (
         <li>
-          <a href={`#${item.id}`} class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc={item.id}>{item.title}</a>
+          <a href={`#${item.slug}`} class="block text-[13px] text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors py-1.5 pl-2.5" data-toc={item.slug}>{item.text}</a>
         </li>
       ))}
     </ul>
@@ -180,10 +175,10 @@ const relatedProblemsDetails = article.relatedProblems
         ← 算法首页
       </a>
       <ul class="space-y-0 border-l border-[rgb(var(--color-border))]">
-        {algorithmArticles.map((a) => (
+        {allArticles.map((a) => (
           <li>
-            <a href={to(`/practice/algorithm/${a.slug}/`)} class:list={["block text-[13px] py-1.5 pl-2.5 transition-colors", a.slug === slug ? "text-[rgb(var(--color-accent))] font-medium" : "text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]"]}>
-              {a.title}
+            <a href={to(`/practice/algorithm/${a.id.replace(/\.(md|mdx)$/, '')}/`)} class:list={["block text-[13px] py-1.5 pl-2.5 transition-colors", a.id.replace(/\.(md|mdx)$/, '') === slug ? "text-[rgb(var(--color-accent))] font-medium" : "text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))]"]}>
+              {a.data.title}
             </a>
           </li>
         ))}

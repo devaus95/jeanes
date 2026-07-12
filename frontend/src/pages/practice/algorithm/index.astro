@@ -1,10 +1,11 @@
 ---
 import BlogLayout from '../../../layouts/BlogLayout.astro';
-import { practiceProblems } from '../../../data/practice';
+import { getCollection } from 'astro:content';
 import { to } from '../../../utils/base';
 
+const practiceProblems = await getCollection('practice');
 // 获取所有标签
-const tags = Array.from(new Set(practiceProblems.flatMap((item) => item.tags)));
+const tags = Array.from(new Set(practiceProblems.flatMap((item) => item.data.tags)));
 ---
 
 <BlogLayout title="算法学习" description="算法主题与解题思路" wide>

@@ -1,10 +1,11 @@
 ---
 import BlogLayout from '../../../layouts/BlogLayout.astro';
-import { practiceProblems } from '../../../data/practice';
+import { getCollection } from 'astro:content';
 import { to } from '../../../utils/base';
 
+const practiceProblems = await getCollection('practice');
 // 获取所有标签
-const tags = Array.from(new Set(practiceProblems.flatMap((item) => item.tags)));
+const tags = Array.from(new Set(practiceProblems.flatMap((item) => item.data.tags)));
 ---
 
 <BlogLayout title="题库练习" description="算法题目练习与实战" wide>
@@ -41,8 +42,8 @@ const tags = Array.from(new Set(practiceProblems.flatMap((item) => item.tags)));
           <ul class="space-y-2">
             {practiceProblems.map((item) => (
               <li>
-                <a href={to(`/practice/${item.slug}/`)} class="block text-sm text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors">
-                  {item.title}
+                <a href={to(`/practice/${item.id.replace(/\.(md|mdx)$/, '')}/`)} class="block text-sm text-[rgb(var(--color-muted))] hover:text-[rgb(var(--color-fg))] transition-colors">
+                  {item.data.title}
                 </a>
               </li>
             ))}
@@ -54,15 +55,15 @@ const tags = Array.from(new Set(practiceProblems.flatMap((item) => item.tags)));
     <!-- 右侧内容：题目列表 -->
     <div class="space-y-3">
       {practiceProblems.map((problem) => (
-        <a href={to(`/practice/${problem.slug}/`)} class="card flex items-center justify-between gap-4 px-4 py-3 transition-colors hover:border-[rgb(var(--color-accent))]">
+        <a href={to(`/practice/${problem.id.replace(/\.(md|mdx)$/, '')}/`)} class="card flex items-center justify-between gap-4 px-4 py-3 transition-colors hover:border-[rgb(var(--color-accent))]">
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-[11px] uppercase tracking-[0.24em] text-[rgb(var(--color-muted))]">{problem.difficulty}</span>
-              <span class="text-sm font-medium text-[rgb(var(--color-fg))] truncate">{problem.title}</span>
+              <span class="text-[11px] uppercase tracking-[0.24em] text-[rgb(var(--color-muted))]">{problem.data.difficulty}</span>
+              <span class="text-sm font-medium text-[rgb(var(--color-fg))] truncate">{problem.data.title}</span>
             </div>
-            <p class="mt-1 text-xs text-[rgb(var(--color-muted))] truncate">{problem.description}</p>
+            <p class="mt-1 text-xs text-[rgb(var(--color-muted))] truncate">{problem.data.description}</p>
           </div>
-          <span class="shrink-0 border border-[rgb(var(--color-border))] px-2.5 py-1 text-[11px] text-[rgb(var(--color-muted))]">{problem.tags[0]}</span>
+          <span class="shrink-0 border border-[rgb(var(--color-border))] px-2.5 py-1 text-[11px] text-[rgb(var(--color-muted))]">{problem.data.tags[0]}</span>
         </a>
       ))}
     </div>
